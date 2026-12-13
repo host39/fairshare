@@ -1,16 +1,18 @@
-<p align="center"><img src="packages/brand/icon.svg" width="88" height="88" alt=""></p>
+<!-- markdownlint-disable MD033 MD041 -->
 
-<h1 align="center">Split Spends</h1>
+<div align="center">
 
-<p align="center">
-  <strong>Split bills with friends, flatmates and trips. Self-hosted, private, and every feature included.</strong>
-</p>
+<img src="docs/brand/logo/svg/fairshare-icon.svg" width="88" height="88" alt="" />
 
-<p align="center">
-  <a href="https://github.com/Hostworthy/SplitSpends/actions/workflows/ci.yml"><img src="https://github.com/Hostworthy/SplitSpends/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-0F7B6C" alt="License: PolyForm Noncommercial"></a>
-  <img src="https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20Web-0F7B6C" alt="Platforms: Android, iOS, Web">
-</p>
+# Split Spends
+
+<a href="https://github.com/host39/fairshare/actions/workflows/ci.yml"><img src="https://github.com/host39/fairshare/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-0F7B6C" alt="License: PolyForm Noncommercial"></a>
+<img src="https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20Web-0F7B6C" alt="Platforms: Android, iOS, Web">
+
+</div>
+
+**Split bills with friends, flatmates and trips. Self-hosted, private, and every feature included.**
 
 <p align="center">
   <img src="docs/images/hero.webp" alt="Split Spends on desktop and phone: a trip's expenses and its simplified settle-up plan" width="900">
@@ -40,12 +42,12 @@ Split Spends keeps track of who paid what and who owes whom, so shared costs nev
 
 ## Get Started
 
-**Just using it?** Get the Android app, the web app or the server from the [releases page](https://github.com/Hostworthy/SplitSpends/releases), open the app and choose *Use on this device*. You can connect to a server later.
+**Just using it?** Get the Android app, the web app or the server from the [releases page](https://github.com/host39/fairshare/releases), open the app and choose *Use on this device*. You can connect to a server later.
 
 **Hosting a server for your group?** With Docker:
 
 ```bash
-git clone https://github.com/Hostworthy/SplitSpends && cd SplitSpends
+git clone https://github.com/host39/fairshare && cd fairshare
 cp deploy/.env.example deploy/.env    # set SECRET_KEY, BASE_URL, POSTGRES_PASSWORD and SMTP
 docker compose -f deploy/docker-compose.yml up -d --build
 ```
@@ -71,6 +73,6 @@ Open `http://localhost:8080` and sign in with your email: the first account is t
 Split Spends is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE).
 
 - **Free for noncommercial use.** Use it, self-host it, change it and share it for personal, family, hobby, study and research use. Charities, schools, public research bodies and government institutions may use it too.
-- **Commercial use needs permission.** Examples: running it as a paid or ad-supported service, bundling it into a commercial product, or using it inside a business. Ask for a commercial license by opening an issue at <https://github.com/Hostworthy/SplitSpends/issues>.
+- **Commercial use needs permission.** Examples: running it as a paid or ad-supported service, bundling it into a commercial product, or using it inside a business. Ask for a commercial license by opening an issue at <https://github.com/host39/fairshare/issues>.
 
 When you share copies or changed versions, include the license and the `Required Notice` line at the top of [LICENSE](LICENSE). Third-party components keep their own licenses (for example the bundled Inter and Noto fonts, under the SIL Open Font License in `packages/client/assets/fonts/` and `apps/web/web/fonts/fallback/`). Contributions are accepted under the same license.

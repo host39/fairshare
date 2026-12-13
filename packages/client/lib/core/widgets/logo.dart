@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The app mark, drawn like the app icon (packages/brand/icon.svg): a white
-/// and a mint coin overlapping on a teal rounded square.
+/// The app mark, drawn like the app icon
+/// (docs/brand/logo/svg/fairshare-icon.svg): a white and a mint coin
+/// overlapping on a teal rounded square.
 class AppLogo extends StatelessWidget {
   const AppLogo({super.key, this.size = 48});
 
@@ -18,7 +19,8 @@ class AppLogo extends StatelessWidget {
 class _LogoPainter extends CustomPainter {
   const _LogoPainter();
 
-  // Geometry of the 1024-unit icon in packages/brand/icon.svg.
+  // Geometry of the 1024-unit icon in
+  // docs/brand/logo/svg/fairshare-icon.svg.
   static const _left = Offset(392 / 1024, 0.5);
   static const _right = Offset(632 / 1024, 0.5);
   static const _radius = 232 / 1024;
