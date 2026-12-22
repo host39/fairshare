@@ -11,7 +11,7 @@ import 'package:splitspends/features/admin/presentation/providers.dart';
 const _roles = {
   'user': 'User',
   'manager': 'Manager (approves people)',
-  'admin': 'Administrator (everything)',
+  'administrator': 'Administrator (everything)',
 };
 
 /// What the account sheet asks for.
@@ -43,7 +43,7 @@ class PeopleTab extends ConsumerStatefulWidget {
 
 class _PeopleTabState extends ConsumerState<PeopleTab> {
   final _search = TextEditingController();
-  String _status = '';
+  AccountStatus? _status;
 
   /// A change is on its way; another would race it.
   bool _busy = false;
@@ -78,17 +78,23 @@ class _PeopleTabState extends ConsumerState<PeopleTab> {
     final choice = await _choose(a);
     if (!mounted) return;
     final repo = ref.read(adminRepositoryProvider);
-    final name = a.user.displayName;
+    final name = a.name;
     switch (choice) {
       case null:
         return;
       case _Role(:final role):
         if (role != a.role) await _setRole(a, role);
       case _Enable():
-        await _run(() => repo.enable(a.user.id), '$name can sign in again');
+        await _run(
+          () => repo.setDisabled(a.id, disabled: false),
+          '$name can sign in again',
+        );
       case _Disable():
         if (await _confirmDisable(a) && mounted) {
-          await _run(() => repo.disable(a.user.id), '$name is disabled');
+          await _run(
+            () => repo.setDisabled(a.id, disabled: true),
+            '$name is disabled',
+          );
         }
     }
   }
@@ -97,19 +103,19 @@ class _PeopleTabState extends ConsumerState<PeopleTab> {
     final session = ref.read(sessionProvider.notifier);
     final me = ref.read(meProvider);
     final saved = await _run(
-      () => ref.read(adminRepositoryProvider).setRole(a.user.id, role),
-      '${a.user.displayName} is now '
+      () => ref.read(adminRepositoryProvider).setRole(a.id, role),
+      '${a.name} is now '
       '${_roles[role]!.split(' ').first.toLowerCase()}',
     );
     // Stepping down takes effect here at once: the screen follows the new
     // role instead of offering actions the server now refuses.
-    if (saved != null && me != null && me.id == a.user.id) {
+    if (saved != null && me != null && me.email == a.email) {
       await session.updateMe(me.copyWith(role: saved.role));
     }
   }
 
   Future<_Choice?> _choose(Account a) {
-    final meId = ref.read(meProvider)?.id;
+    final mine = ref.read(meProvider)?.email == a.email;
     return showModalBottomSheet<_Choice>(
       context: context,
       useRootNavigator: true,
@@ -121,8 +127,8 @@ class _PeopleTabState extends ConsumerState<PeopleTab> {
           children: [
             ListTile(
               leading: UserAvatar(user: a.user),
-              title: Text(a.user.displayName),
-              subtitle: Text(a.user.email ?? 'Email removed (disabled)'),
+              title: Text(a.name),
+              subtitle: Text(a.email),
             ),
             const Divider(),
             if (!a.disabled)
@@ -136,7 +142,7 @@ class _PeopleTabState extends ConsumerState<PeopleTab> {
                   onChanged: (v) =>
                       Navigator.pop(context, v == null ? null : _Role(v)),
                 ),
-            if (a.user.id != meId)
+            if (!mine)
               ListTile(
                 leading: Icon(
                   a.disabled ? Icons.lock_open_rounded : Icons.block_rounded,
@@ -147,9 +153,9 @@ class _PeopleTabState extends ConsumerState<PeopleTab> {
                 title: Text(a.disabled ? 'Enable account' : 'Disable account'),
                 subtitle: Text(
                   a.disabled
-                      ? 'They can sign in again with their old email.'
-                      : 'Signs them out everywhere and removes their email. '
-                            'Their name stays on past expenses.',
+                      ? 'They can sign in again.'
+                      : 'Signs them out everywhere. Their name stays on past '
+                            'expenses.',
                 ),
                 onTap: () => Navigator.pop(
                   context,
@@ -166,12 +172,11 @@ class _PeopleTabState extends ConsumerState<PeopleTab> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Disable ${a.user.displayName}?'),
+        title: Text('Disable ${a.name}?'),
         content: const Text(
-          'They are signed out on every device, their API tokens and '
-          'push devices are removed, and their email address is deleted '
-          '(only a hash is kept so the same address is recognised). '
-          'Their name stays on shared expenses. You can enable them again.',
+          'They are signed out on every device, and their access tokens stop '
+          'working. Their name stays on shared expenses. You can enable them '
+          'again.',
         ),
         actions: [
           TextButton(
@@ -191,8 +196,8 @@ class _PeopleTabState extends ConsumerState<PeopleTab> {
 
   @override
   Widget build(BuildContext context) {
-    final filter = (status: _status, query: _search.text.trim());
-    final accounts = ref.watch(accountsProvider(filter));
+    final accounts = ref.watch(accountsProvider);
+    final query = _search.text.trim();
     final scheme = Theme.of(context).colorScheme;
     return ListView(
       padding: const EdgeInsets.only(bottom: 48),
@@ -202,16 +207,10 @@ class _PeopleTabState extends ConsumerState<PeopleTab> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: TextField(
               controller: _search,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => setState(() {}),
-              decoration: InputDecoration(
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(
                 hintText: 'Search names and emails',
-                prefixIcon: const Icon(Icons.search_rounded),
-                suffixIcon: IconButton(
-                  tooltip: 'Search',
-                  icon: const Icon(Icons.arrow_forward_rounded),
-                  onPressed: () => setState(() {}),
-                ),
+                prefixIcon: Icon(Icons.search_rounded),
               ),
             ),
           ),
@@ -222,14 +221,9 @@ class _PeopleTabState extends ConsumerState<PeopleTab> {
             child: Wrap(
               spacing: 8,
               children: [
-                for (final (value, label) in const [
-                  ('', 'All'),
-                  ('active', 'Active'),
-                  ('invited', 'Not signed in yet'),
-                  ('disabled', 'Disabled'),
-                ])
+                for (final value in [null, ...AccountStatus.values])
                   ChoiceChip(
-                    label: Text(label),
+                    label: Text(value?.label ?? 'All'),
                     selected: _status == value,
                     onSelected: (_) => setState(() => _status = value),
                   ),
@@ -245,40 +239,33 @@ class _PeopleTabState extends ConsumerState<PeopleTab> {
               onRetry: () => ref.invalidate(accountsProvider),
             ),
           ],
-          data: (page) => [
-            for (final a in page.items)
+          data: (all) => [
+            for (final a in all.where(
+              (a) =>
+                  (_status == null || a.status == _status) && a.matches(query),
+            ))
               MaxWidth(
                 child: ListTile(
-                  key: Key('account-${a.user.id}'),
+                  key: Key('account-${a.id}'),
                   leading: UserAvatar(user: a.user),
-                  title: Text(a.user.displayName),
+                  title: Text(a.name),
                   subtitle: Text(
-                    a.disabled
-                        ? 'Disabled'
-                        : [
-                            a.user.email ?? '',
-                            if (a.user.status == 'invited') 'not signed in yet',
-                          ].where((s) => s.isNotEmpty).join(' · '),
+                    [
+                      a.email,
+                      if (a.status != AccountStatus.active)
+                        a.status.label.toLowerCase(),
+                    ].where((s) => s.isNotEmpty).join(' · '),
                   ),
                   trailing: a.role == 'user'
                       ? const Icon(Icons.chevron_right_rounded)
                       : Chip(
-                          label: Text(a.role == 'admin' ? 'Admin' : 'Manager'),
+                          label: Text(
+                            a.role == 'administrator' ? 'Admin' : 'Manager',
+                          ),
                           backgroundColor: scheme.secondaryContainer,
                           visualDensity: VisualDensity.compact,
                         ),
                   onTap: _busy ? null : () => _manage(a),
-                ),
-              ),
-            if (page.hasMore)
-              MaxWidth(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(
-                    'Showing ${page.items.length} of ${page.total}. '
-                    'Search to narrow the list.',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
                 ),
               ),
           ],

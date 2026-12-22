@@ -5,9 +5,9 @@ The Flutter package behind every Fairshare app: all screens, the on-device store
 | Mode | What it means |
 | ---- | ------------- |
 | Use on this device | No account. Data stays on the device (IndexedDB in the browser, a file on phones). Backups export to a JSON file. |
-| Connect to a server | Email sign-in (a 6-digit code, no password) to a Fairshare server that you or a friend hosts. Needed only to sync between devices, share with others and get emails. |
+| Connect to a server | Email sign-in (a code or a link, no password) to a Fairshare server that you or a friend hosts. Needed only to sync between devices, share with others and get emails. |
 
-The app still speaks the contract of the earlier Go server (branch `v1`). [#34](https://github.com/host39/fairshare/issues/34) moves it to [docs/API.md](../../docs/API.md), which lists the changes.
+The app speaks the contract in [docs/API.md](../../docs/API.md).
 
 ## Requirements
 
@@ -31,7 +31,7 @@ cd apps/ios && flutter run
 cd apps/apk && flutter run
 ```
 
-To connect, pick **Connect to a server** and enter the server address (for example `https://splitspends.example.com`). On a phone talking to a backend on your computer, use your computer's LAN address (`http://192.168.1.20:8080`); the Android emulator reaches the host as `http://10.0.2.2:8080`.
+To connect, pick **Connect to a server** and enter the server address (for example `https://fairshare.example.com`). On a phone talking to a backend on your computer, use your computer's LAN address (`http://192.168.1.20:3000`); the Android emulator reaches the host as `http://10.0.2.2:3000`.
 
 ## Build
 
@@ -57,12 +57,10 @@ The split and balance rules live in [`packages/ledger`](../ledger); `cd packages
 An opt-in end-to-end test imports on-device data into a real server and checks that the server's balances match the device's exactly:
 
 ```bash
-SPLITSPENDS_E2E_URL=http://localhost:8080 \
-SPLITSPENDS_E2E_LOG=/path/to/server.log \
-flutter test test/e2e
+make app-e2e
 ```
 
-The log path is where the server writes emails when SMTP is not configured (the test reads the sign-in code from it).
+It starts the server with a database of its own (`DATABASE_URL` names the PostgreSQL server) and catches its emails.
 
 ## Architecture
 

@@ -2,8 +2,6 @@
 
 Fairshare's own endpoints live under `/api/v1`, and sign-in and accounts under `/api/auth` and `/api/admin/users`, which [RSAuth](https://github.com/atb00ker/rsauth/blob/main/docs/reference.md) serves. JSON field names are **camelCase**. The apps, the MCP server and any other client use this contract. A server in `local` also describes it in OpenAPI at `/doc`, with a page to try it at `/ui`.
 
-The Flutter client still speaks to the earlier Go server. [Changes from the Go server](#changes-from-the-go-server) lists what [#34](https://github.com/host39/fairshare/issues/34) has to change in it.
-
 A JSON request body holds exactly one JSON value of at most 1 MB (16 MB for `POST /import`); a larger body answers 413 `PAYLOAD_TOO_LARGE`, and an empty one where a body is required, or anything after the value, 400 `VALIDATION_ERROR`. Fields the server does not know are ignored, so a newer client keeps working against an older server; a misspelled field is therefore ignored too, so clients send field names exactly as documented here.
 
 ## Conventions
@@ -419,27 +417,3 @@ Administrators and managers get an `approvals` notification (email and push, eac
 ## MCP
 
 The MCP server speaks Streamable HTTP at `/mcp` on the same host, with an access token as the bearer token; without one it answers 401. Each client address may send 300 requests a minute, and tools that change something count against the limits above. The `fairshare-mcp` program offers the same tools over standard input and output. See [MCP.md](MCP.md).
-
-## Changes From the Go Server
-
-For the client ([#34](https://github.com/host39/fairshare/issues/34)). Everything else is as it was.
-
-| Before | Now |
-| --- | --- |
-| `POST /api/v1/auth/otp/request` and `verify`, 6 digits | `POST /api/auth/email/start` and `verify`, 8 letters and digits, or the link in the email |
-| `inviteToken` when asking for a code | `invite` in `POST /api/v1/join` after signing in |
-| `APPROVAL_PENDING`, `APPROVAL_DECLINED` | `status` of `POST /api/v1/join`; other routes answer `ACCOUNT_PENDING` |
-| `ADMIN_EMAIL`, or the first to sign in, becomes administrator | `POST /api/auth/email/setup` with the setup token |
-| `/api/v1/auth/logout`, `/api/v1/me/tokens` | `/api/auth/logout`, `/api/auth/tokens`, with scopes and an expiry |
-| `/api/v1/admin/accounts` | `/api/admin/users` |
-| Role `admin` | Role `administrator` |
-| 422 `VALIDATION_ERROR` | 400 `VALIDATION_ERROR` |
-| 404 `NOT_FOUND` for an object | 404 `ENTITY_NOT_FOUND`; `NOT_FOUND` is an unknown route |
-| `INTERNAL` | `INTERNAL_ERROR` |
-| A body that is too large was a validation error | 413 `PAYLOAD_TOO_LARGE` |
-| `splits[].value` as a number or a string | A string only |
-| `""` for an id that is not set | `null`, or leave it out |
-| Loosely read query dates | `YYYY-MM-DD` only |
-| An unreadable id deep inside an imported expense was named exactly | `field` names the expense, `expenses[3]` |
-| `/health` answered `{ "ok": true }` | `{ "status": "healthy" }` |
-| `POST /internal/jobs` | Gone, the server runs its own jobs |

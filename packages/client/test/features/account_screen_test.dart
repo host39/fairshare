@@ -46,7 +46,7 @@ class _Server {
       await Future<void>.delayed(delay);
       if (fail) {
         return http.Response(
-          jsonEncode({'error': 'Something broke.', 'code': 'INTERNAL'}),
+          jsonEncode({'error': 'Something broke.', 'code': 'INTERNAL_ERROR'}),
           500,
         );
       }

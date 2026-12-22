@@ -1,18 +1,18 @@
 """Seeds demo data for the README screenshots through the public API.
 
-Usage: SERVER_LOG=/path/to/server.log python3 seed.py
-The server must run with SIGNUP_MODE=open, LOG_FORMAT=text and no SMTP_HOST,
-so sign-in codes appear in its log in the form this script reads. BASE_URL
-defaults to http://localhost:8080. Prints the ids of the two groups it creates.
+The server must run with SIGNUP_MODE=open and send its mail to Mailpit (MAILPIT_URL, by default
+http://localhost:8025). BASE_URL defaults to http://localhost:3000. Prints the ids of the two
+groups it creates.
 """
 import json
 import os
 import re
 import time
+import urllib.parse
 import urllib.request
 
-API = os.environ.get("BASE_URL", "http://localhost:8080") + "/api/v1"
-LOG = os.environ["SERVER_LOG"]
+API = os.environ.get("BASE_URL", "http://localhost:3000")
+MAILPIT = os.environ.get("MAILPIT_URL", "http://localhost:8025")
 
 
 def call(method, path, body=None, token=None):
@@ -26,22 +26,26 @@ def call(method, path, body=None, token=None):
 
 
 def latest(email):
-    pattern = re.compile(r'to=%s subject="(\d{6})' % re.escape(email))
-    with open(LOG, encoding="utf-8") as f:
-        return pattern.findall(f.read())[-1]
+    query = urllib.parse.quote(f"to:{email}")
+    with urllib.request.urlopen(f"{MAILPIT}/api/v1/search?query={query}") as res:
+        mail = json.loads(res.read())["messages"][0]["ID"]
+    with urllib.request.urlopen(f"{MAILPIT}/api/v1/message/{mail}") as res:
+        return re.search(r"\b[A-Z0-9]{4}-[A-Z0-9]{4}\b", json.loads(res.read())["Text"])[0]
 
 
 def login(email, name):
-    call("POST", "/auth/otp/request", {"email": email})
-    time.sleep(0.3)
-    return call("POST", "/auth/otp/verify", {"email": email, "code": latest(email), "name": name})["data"]
+    call("POST", "/api/auth/email/start", {"email": email})
+    time.sleep(1)
+    token = call("POST", "/api/auth/email/verify", {"email": email, "code": latest(email)})["data"]["token"]
+    call("POST", "/api/v1/join", {}, token)
+    return {"token": token, "user": call("PATCH", "/api/v1/me", {"name": name}, token)["data"]}
 
 
 ada = login("ada@example.com", "Ada Lovelace")
 T = ada["token"]
 me = ada["user"]["id"]
-call("PATCH", "/me", {"defaultCurrency": "EUR", "avatarColor": "#00897B"}, T)
-g = call("POST", "/groups", {
+call("PATCH", "/api/v1/me", {"defaultCurrency": "EUR", "avatarColor": "#00897B"}, T)
+g = call("POST", "/api/v1/groups", {
     "name": "Lisbon trip", "kind": "trip", "emoji": "✈️", "color": "#00897B", "defaultCurrency": "EUR",
     "members": [
         {"email": "ben@example.com", "name": "Ben Carter"},
@@ -63,7 +67,7 @@ def exp(desc, total, payer, cat, date, splits=None, method="equal", group=g["id"
         body.update(items=items, tax=tax, tip=tip)
     else:
         body["splits"] = splits or everyone
-    return call("POST", "/expenses", body, T)["data"]
+    return call("POST", "/api/v1/expenses", body, T)["data"]
 
 
 exp("Flights to Lisbon", 64000, "Ada", "travel.flights", "2026-10-02")
@@ -77,23 +81,23 @@ exp("Dinner at the market", 13240, "Ada", "food.dining", "2026-10-05", method="i
     {"name": "Wine", "amount": 2600, "userIds": list(ids.values())},
 ], tax=640, tip=600)
 exp("Day trip to the coast", 18000, "Ben", "travel.activities", "2026-10-06", method="shares", splits=[
-    {"userId": ids["Ada"], "value": 1},
-    {"userId": ids["Ben"], "value": 2},
-    {"userId": ids["Cleo"], "value": 1},
-    {"userId": ids["Dev"], "value": 2},
+    {"userId": ids["Ada"], "value": "1"},
+    {"userId": ids["Ben"], "value": "2"},
+    {"userId": ids["Cleo"], "value": "1"},
+    {"userId": ids["Dev"], "value": "2"},
 ])
 exp("Groceries", 5420, "Cleo", "food.groceries", "2026-10-07")
 exp("Live music night", 9600, "Dev", "entertainment.music", "2026-10-08", method="percent", splits=[
-    {"userId": ids["Ada"], "value": 25},
-    {"userId": ids["Ben"], "value": 25},
-    {"userId": ids["Cleo"], "value": 25},
-    {"userId": ids["Dev"], "value": 25},
+    {"userId": ids["Ada"], "value": "25"},
+    {"userId": ids["Ben"], "value": "25"},
+    {"userId": ids["Cleo"], "value": "25"},
+    {"userId": ids["Dev"], "value": "25"},
 ])
-call("POST", "/payments", {
+call("POST", "/api/v1/payments", {
     "groupId": g["id"], "fromUserId": ids["Dev"], "toUserId": me, "amount": 10000, "currency": "EUR", "date": "2026-10-12",
 }, T)
 
-flat = call("POST", "/groups", {
+flat = call("POST", "/api/v1/groups", {
     "name": "Flat 4B", "kind": "home", "emoji": "🏠", "color": "#3949AB", "defaultCurrency": "EUR",
     "members": [{"email": "ben@example.com"}],
 }, T)["data"]

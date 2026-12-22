@@ -139,11 +139,10 @@ class Outbox {
 
   static const _verdicts = {
     'VALIDATION_ERROR',
-    'NOT_FOUND',
+    'ENTITY_NOT_FOUND',
     'FORBIDDEN',
     'CONFLICT',
-    'APPROVAL_PENDING',
-    'APPROVAL_DECLINED',
+    'PAYLOAD_TOO_LARGE',
   };
 
   Future<void> add(

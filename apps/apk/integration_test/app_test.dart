@@ -4,12 +4,11 @@ import 'dart:async';
 // then connecting to a server and uploading what was created offline.
 //
 //   flutter test integration_test -d <device> \
-//     --dart-define=SPLITSPENDS_TEST_SERVER=http://10.0.2.2:8080 \
-//     --dart-define=SPLITSPENDS_TEST_CODES=http://10.0.2.2:8099
+//     --dart-define=SPLITSPENDS_TEST_SERVER=http://10.0.2.2:3000 \
+//     --dart-define=SPLITSPENDS_TEST_MAIL=http://10.0.2.2:8025
 //
-// Without the defines only the on-device part runs. The codes URL is a small
-// helper next to a development server (scripts/ci/codes.py) that returns the
-// latest sign-in code it logged, so the test can sign in like a person.
+// Without the defines only the on-device part runs. The mail URL is the
+// Mailpit of docker-compose.yml, where the test reads the sign-in code.
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,7 +25,7 @@ import 'package:splitspends/features/groups/domain/group.dart';
 import 'package:splitspends/main.dart' as client;
 
 const server = String.fromEnvironment('SPLITSPENDS_TEST_SERVER');
-const codes = String.fromEnvironment('SPLITSPENDS_TEST_CODES');
+const mail = String.fromEnvironment('SPLITSPENDS_TEST_MAIL');
 const email = String.fromEnvironment(
   'SPLITSPENDS_TEST_EMAIL',
   defaultValue: 'device-test@example.com',
@@ -61,6 +60,30 @@ Future<void> tapWhenReady(WidgetTester tester, Finder finder) async {
   await tester.pump(const Duration(milliseconds: 300));
   await tester.tap(finder.first);
   await tester.pump(const Duration(milliseconds: 300));
+}
+
+/// The code in the newest mail to [email].
+Future<String> _code() async {
+  Future<Map<String, dynamic>> read(String path) async {
+    final res = await http
+        .get(Uri.parse('$mail/api/v1/$path'))
+        .timeout(const Duration(seconds: 20));
+    expect(res.statusCode, 200, reason: res.body);
+    return jsonDecode(res.body) as Map<String, dynamic>;
+  }
+
+  for (var i = 0; i < 20; i++) {
+    final query = Uri.encodeQueryComponent('to:$email');
+    final found = (await read('search?query=$query'))['messages'] as List;
+    if (found.isNotEmpty) {
+      final text = (await read(
+        'message/${(found.first as Map)['ID']}',
+      ))['Text'];
+      return RegExp(r'\b[A-Z0-9]{4}-[A-Z0-9]{4}\b').firstMatch('$text')![0]!;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
+  throw TestFailure('No sign-in mail for $email');
 }
 
 void main() {
@@ -118,7 +141,7 @@ void main() {
       await waitFor(tester, find.text('You are owed'));
       expect(find.text(r'$60.00'), findsWidgets);
 
-      if (server.isEmpty || codes.isEmpty) {
+      if (server.isEmpty || mail.isEmpty) {
         markTestSkipped('No test server given; on-device part only.');
         return;
       }
@@ -136,11 +159,7 @@ void main() {
       await waitFor(tester, find.byKey(const Key('otp-field')));
 
       step('fetching the sign-in code');
-      final res = await http
-          .get(Uri.parse('$codes/code?email=$email'))
-          .timeout(const Duration(seconds: 20));
-      expect(res.statusCode, 200, reason: res.body);
-      final code = (jsonDecode(res.body) as Map)['code'] as String;
+      final code = await _code();
       await tester.enterText(find.byKey(const Key('otp-field')), code);
 
       // New accounts are asked for a name; then the offline data is uploaded.

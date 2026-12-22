@@ -12,10 +12,10 @@ What covers each requirement in [requirements.md](requirements.md), as of Decemb
 | Keep existing information usable | Deferred by the owner | Nothing is released, so the schema starts empty ([#32](https://github.com/host39/fairshare/issues/32), [#40](https://github.com/host39/fairshare/issues/40)). What someone recorded on their device can still be uploaded (`a_device_brings_its_history`) |
 | Sign in with RSAuth | Done on the server | [ADR-003](../adr/003-authentication.md) |
 | People see only what they are meant to | Done | `outsiders_see_nothing`, `outsiders_find_nothing`, `former_members_only_read_their_own` |
-| Keep a usable client | Open | The Flutter app stays, and has to move to the new sign-in: [#34](https://github.com/host39/fairshare/issues/34) |
+| Keep a usable client | Done | The Flutter app stays and signs in to this server ([#34](https://github.com/host39/fairshare/issues/34)) |
 | A brand kit from the existing logo | Open | [#35](https://github.com/host39/fairshare/issues/35) |
 | Decide on end-to-end encryption separately | Decided: no | [ADR-012](../adr/012-end-to-end-encryption.md) ([#36](https://github.com/host39/fairshare/issues/36)) |
-| A user signs in on the migrated release and completes an expense workflow | Server only | Over HTTP in `apps/api/tests/http`. In the app with #34 |
+| A user signs in on the migrated release and completes an expense workflow | Done | Over HTTP in `apps/api/tests/http`, in the app with `make app-e2e` |
 
 ## Parity Baseline
 
@@ -76,4 +76,4 @@ These need a real host, device or mailbox, and nobody has done them with this se
 - A release: archives, notices, the APK on an emulator, the image in the registry.
 - Render, and a proxy in front of the server on a real domain.
 - Email through a real provider, push to a real phone or browser, and a receipt read by a real AI provider.
-- The web app under the content security policy, and everything else in the apps ([#34](https://github.com/host39/fairshare/issues/34)).
+- The apps against this server on a real phone.

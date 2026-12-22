@@ -54,37 +54,29 @@ class RemoteAdminRepository implements AdminRepository {
   );
 
   @override
-  Future<PageResult<Account>> accounts({
-    String status = '',
-    String query = '',
-  }) => _api.getList(
-    '/admin/accounts',
-    Account.fromJson,
-    query: {
-      'limit': 200,
-      if (status.isNotEmpty) 'status': status,
-      if (query.isNotEmpty) 'q': query,
-    },
-  );
+  Future<List<Account>> accounts() async {
+    final all = <Account>[];
+    while (true) {
+      final page = await _api.getList(
+        '/api/admin/users',
+        Account.fromJson,
+        query: {'limit': 100, 'offset': all.length},
+      );
+      all.addAll(page.items);
+      if (page.items.isEmpty || all.length >= page.total) return all;
+    }
+  }
 
   @override
-  Future<Account> setRole(String userId, String role) => _api.patchData(
-    '/admin/accounts/$userId',
-    {'role': role},
-    (d) => Account.fromJson(d as JsonMap),
-  );
+  Future<Account> setRole(String id, String role) => _patch(id, {'role': role});
 
   @override
-  Future<Account> disable(String userId) => _api.postData(
-    '/admin/accounts/$userId/disable',
-    null,
-    (d) => Account.fromJson(d as JsonMap),
-  );
+  Future<Account> setDisabled(String id, {required bool disabled}) =>
+      _patch(id, {'disabled': disabled});
 
-  @override
-  Future<Account> enable(String userId) => _api.postData(
-    '/admin/accounts/$userId/enable',
-    null,
+  Future<Account> _patch(String id, JsonMap change) => _api.patchData(
+    '/api/admin/users/$id',
+    change,
     (d) => Account.fromJson(d as JsonMap),
   );
 }

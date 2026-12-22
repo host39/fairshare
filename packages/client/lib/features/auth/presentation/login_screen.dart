@@ -70,13 +70,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (ref.read(sessionProvider).value?.serverUrl != server) {
         await session.setServerUrl(server);
       }
-      await ref
-          .read(authRepositoryProvider)
-          .requestCode(
-            server,
-            email,
-            inviteToken: ref.read(pendingInviteProvider)?.token,
-          );
+      await ref.read(authRepositoryProvider).requestCode(server, email);
       if (!mounted) return;
       context.go('${Routes.verify}?email=${Uri.encodeQueryComponent(email)}');
     } catch (error) {
@@ -124,8 +118,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       title: 'Connect to a server',
       subtitle: invited
           ? 'Sign in with your email to join the group. We will email you a '
-                '6-digit code.'
-          : 'Sign in with your email to sync and share. We will email you a 6-digit code.',
+                'code.'
+          : 'Sign in with your email to sync and share. We will email you a code.',
       children: [
         const WaitingChanges(),
         TextField(
@@ -156,7 +150,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     labelText: 'Server',
-                    hintText: 'https://splitspends.example.com',
+                    hintText: 'https://fairshare.example.com',
                     prefixIcon: const Icon(Icons.dns_outlined),
                     helperText: insecureServer(_server.text)
                         ? 'Not encrypted. Fine on your home network; use '

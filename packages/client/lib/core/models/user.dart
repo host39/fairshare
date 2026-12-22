@@ -235,10 +235,10 @@ class Me extends User {
   /// user, manager or admin.
   final String role;
 
-  bool get isAdmin => role == 'admin';
+  bool get isAdmin => role == 'administrator';
 
   /// Administrators and managers approve people waiting to join.
-  bool get canApprove => role == 'admin' || role == 'manager';
+  bool get canApprove => role == 'administrator' || role == 'manager';
 
   /// The notification kinds this person can receive, so the ones they can
   /// set: approvals only reach administrators and managers.

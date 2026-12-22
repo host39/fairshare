@@ -52,14 +52,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         return '${Routes.splash}?from=${Uri.encodeQueryComponent(state.uri.toString())}';
       }
       final onboarding =
-          path.startsWith(Routes.welcome) || path.startsWith(Routes.login);
+          path.startsWith(Routes.welcome) ||
+          path.startsWith(Routes.login) ||
+          path == Routes.signIn;
       // Invite links open for everyone; the screen explains what to do.
       final joining = path.startsWith('${Routes.joinPrefix}/');
       if (!session.requireValue.isReady) {
         return onboarding || joining ? null : Routes.welcome;
       }
       // On-device users may sign in to a server to sync (and import).
-      if (path.startsWith(Routes.login) && session.requireValue.isLocal) {
+      if ((path.startsWith(Routes.login) || path == Routes.signIn) &&
+          session.requireValue.isLocal) {
         return null;
       }
       if (onboarding) {
@@ -110,6 +113,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
         ],
+      ),
+      GoRoute(
+        path: Routes.signIn,
+        builder: (context, state) {
+          final link = Uri.splitQueryString(state.uri.fragment)['token'];
+          return link == null
+              ? const LoginScreen()
+              : OtpScreen.link(link: link);
+        },
       ),
       StatefulShellRoute(
         navigatorContainerBuilder: _branches,

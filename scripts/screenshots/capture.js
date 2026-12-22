@@ -3,8 +3,8 @@ const fs = require("fs");
 const OUT = process.env.OUT_DIR || "out";
 fs.mkdirSync(OUT, { recursive: true });
 const [LISBON, DINNER] = [process.env.LISBON_ID, process.env.DINNER_ID];
-const BASE = process.env.BASE_URL || "http://localhost:8080";
-const LOG = process.env.SERVER_LOG;
+const BASE = process.env.BASE_URL || "http://localhost:3000";
+const MAILPIT = process.env.MAILPIT_URL || "http://localhost:8025";
 const sizes = { phone: { width: 390, height: 844 }, desktop: { width: 1440, height: 900 } };
 (async () => {
   const browser = await chromium.launch();
@@ -18,7 +18,7 @@ const sizes = { phone: { width: 390, height: 844 }, desktop: { width: 1440, heig
     const external = new Set();
     page.on("request", (r) => {
       const u = new URL(r.url());
-      if (u.host !== "localhost:8080") external.add(u.host);
+      if (u.host !== "localhost:3000") external.add(u.host);
     });
     const semantics = async () => {
       const ph = await page.$("flt-semantics-placeholder");
@@ -56,8 +56,9 @@ const sizes = { phone: { width: 390, height: 844 }, desktop: { width: 1440, heig
     await type("Email", "ada@example.com");
     await click("Continue");
     await settle(1200);
-    const log = fs.readFileSync(LOG, "utf8");
-    const code = [...log.matchAll(/to=ada@example\.com subject="(\d{6})/g)].pop()[1];
+    const found = await (await fetch(`${MAILPIT}/api/v1/search?query=to:ada@example.com`)).json();
+    const mail = await (await fetch(`${MAILPIT}/api/v1/message/${found.messages[0].ID}`)).json();
+    const code = mail.Text.match(/\b[A-Z0-9]{4}-[A-Z0-9]{4}\b/)[0];
     await type("Verification code", code);
     await settle(3000);
     await go("/");

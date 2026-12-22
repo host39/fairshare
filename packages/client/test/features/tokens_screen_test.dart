@@ -15,6 +15,7 @@ class _FakeTokens implements TokensRepository {
       id: 't1',
       name: 'Claude Desktop',
       createdAt: '2026-11-20T10:00:00Z',
+      expiresAt: '2027-11-20T10:00:00Z',
     ),
   ];
   final revoked = <String>[];
@@ -22,16 +23,20 @@ class _FakeTokens implements TokensRepository {
   @override
   Future<List<ApiToken>> list() async => List.of(tokens);
 
+  TokenInput? asked;
+
   @override
-  Future<ApiToken> create(String name) async {
+  Future<NewToken> create(TokenInput input) async {
+    asked = input;
     final token = ApiToken(
       id: 't${tokens.length + 1}',
-      name: name,
+      name: input.name,
       createdAt: '2026-11-25T10:00:00Z',
-      token: 'ss_secret_value',
+      expiresAt: '2027-02-23T10:00:00Z',
+      canWrite: input.canWrite,
     );
     tokens.add(token);
-    return token;
+    return NewToken(secret: 'ss_secret_value', token: token);
   }
 
   @override
@@ -58,13 +63,17 @@ void main() {
   testWidgets('token dialog stays until Done and the token is listed', (
     tester,
   ) async {
-    await _pump(tester, _FakeTokens());
+    final tokens = _FakeTokens();
+    await _pump(tester, tokens);
 
     await tester.tap(find.text('New token'));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('token-write')));
     await settle(tester);
     await tester.tap(find.text('Create'));
     await settle(tester);
     expect(find.text('ss_secret_value'), findsOneWidget);
+    expect((tokens.asked!.canWrite, tokens.asked!.days), (false, 90));
 
     await tester.tapAt(const Offset(5, 5));
     await settle(tester);

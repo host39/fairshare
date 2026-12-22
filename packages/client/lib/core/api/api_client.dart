@@ -42,8 +42,8 @@ class ApiClient {
   /// could not (network failure).
   final void Function(bool reachable)? onReachability;
 
-  String get apiBase => '${normalizeServerUrl(serverUrl)}/api/v1';
-
+  /// The address of [path]: below `/api/v1`, or as it is when it starts with
+  /// `/api/`, where sign-in and accounts live.
   Uri uri(String path, [Map<String, Object?>? query]) {
     final params = <String, String>{};
     query?.forEach((key, value) {
@@ -52,7 +52,8 @@ class ApiClient {
       if (text.isEmpty) return;
       params[key] = text;
     });
-    final base = Uri.parse('$apiBase$path');
+    final root = path.startsWith('/api/') ? '' : '/api/v1';
+    final base = Uri.parse('${normalizeServerUrl(serverUrl)}$root$path');
     return params.isEmpty ? base : base.replace(queryParameters: params);
   }
 

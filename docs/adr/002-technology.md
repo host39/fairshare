@@ -25,5 +25,4 @@ The service is self-hosted, often on a small machine, so the server should be li
 
 ### Negative
 
-- Until [#34](https://github.com/host39/fairshare/issues/34) connects it, the client cannot sign in to this server. It works on the device alone.
 - Rust builds take longer than Go builds.

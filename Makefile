@@ -1,4 +1,4 @@
-.PHONY: help install setup dev dev-api dev-web run-api migrate seed migrations test test-server test-bruno audit check app-check fmt brand build web-build apk docker clean
+.PHONY: help install setup dev dev-api dev-web run-api migrate seed migrations test test-server test-bruno audit check app-check app-e2e fmt brand build web-build apk docker clean
 
 .DEFAULT_GOAL := help
 
@@ -21,6 +21,7 @@ help:
 	@echo "  build        Release binaries of the server and the MCP program"
 	@echo "Apps (need Flutter)"
 	@echo "  app-check    Format, analyze and test the Flutter packages"
+	@echo "  app-e2e      The app against a server it starts (needs Postgres)"
 	@echo "  dev-web      The web app against the local API"
 	@echo "  web-build    Build the web app into apps/web/build/web"
 	@echo "  apk          Build the Android app into apps/apk/build"
@@ -94,6 +95,9 @@ app-check:
 	scripts/fonts/fallback.sh check
 	cd packages/ledger && dart test -p vm,node
 	cd packages/client && flutter test
+
+app-e2e:
+	bash scripts/ci/app-e2e.sh
 
 fmt:
 	cargo fmt --all

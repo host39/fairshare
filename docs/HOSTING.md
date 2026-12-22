@@ -1,7 +1,5 @@
 # Hosting Your Own Server
 
-> The Rust server in this repository is new, and the apps cannot sign in to it until [#34](https://github.com/host39/fairshare/issues/34) connects them. Until then, use the apps on the device, and the server through its [API](API.md) or [MCP](MCP.md).
-
 ## Do You Need a Server?
 
 No. The app works on its own: choose **Use on this device** and everything stays on your phone or in your browser. A server is only needed to use the same data on several devices, share groups with other people, send emails and invites, read receipts with AI, or connect an assistant.

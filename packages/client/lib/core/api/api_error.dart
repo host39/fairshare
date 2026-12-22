@@ -7,7 +7,7 @@ class ApiError implements Exception {
   const ApiError({
     required this.status,
     required this.message,
-    this.code = 'INTERNAL',
+    this.code = 'INTERNAL_ERROR',
     this.field,
     this.requestId,
     this.hasEnvelope = false,
@@ -36,7 +36,7 @@ class ApiError implements Exception {
 
   /// Errors raised by on-device code, shaped like the server's.
   const ApiError.validation(String this.field, this.message)
-    : status = 422,
+    : status = 400,
       code = 'VALIDATION_ERROR',
       requestId = null,
       hasEnvelope = false,
@@ -52,7 +52,7 @@ class ApiError implements Exception {
 
   ApiError.notFound(String what)
     : status = 404,
-      code = 'NOT_FOUND',
+      code = 'ENTITY_NOT_FOUND',
       message = '$what not found.',
       field = null,
       requestId = null,
@@ -98,16 +98,14 @@ class ApiError implements Exception {
   /// How long the server asked clients to wait (the Retry-After header).
   final Duration? retryAfter;
 
-  bool get isUnauthorized => status == 401;
+  /// The session is over. A 401 that only asks for a fresh sign-in keeps it.
+  bool get isUnauthorized => status == 401 && !needsRecentSignIn;
   bool get isNetwork => code == 'NETWORK';
   bool get isTls => code == 'TLS';
   bool get isAiDisabled => code == 'AI_DISABLED';
 
-  /// The account waits for an administrator or manager to approve it.
-  bool get isPendingApproval => code == 'APPROVAL_PENDING';
-
-  /// The request to join was declined.
-  bool get isDeclined => code == 'APPROVAL_DECLINED';
+  /// The server wants a fresh sign-in before it does this.
+  bool get needsRecentSignIn => code == 'REAUTH_REQUIRED';
   bool get needsServer => code == 'NEEDS_SERVER';
 
   /// The code for an answer without the error envelope.
@@ -116,12 +114,12 @@ class ApiError implements Exception {
     403 => 'FORBIDDEN',
     404 => 'NOT_FOUND',
     409 => 'CONFLICT',
-    422 => 'VALIDATION_ERROR',
+    400 => 'VALIDATION_ERROR',
     429 => 'RATE_LIMITED',
     // Proxies answer these for timeouts and outages; only the API's own
     // code says which capability is unavailable.
     502 || 503 || 504 => 'UNAVAILABLE',
-    _ => 'INTERNAL',
+    _ => 'INTERNAL_ERROR',
   };
 
   @override

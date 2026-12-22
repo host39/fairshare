@@ -157,7 +157,7 @@ void main() {
     await container.read(sessionProvider.notifier).signOut();
     expect(await cache.read(key), isNull);
     expect(store.token, isNull);
-    expect(server.writes, ['ada POST /api/v1/auth/logout']);
+    expect(server.writes, ['ada POST /api/auth/logout']);
   });
 
   test('another account signing in never replays earlier writes', () async {
@@ -182,7 +182,7 @@ void main() {
     await container.read(sessionProvider.notifier).signOut();
     await signIn(container, _ada, 'ada');
     expect(server.writes, [
-      'bob POST /api/v1/auth/logout',
+      'bob POST /api/auth/logout',
       'ada POST /api/v1/expenses',
     ]);
   });

@@ -605,7 +605,7 @@ void main() {
       await queue('e1');
       await queue('e2');
       answer = (request) => request.body.contains('e1')
-          ? envelope(404, 'NOT_FOUND')
+          ? envelope(404, 'ENTITY_NOT_FOUND')
           : http.Response(jsonEncode({'data': null}), 201);
 
       final result = await outbox.flush(server());
@@ -621,7 +621,7 @@ void main() {
         await queue('e1', method: 'PUT');
         await queue('e2');
         answer = (request) => request.body.contains('"e1"')
-            ? envelope(500, 'INTERNAL')
+            ? envelope(500, 'INTERNAL_ERROR')
             : http.Response(jsonEncode({'data': null}), 201);
 
         for (var pass = 1; pass < Outbox.stuckAfter; pass++) {
@@ -658,7 +658,7 @@ void main() {
       await outbox.add('POST', '/expenses/e1/restore', label: 'restore');
       await queue('e1', method: 'PUT');
       answer = (request) => request.url.path.endsWith('/restore')
-          ? envelope(500, 'INTERNAL')
+          ? envelope(500, 'INTERNAL_ERROR')
           : http.Response(jsonEncode({'data': null}), 200);
 
       for (var pass = 0; pass < Outbox.stuckAfter; pass++) {

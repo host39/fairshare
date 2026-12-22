@@ -11,37 +11,12 @@ import 'package:splitspends/features/auth/data/providers.dart';
 import 'package:splitspends/app/router.dart';
 import 'package:splitspends/core/auth/local_store.dart';
 import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/features/auth/domain/auth_repository.dart';
 
+import '../../fake_auth.dart';
 import '../../helpers.dart';
 
 const _token = 'k3V9xQ2mN8pL4rT7wY1zA6bC0dE5fG8hJ2kM4nP6qR8';
 const _server = 'http://splitspends.test';
-const _me = Me(id: 'cy', email: 'cy@example.com', name: '');
-
-class _Auth implements AuthRepository {
-  final requested = <String>[];
-
-  @override
-  Future<int> requestCode(
-    String serverUrl,
-    String email, {
-    String? inviteToken,
-  }) async {
-    requested.add('$serverUrl|$email|$inviteToken');
-    return 600;
-  }
-
-  @override
-  Future<LoginResult> verifyCode(String s, String e, String code) async =>
-      const LoginResult(token: 'tok', me: _me, isNew: true);
-
-  @override
-  Future<Me> setName(String serverUrl, String token, String name) async =>
-      Me(id: _me.id, email: _me.email, name: name);
-}
-
 const _group = {
   'id': 'g1',
   'name': 'Flat',
@@ -114,7 +89,7 @@ void main() {
       );
     });
 
-    final auth = _Auth();
+    final auth = FakeAuth();
     final store = MemoryLocalStore();
     await tester.pumpWidget(
       ProviderScope(
@@ -147,7 +122,7 @@ void main() {
     await tester.tap(find.byKey(const Key('join-confirm-server')));
     await tester.pumpAndSettle();
 
-    // The server comes from the link; the token goes with the code request.
+    // The server comes from the link.
     expect(find.textContaining('to join the group'), findsOneWidget);
     await tester.enterText(
       find.byKey(const Key('login-email')),
@@ -155,11 +130,16 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('login-continue')));
     await tester.pumpAndSettle();
-    expect(auth.requested, ['$_server|cy@example.com|$_token']);
+    expect(auth.requested, ['$_server|cy@example.com']);
 
-    await tester.enterText(find.byKey(const Key('otp-field')), '123456');
+    await tester.enterText(
+      find.byKey(const Key('otp-field')),
+      FakeAuth.newcomer,
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
+    // Joining an invite-only server takes the link's token.
+    expect(auth.invites, [_token]);
     await tester.enterText(find.byKey(const Key('name-field')), 'Cy');
     await tester.tap(find.text('Get started'));
     for (var i = 0; i < 10; i++) {

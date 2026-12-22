@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:splitspends/core/api/api_error.dart';
 import 'package:splitspends/core/auth/session.dart';
 import 'package:splitspends/core/utils/dates.dart';
 import 'package:splitspends/core/widgets/states.dart';
@@ -14,26 +15,35 @@ class TokensScreen extends ConsumerWidget {
   const TokensScreen({super.key});
 
   Future<void> _create(BuildContext context) async {
-    final name = await showDialog<String>(
+    final input = await showDialog<TokenInput>(
       context: context,
-      builder: (context) => const _NameDialog(),
+      builder: (context) => const _NewDialog(),
     );
-    if (name == null || name.trim().isEmpty || !context.mounted) return;
+    if (input == null || !context.mounted) return;
     final container = ProviderScope.containerOf(context, listen: false);
     try {
-      final token = await container
+      final created = await container
           .read(tokensRepositoryProvider)
-          .create(name.trim());
+          .create(input);
       container.invalidate(tokensProvider);
-      if (!context.mounted || token.token == null) return;
+      if (!context.mounted) return;
       // The secret is shown only once, so only Done closes the dialog.
       await showDialog<void>(
         context: context,
         barrierDismissible: false,
-        builder: (context) => _TokenCreatedDialog(token: token.token!),
+        builder: (context) => _TokenCreatedDialog(token: created.secret),
       );
     } catch (error) {
-      if (context.mounted) showError(context, error);
+      if (!context.mounted) return;
+      showError(
+        context,
+        error is ApiError && error.needsRecentSignIn
+            ? const ApiError.conflict(
+                'Creating a token needs a recent sign-in. Sign out, sign in '
+                'again, then create it.',
+              )
+            : error,
+      );
     }
   }
 
@@ -127,7 +137,8 @@ class TokensScreen extends ConsumerWidget {
                                 leading: const Icon(Icons.key_rounded),
                                 title: Text(t.name),
                                 subtitle: Text(
-                                  'Created ${Dates.relative(Dates.tryParse(t.createdAt) ?? DateTime.now())}'
+                                  '${t.canWrite ? 'Reads and changes' : 'Reads only'}'
+                                  ' · created ${Dates.relative(Dates.tryParse(t.createdAt) ?? DateTime.now())}'
                                   '${t.lastUsedAt == null ? ' · never used' : ' · used ${Dates.relative(Dates.tryParse(t.lastUsedAt) ?? DateTime.now())}'}',
                                 ),
                                 trailing: TextButton(
@@ -149,44 +160,78 @@ class TokensScreen extends ConsumerWidget {
 
 /// Asks for the new token's name. It owns its controller, so the field
 /// outlives the dialog's closing animation.
-class _NameDialog extends StatefulWidget {
-  const _NameDialog();
+class _NewDialog extends StatefulWidget {
+  const _NewDialog();
 
   @override
-  State<_NameDialog> createState() => _NameDialogState();
+  State<_NewDialog> createState() => _NewDialogState();
 }
 
-class _NameDialogState extends State<_NameDialog> {
-  final _controller = TextEditingController(text: 'MCP');
+class _NewDialogState extends State<_NewDialog> {
+  final _name = TextEditingController(text: 'MCP');
+  var _canWrite = true;
+  var _days = 90;
 
   @override
   void dispose() {
-    _controller.dispose();
+    _name.dispose();
     super.dispose();
+  }
+
+  void _create() {
+    final name = _name.text.trim();
+    if (name.isEmpty) return;
+    Navigator.pop(
+      context,
+      TokenInput(name: name, canWrite: _canWrite, days: _days),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text('New API token'),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        decoration: const InputDecoration(
-          labelText: 'Name',
-          hintText: 'Claude Desktop, laptop…',
-        ),
-        onSubmitted: (v) => Navigator.pop(context, v),
+      scrollable: true,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _name,
+            autofocus: true,
+            maxLength: 64,
+            decoration: const InputDecoration(
+              labelText: 'Name',
+              hintText: 'Claude Desktop, laptop…',
+            ),
+            onSubmitted: (_) => _create(),
+          ),
+          DropdownButtonFormField<int>(
+            key: const Key('token-days'),
+            initialValue: _days,
+            decoration: const InputDecoration(labelText: 'Expires after'),
+            items: const [
+              DropdownMenuItem(value: 30, child: Text('30 days')),
+              DropdownMenuItem(value: 90, child: Text('90 days')),
+              DropdownMenuItem(value: 365, child: Text('A year')),
+            ],
+            onChanged: (days) => setState(() => _days = days ?? _days),
+          ),
+          SwitchListTile(
+            key: const Key('token-write'),
+            contentPadding: EdgeInsets.zero,
+            title: const Text('May add and change'),
+            subtitle: const Text('Off: it only reads.'),
+            value: _canWrite,
+            onChanged: (value) => setState(() => _canWrite = value),
+          ),
+        ],
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancel'),
         ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, _controller.text),
-          child: const Text('Create'),
-        ),
+        FilledButton(onPressed: _create, child: const Text('Create')),
       ],
     );
   }

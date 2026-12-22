@@ -42,7 +42,7 @@ Fairshare keeps track of who paid what and who owes whom, so shared costs never 
 
 ## Get Started
 
-> **Status:** the server has just moved from Go to Rust, and the apps cannot sign in to the new one yet ([#34](https://github.com/host39/fairshare/issues/34)). They work on the device. The earlier server is on the branch [`v1`](https://github.com/host39/fairshare/tree/v1).
+> **Status:** the server has just moved from Go to Rust, and nothing is released yet. The earlier server is on the branch [`v1`](https://github.com/host39/fairshare/tree/v1).
 
 **Hosting a server.** With Docker and a domain:
 

@@ -50,13 +50,16 @@ class RemoteTokensRepository implements TokensRepository {
 
   @override
   Future<List<ApiToken>> list() async =>
-      (await _api.getList('/me/tokens', ApiToken.fromJson)).items;
+      (await _api.getList('/api/auth/tokens', ApiToken.fromJson)).items;
 
   @override
-  Future<ApiToken> create(String name) => _api.postData('/me/tokens', {
-    'name': name,
-  }, (d) => ApiToken.fromJson(d as JsonMap));
+  Future<NewToken> create(TokenInput input) =>
+      _api.postData('/api/auth/tokens', {
+        'name': input.name,
+        'scopes': ['read', if (input.canWrite) 'write'],
+        'expiresInDays': input.days,
+      }, (d) => NewToken.fromJson(d as JsonMap));
 
   @override
-  Future<void> revoke(String id) => _api.delete('/me/tokens/$id');
+  Future<void> revoke(String id) => _api.delete('/api/auth/tokens/$id');
 }

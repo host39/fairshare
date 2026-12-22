@@ -9,7 +9,6 @@ import 'package:splitspends/core/theme/theme.dart';
 import 'package:splitspends/core/api/api_error.dart';
 import 'package:splitspends/core/auth/session.dart';
 import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/paging/page_result.dart';
 import 'package:splitspends/features/admin/domain/admin.dart';
 import 'package:splitspends/features/admin/presentation/admin_screen.dart';
 
@@ -80,46 +79,44 @@ class FakeAdmin implements AdminRepository {
   @override
   Future<SignupRequest> decline(String id) async => throw UnimplementedError();
 
-  /// How many accounts the server has; the list holds the first ones.
-  int total = 2;
   List<Account> people = const [
     Account(
-      user: User(id: 'u1', email: 'ada@example.com', name: 'Ada'),
-      role: 'admin',
+      id: 'a1',
+      name: 'Ada',
+      email: 'ada@example.com',
+      role: 'administrator',
     ),
+    Account(id: 'a2', name: 'Ben', email: 'ben@example.com', role: 'user'),
     Account(
-      user: User(id: 'u2', email: 'ben@example.com', name: 'Ben'),
+      id: 'a3',
+      name: 'Cy',
+      email: 'cy@else.org',
       role: 'user',
+      status: AccountStatus.disabled,
     ),
   ];
 
   @override
-  Future<PageResult<Account>> accounts({
-    String status = '',
-    String query = '',
-  }) async => PageResult(items: people, total: total);
+  Future<List<Account>> accounts() async => people;
 
   @override
-  Future<Account> setRole(String userId, String role) async {
-    calls.add('role $userId $role');
+  Future<Account> setRole(String id, String role) async {
+    calls.add('role $id $role');
     if (refusal != null) throw refusal!;
+    final account = people.firstWhere((a) => a.id == id);
     return Account(
-      user: people.firstWhere((a) => a.user.id == userId).user,
+      id: id,
+      name: account.name,
+      email: account.email,
       role: role,
     );
   }
 
   @override
-  Future<Account> disable(String userId) async {
-    calls.add('disable $userId');
-    return Account(
-      user: people.firstWhere((a) => a.user.id == userId).user,
-      role: 'user',
-    );
+  Future<Account> setDisabled(String id, {required bool disabled}) async {
+    calls.add('${disabled ? 'disable' : 'enable'} $id');
+    return people.firstWhere((a) => a.id == id);
   }
-
-  @override
-  Future<Account> enable(String userId) async => throw UnimplementedError();
 }
 
 Future<FakeAdmin> pump(
@@ -160,7 +157,7 @@ void main() {
   testWidgets('administrators change the mode and the allowed list', (
     tester,
   ) async {
-    final fake = await pump(tester, 'admin');
+    final fake = await pump(tester, 'administrator');
     expect(find.text('Administration'), findsOneWidget);
     await tester.tap(find.text('Sign-up'));
     await tester.pumpAndSettle();
@@ -184,7 +181,7 @@ void main() {
         'mode': 'future',
         'allowed': <String>[],
       });
-    final fake = await pump(tester, 'admin', admin: admin);
+    final fake = await pump(tester, 'administrator', admin: admin);
     // Room for the notice above the modes and the Save button below.
     tester.view.physicalSize = const Size(420, 1400);
     await tester.tap(find.text('Sign-up'));
@@ -213,7 +210,7 @@ void main() {
   });
 
   testWidgets('administrators change roles', (tester) async {
-    final fake = await pump(tester, 'admin');
+    final fake = await pump(tester, 'administrator');
     await tester.tap(find.text('People'));
     await tester.pumpAndSettle();
     expect(find.text('Admin'), findsOneWidget);
@@ -221,13 +218,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Manager (approves people)'));
     await tester.pumpAndSettle();
-    expect(fake.calls, ['role u2 manager']);
+    expect(fake.calls, ['role a2 manager']);
   });
 
   testWidgets('administrators disable an account after confirming', (
     tester,
   ) async {
-    final fake = await pump(tester, 'admin');
+    final fake = await pump(tester, 'administrator');
     await tester.tap(find.text('People'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ben'));
@@ -236,42 +233,26 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('confirm-disable')));
     await tester.pumpAndSettle();
-    expect(fake.calls, ['disable u2']);
+    expect(fake.calls, ['disable a2']);
     expect(find.text('Ben is disabled'), findsOneWidget);
   });
 
-  testWidgets('a long account list says it is not complete', (tester) async {
-    final admin = FakeAdmin()
-      ..total = 250
-      ..people = [
-        for (var i = 0; i < 200; i++)
-          Account(
-            user: User(id: 'u$i', name: 'Person $i'),
-            role: 'user',
-          ),
-      ];
-    await pump(tester, 'admin', admin: admin);
+  testWidgets('the account list filters by name, email and state', (
+    tester,
+  ) async {
+    await pump(tester, 'administrator');
     await tester.tap(find.text('People'));
     await tester.pumpAndSettle();
-    final hint = find.text('Showing 200 of 250. Search to narrow the list.');
-    await tester.scrollUntilVisible(
-      hint,
-      500,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    expect(hint, findsOneWidget);
-  });
+    await tester.tap(find.text('Disabled'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cy'), findsOneWidget);
+    expect(find.text('Ben'), findsNothing);
 
-  testWidgets('a complete account list has no hint', (tester) async {
-    await pump(tester, 'admin');
-    await tester.tap(find.text('People'));
+    await tester.tap(find.text('All'));
+    await tester.enterText(find.byType(TextField), 'BEN@');
     await tester.pumpAndSettle();
-    expect(find.textContaining('Search to narrow'), findsNothing);
+    expect(find.text('Ben'), findsOneWidget);
+    expect(find.text('Cy'), findsNothing);
   });
 
   testWidgets('a refused action shows the server message', (tester) async {
@@ -310,14 +291,14 @@ void main() {
   });
 
   testWidgets('stepping down leaves Administration', (tester) async {
-    final fake = await pump(tester, 'admin');
+    final fake = await pump(tester, 'administrator');
     await tester.tap(find.text('People'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ada'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('User'));
     await tester.pumpAndSettle();
-    expect(fake.calls, ['role u1 user']);
+    expect(fake.calls, ['role a1 user']);
     expect(find.text('Not available'), findsOneWidget);
   });
 

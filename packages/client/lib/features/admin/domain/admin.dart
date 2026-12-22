@@ -1,6 +1,5 @@
 import 'package:splitspends/core/models/json.dart';
 import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/paging/page_result.dart';
 
 /// Who may create an account on the server.
 enum SignupMode {
@@ -88,19 +87,56 @@ class SignupRequest {
   String get label => name.trim().isEmpty ? email : name;
 }
 
-/// An account as administrators see it.
+/// Which accounts to list.
+enum AccountStatus {
+  active('Active'),
+  waiting('Waiting'),
+  disabled('Disabled');
+
+  const AccountStatus(this.label);
+
+  final String label;
+}
+
+/// An account as administrators see it. Its [id] is not the id of the person
+/// that expenses name, so [email] tells whose it is.
 class Account {
-  const Account({required this.user, required this.role});
+  const Account({
+    required this.id,
+    required this.name,
+    required this.email,
+    required this.role,
+    this.status = AccountStatus.active,
+  });
 
   factory Account.fromJson(JsonMap json) => Account(
-    user: User.fromJson(json),
-    role: (json['role'] as String?) ?? 'user',
+    id: json['id'] as String,
+    name: json['displayName'] as String,
+    email: (json['email'] as String?) ?? '',
+    role: json['role'] as String,
+    status: json['disabled'] as bool
+        ? AccountStatus.disabled
+        : json['pending'] as bool
+        ? AccountStatus.waiting
+        : AccountStatus.active,
   );
 
-  final User user;
+  final String id;
+  final String name;
+  final String email;
   final String role;
+  final AccountStatus status;
 
-  bool get disabled => user.status == 'disabled';
+  bool get disabled => status == AccountStatus.disabled;
+
+  /// The account as an avatar and a list show it.
+  User get user => User(id: id, name: name, email: email);
+
+  bool matches(String query) {
+    final text = query.toLowerCase();
+    return name.toLowerCase().contains(text) ||
+        email.toLowerCase().contains(text);
+  }
 }
 
 /// Server administration. Every call is checked by the server; managers
@@ -112,9 +148,10 @@ abstract interface class AdminRepository {
   Future<SignupRequest> approve(String id);
   Future<SignupRequest> decline(String id);
 
-  /// The first page of accounts matching the filters, with the total.
-  Future<PageResult<Account>> accounts({String status = '', String query = ''});
-  Future<Account> setRole(String userId, String role);
-  Future<Account> disable(String userId);
-  Future<Account> enable(String userId);
+  /// Every account, by its sign-in name.
+  Future<List<Account>> accounts();
+
+  /// A change signs the account out everywhere.
+  Future<Account> setRole(String id, String role);
+  Future<Account> setDisabled(String id, {required bool disabled});
 }

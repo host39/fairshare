@@ -41,7 +41,12 @@ An audit of the Go server in November 2026 left a list of open choices ([#40](ht
 
 ### Client
 
-These belong to [#34](https://github.com/host39/fairshare/issues/34), which connects the client: where the web app keeps its session, plain `http://` for local addresses, Android backups, and changes made offline beyond expenses. Until then the client keeps doing what it does.
+| Question | Choice |
+| --- | --- |
+| Where does the web app keep its session? | In the browser's storage, encrypted by the secure storage plugin. The content security policy keeps other scripts away from it |
+| Plain `http://` | For addresses on the local network. Anywhere else the app asks first |
+| Android backups | On, so data kept on the device alone survives a new phone. The session is not in them |
+| Changes made offline | Expenses, payments and new groups wait in the outbox. Everything else needs the server |
 
 ### GitHub
 

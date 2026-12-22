@@ -6,6 +6,9 @@ abstract final class Routes {
   static const welcomeLocal = '/welcome/local';
   static const login = '/login';
   static const verify = '/login/verify';
+
+  /// Opened by the link in the sign-in email, with the token in its fragment.
+  static const signIn = '/sign-in';
   static const importData = '/login/import';
   static const home = '/';
   static const groups = '/groups';
