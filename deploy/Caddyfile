@@ -1,0 +1,6 @@
+# HTTPS in front of Fairshare. Point your domain at this machine and open ports 80 and 443.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy server:3000
+	header -Server
+}

@@ -1,53 +1,57 @@
-# Render Blueprint: https://render.com/deploy?repo=https://github.com/Hostworthy/SplitSpends
-# Free web service plus a free PostgreSQL database. Render's free database
-# expires after 30 days: for a lasting free setup, remove the database below
-# and set DATABASE_URL to a Neon or Supabase free database instead.
+# Render Blueprint: https://render.com/deploy?repo=https://github.com/host39/fairshare
+# A free web service and a free PostgreSQL database, to try Fairshare out. Render deletes the free
+# database after 30 days.
 services:
   - type: web
-    name: splitspends
+    name: fairshare
     runtime: docker
     plan: free
-    dockerfilePath: ./Dockerfile
+    dockerfilePath: ./apps/api/Dockerfile
     healthCheckPath: /health
     envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: splitspends-db
-          property: connectionString
-      - key: SECRET_KEY
-        generateValue: true
+      - key: ENVIRONMENT
+        value: production
+      - key: DB_HOST
+        fromDatabase: { name: fairshare-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: fairshare-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: fairshare-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: fairshare-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: fairshare-db, property: password }
+      # The database's private address, which has no certificate to check.
+      - key: DB_SSL
+        value: "false"
       - key: BASE_URL
         sync: false
+      # openssl rand -base64 32 | tr '+/' '-_' | tr -d '='
+      - key: AUTH_ENCRYPTION_KEY
+        sync: false
+      - key: AUTH_EMAIL_SECRET
+        generateValue: true
+      # Whoever has it becomes the administrator.
+      - key: AUTH_SETUP_TOKEN
+        generateValue: true
+      - key: AUTH_SMTP_URL
+        sync: false
+      - key: AUTH_SMTP_FROM
+        sync: false
+      # Render's own proxies.
+      - key: AUTH_TRUSTED_PROXIES
+        value: 10.0.0.0/8
       - key: SIGNUP_MODE
         value: invite
-      # Your email: only this address can create the first account, which
-      # becomes the administrator.
-      - key: ADMIN_EMAIL
-        sync: false
       - key: BLOB_STORE
         value: postgres
-      - key: TRUST_PROXY
-        value: "1"
-      - key: SMTP_HOST
-        sync: false
-      - key: SMTP_PORT
-        value: "587"
-      - key: SMTP_USERNAME
-        sync: false
-      - key: SMTP_PASSWORD
-        sync: false
-      - key: SMTP_FROM
-        sync: false
       - key: AI_PROVIDER
         value: none
 
 databases:
-  - name: splitspends-db
+  - name: fairshare-db
     plan: free
-    databaseName: splitspends
-    user: splitspends
-    # Private network only: the web service uses the internal connection
-    # string. To use psql from your machine, add your IP under the
-    # database's Access Control in the Render dashboard and remove it after
-    # (the next blueprint sync also resets it).
+    databaseName: fairshare
+    user: fairshare
+    # Private network only.
     ipAllowList: []

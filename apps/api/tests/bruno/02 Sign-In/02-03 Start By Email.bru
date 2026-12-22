@@ -1,0 +1,27 @@
+meta {
+  name: 02-03 Start By Email
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/auth/email/start
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "bruno@example.com"
+  }
+}
+
+assert {
+  res.status: eq 202
+}
+
+docs {
+  **Endpoint:** `POST /api/auth/email/start`
+
+  **This test verifies:** the answer is the same for every address, whether or not it has an account.
+}

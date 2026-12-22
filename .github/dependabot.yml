@@ -1,23 +1,13 @@
-# Proposes dependency updates as pull requests, so pinned versions are bumped
-# through review instead of going stale.
 version: 2
 updates:
-  # Workflow actions are pinned to commit SHAs; Dependabot moves the SHA and
-  # the version comment together.
-  - package-ecosystem: github-actions
+  - package-ecosystem: cargo
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
-      actions:
-        patterns: ["*"]
-
-  - package-ecosystem: gomod
-    directory: /
-    schedule:
-      interval: weekly
-    groups:
-      go:
+      rust-dependencies:
         patterns: ["*"]
 
   # One entry for the whole pub workspace: pubspec.lock lives at the root.
@@ -25,15 +15,45 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       pub:
         patterns: ["*"]
 
-  # Base images in the root Dockerfile.
-  - package-ecosystem: docker
+  # Development tools only (package.json).
+  - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    cooldown:
+      default-days: 7
     groups:
-      images:
+      tools:
         patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Image digests. The Postgres service in `.github/workflows/code-quality.yml` follows
+  # `docker-compose.yml` by hand.
+  - package-ecosystem: docker
+    directory: /apps/api
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: docker-compose
+    directories: [/, /deploy]
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7

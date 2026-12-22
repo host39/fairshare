@@ -1,0 +1,22 @@
+meta {
+  name: 02-01 Setup
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/auth/setup
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.data.needsSetup: isDefined
+}
+
+docs {
+  **Endpoint:** `GET /api/auth/setup`
+
+  **This test verifies:** the sign-in page learns which methods are on.
+}

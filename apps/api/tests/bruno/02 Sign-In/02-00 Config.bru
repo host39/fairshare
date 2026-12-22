@@ -1,0 +1,22 @@
+meta {
+  name: 02-00 Config
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/config
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.data: isDefined
+}
+
+docs {
+  **Endpoint:** `GET /api/v1/config`
+
+  **This test verifies:** the apps can read what the server offers before signing in.
+}
