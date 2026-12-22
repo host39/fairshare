@@ -14,79 +14,12 @@ import 'package:splitspends/core/routes.dart';
 import 'package:splitspends/core/api/api_error.dart';
 import 'package:splitspends/core/auth/local_store.dart';
 import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/models/user.dart';
 import 'package:splitspends/core/storage/local_db.dart';
 import 'package:splitspends/features/auth/data/providers.dart';
 import 'package:splitspends/features/auth/domain/auth_repository.dart';
 
+import '../fake_auth.dart';
 import '../helpers.dart';
-
-const _me = Me(
-  id: 'u1',
-  email: 'ada@example.com',
-  name: '',
-  defaultCurrency: 'EUR',
-);
-
-class FakeAuthRepository implements AuthRepository {
-  FakeAuthRepository({this.delay = Duration.zero});
-
-  /// How long the server takes to send a code.
-  final Duration delay;
-  final requested = <String>[];
-  String? named;
-
-  @override
-  Future<int> requestCode(
-    String serverUrl,
-    String email, {
-    String? inviteToken,
-  }) async {
-    if (delay > Duration.zero) await Future<void>.delayed(delay);
-    requested.add(
-      inviteToken == null
-          ? '$serverUrl|$email'
-          : '$serverUrl|$email|$inviteToken',
-    );
-    return 600;
-  }
-
-  @override
-  Future<LoginResult> verifyCode(
-    String serverUrl,
-    String email,
-    String code,
-  ) async {
-    if (code == '222222') {
-      return LoginResult(
-        token: 'tok',
-        me: Me(id: _me.id, email: _me.email, name: 'Ada'),
-        isNew: false,
-      );
-    }
-    if (code == '777777') {
-      throw const ApiError(
-        status: 403,
-        message: 'Thanks! Your account is waiting for approval.',
-        code: 'APPROVAL_PENDING',
-      );
-    }
-    if (code != '123456') {
-      throw const ApiError(
-        status: 401,
-        message: 'That code is not valid.',
-        code: 'UNAUTHORIZED',
-      );
-    }
-    return const LoginResult(token: 'tok', me: _me, isNew: true);
-  }
-
-  @override
-  Future<Me> setName(String serverUrl, String token, String name) async {
-    named = name;
-    return Me(id: _me.id, email: _me.email, name: name, defaultCurrency: 'EUR');
-  }
-}
 
 /// A device whose secure storage refuses to keep the session token.
 class _BrokenTokenStore extends MemoryLocalStore {
@@ -108,7 +41,7 @@ class _FailingLocalSession extends SessionController {
 /// starting on-device mode as [local] when given.
 Future<void> _openLogin(
   WidgetTester tester,
-  FakeAuthRepository auth, {
+  FakeAuth auth, {
   MemoryLocalStore? store,
   String? local,
 }) async {
@@ -192,7 +125,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    final auth = FakeAuthRepository();
+    final auth = FakeAuth();
     final store = MemoryLocalStore();
     await tester.pumpWidget(
       ProviderScope(
@@ -232,12 +165,12 @@ void main() {
 
     // Step 2: a wrong code shows an error, the right one moves on.
     expect(find.text('Check your inbox'), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('otp-field')), '000000');
+    await tester.enterText(find.byKey(const Key('otp-field')), 'WRONG222');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('That code is not valid.'), findsOneWidget);
 
-    await tester.enterText(find.byKey(const Key('otp-field')), '123456');
+    await tester.enterText(find.byKey(const Key('otp-field')), 'abcd-2345');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -262,7 +195,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    final auth = FakeAuthRepository();
+    final auth = FakeAuth();
     final store = MemoryLocalStore();
     await tester.pumpWidget(
       ProviderScope(
@@ -306,7 +239,7 @@ void main() {
   testWidgets('a new account from on-device mode keeps the name given there', (
     tester,
   ) async {
-    final auth = FakeAuthRepository();
+    final auth = FakeAuth();
     final store = MemoryLocalStore();
     await _openLogin(tester, auth, store: store, local: 'Grace');
 
@@ -320,7 +253,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('login-continue')));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('otp-field')), '123456');
+    await tester.enterText(find.byKey(const Key('otp-field')), 'abcd-2345');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
@@ -344,7 +277,9 @@ void main() {
         overrides: [
           localStoreProvider.overrideWithValue(store),
           memoryDatabase(),
-          authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+          authRepositoryProvider.overrideWithValue(
+            FakeAuth(admission: const Waiting()),
+          ),
           httpClientProvider.overrideWithValue(_api()),
         ],
         child: const SplitSpendsApp(),
@@ -364,12 +299,14 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('login-continue')));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('otp-field')), '777777');
+    await tester.enterText(
+      find.byKey(const Key('otp-field')),
+      FakeAuth.newcomer,
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Waiting for approval'), findsOneWidget);
-    expect(find.textContaining('waiting for approval'), findsWidgets);
     expect(store.token, isNull);
     await tester.tap(find.text('Back to sign in'));
     await tester.pumpAndSettle();
@@ -379,7 +316,7 @@ void main() {
   testWidgets('plain HTTP to a public server asks before sending a code', (
     tester,
   ) async {
-    final auth = FakeAuthRepository();
+    final auth = FakeAuth();
     await _openLogin(tester, auth);
     await tester.enterText(
       find.byKey(const Key('login-server')),
@@ -407,7 +344,7 @@ void main() {
   testWidgets('a server address with an invalid port shows an error', (
     tester,
   ) async {
-    final auth = FakeAuthRepository();
+    final auth = FakeAuth();
     await _openLogin(tester, auth);
     await tester.enterText(
       find.byKey(const Key('login-server')),
@@ -425,7 +362,7 @@ void main() {
   });
 
   testWidgets('a storage failure after a valid code is shown', (tester) async {
-    final auth = FakeAuthRepository();
+    final auth = FakeAuth();
     final store = _BrokenTokenStore();
     await _openLogin(tester, auth, store: store);
     await tester.enterText(
@@ -439,15 +376,13 @@ void main() {
     await tester.tap(find.byKey(const Key('login-continue')));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byKey(const Key('otp-field')), '222222');
+    await tester.enterText(find.byKey(const Key('otp-field')), FakeAuth.member);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Check your inbox'), findsOneWidget);
     expect(find.text('Something went wrong.'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
     expect(store.token, isNull);
-    final field = tester.widget<TextField>(find.byKey(const Key('otp-field')));
-    expect(field.enabled, isTrue);
   });
 
   testWidgets('a failing on-device start shows an error and can be retried', (
@@ -484,7 +419,7 @@ void main() {
   testWidgets('resending sends one code however often it is tapped', (
     tester,
   ) async {
-    final auth = FakeAuthRepository(delay: const Duration(seconds: 1));
+    final auth = FakeAuth(delay: const Duration(seconds: 1));
     await _openLogin(tester, auth);
     await tester.enterText(
       find.byKey(const Key('login-server')),
@@ -514,5 +449,88 @@ void main() {
     expect(auth.requested, hasLength(2));
     expect(find.text('New code sent'), findsOneWidget);
     expect(find.textContaining('Resend in'), findsOneWidget);
+  });
+
+  Future<void> enterCode(WidgetTester tester, FakeAuth auth) async {
+    await _openLogin(tester, auth);
+    await tester.enterText(
+      find.byKey(const Key('login-server')),
+      'http://splitspends.test',
+    );
+    await tester.enterText(
+      find.byKey(const Key('login-email')),
+      'ada@example.com',
+    );
+    await tester.tap(find.byKey(const Key('login-continue')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('otp-field')),
+      FakeAuth.newcomer,
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the first person sets the server up', (tester) async {
+    final auth = FakeAuth(isNewServer: true);
+    await enterCode(tester, auth);
+    expect(find.text('Set up this server'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('setup-token')), 'wrong');
+    await tester.tap(find.byKey(const Key('setup-continue')));
+    await tester.pumpAndSettle();
+    expect(find.text('The setup token is wrong.'), findsOneWidget);
+    expect(auth.invites, isEmpty);
+
+    await tester.enterText(find.byKey(const Key('setup-token')), 'right');
+    await tester.tap(find.byKey(const Key('setup-continue')));
+    await tester.pumpAndSettle();
+    expect(auth.setupToken, 'right');
+    expect(find.text('Welcome aboard'), findsOneWidget);
+  });
+
+  testWidgets('someone else on a new server just joins', (tester) async {
+    await enterCode(tester, FakeAuth(isNewServer: true));
+    await tester.tap(find.byKey(const Key('setup-skip')));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome aboard'), findsOneWidget);
+  });
+
+  testWidgets('people without an invitation read why', (tester) async {
+    const refusal = ApiError(
+      status: 403,
+      message: 'This server does not take new people.',
+      code: 'FORBIDDEN',
+    );
+    await enterCode(tester, FakeAuth(refusal: refusal));
+    expect(find.text('You need an invitation'), findsOneWidget);
+    expect(find.text(refusal.message), findsOneWidget);
+  });
+
+  testWidgets('a lost connection while joining keeps the code used', (
+    tester,
+  ) async {
+    final auth = FakeAuth(refusal: const ApiError.network('Offline.'));
+    await enterCode(tester, auth);
+    expect(find.textContaining('Cannot reach the server'), findsOneWidget);
+    auth.refusal = null;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome aboard'), findsOneWidget);
+  });
+
+  testWidgets('the link in the email signs in after a tap', (tester) async {
+    final auth = FakeAuth();
+    final store = MemoryLocalStore(serverUrl: 'http://splitspends.test');
+    await _openLogin(tester, auth, store: store);
+    GoRouter.of(tester.element(find.byType(Scaffold).first))
+        .go('${Routes.signIn}#token=secret-1');
+    await tester.pumpAndSettle();
+    expect(auth.links, isEmpty);
+    await tester.tap(find.byKey(const Key('link-sign-in')));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(auth.links, ['secret-1']);
+    expect(store.token, 'tok');
   });
 }

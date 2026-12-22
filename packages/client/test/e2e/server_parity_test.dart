@@ -1,8 +1,6 @@
 // End-to-end check against a running backend; CI's app job starts one:
 //
-//   SPLITSPENDS_E2E_URL=http://localhost:8080 \
-//   SPLITSPENDS_E2E_LOG=/path/to/server.log \
-//   flutter test test/e2e
+//   scripts/ci/app-e2e.sh
 //
 // Builds data on-device, imports it into a fresh account, and checks that
 // the server computes exactly the balances the local ledger computed.
@@ -19,6 +17,8 @@ import 'package:splitspends/core/storage/local_db.dart';
 import 'package:splitspends/core/storage/local_ledger.dart';
 import 'package:splitspends/core/sync/outbox.dart';
 import 'package:splitspends/features/account/data/local_account_repository.dart';
+import 'package:splitspends/features/auth/data/remote_auth_repository.dart';
+import 'package:splitspends/features/auth/domain/auth_repository.dart';
 import 'package:splitspends/features/categories/data/local_categories_repository.dart';
 import 'package:splitspends/features/categories/data/remote_categories_repository.dart';
 import 'package:splitspends/features/categories/domain/categories_repository.dart';
@@ -31,13 +31,15 @@ import 'package:splitspends/features/groups/data/remote_groups_repository.dart';
 import 'package:splitspends/features/groups/domain/group.dart';
 import 'package:splitspends/features/sync/data/import_service.dart';
 
+import 'mailbox.dart';
+
 Object? _snacks;
 
 void main() {
   final url = Platform.environment['SPLITSPENDS_E2E_URL'];
-  final log = Platform.environment['SPLITSPENDS_E2E_LOG'];
-  final skip = url == null || log == null
-      ? 'Set SPLITSPENDS_E2E_URL and SPLITSPENDS_E2E_LOG to run'
+  final smtp = Platform.environment['SPLITSPENDS_E2E_SMTP'];
+  final skip = url == null || smtp == null
+      ? 'Run it with scripts/ci/app-e2e.sh'
       : null;
 
   Map<String, int> flat(List<Balance> list) => {
@@ -48,19 +50,16 @@ void main() {
     final client = http.Client();
     final email = 'e2e-${DateTime.now().microsecondsSinceEpoch}@example.com';
 
-    // 1. Sign in (the server logs codes when SMTP is not configured).
-    final anon = ApiClient(serverUrl: url!, httpClient: client);
-    await anon.post('/auth/otp/request', {'email': email});
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    final code = RegExp(
-      '${RegExp.escape(email)}.*?\\b(\\d{6})\\b|\\b(\\d{6})\\b.*?${RegExp.escape(email)}',
-    ).allMatches(File(log!).readAsStringSync()).last;
-    final login = await anon.postData('/auth/otp/verify', {
-      'email': email,
-      'code': code[1] ?? code[2],
-    }, (d) => d as Map<String, dynamic>);
-    final token = login['token'] as String;
-    final serverMe = Me.fromJson(login['user'] as Map<String, dynamic>);
+    // 1. Sign in, with the code from the email.
+    final mailbox = await Mailbox.open(int.parse(smtp!));
+    addTearDown(mailbox.close);
+    final auth = RemoteAuthRepository(client);
+    final mail = mailbox.code(email);
+    await auth.requestCode(url!, email);
+    final signedIn = await auth.verifyCode(url, email, await mail);
+    expect(signedIn.isNew, isTrue);
+    final token = signedIn.token;
+    final serverMe = (await auth.join(url, token) as Joined).me;
     final api = ApiClient(serverUrl: url, token: token, httpClient: client);
 
     // 2. Build on-device data with every split method.

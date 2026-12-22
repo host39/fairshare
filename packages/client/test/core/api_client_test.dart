@@ -137,14 +137,14 @@ void main() {
             'field': 'name',
             'requestId': 'r1',
           }),
-          422,
+          400,
         ),
       );
       await expectLater(
         api.postData('/groups', {'name': ''}, (d) => d),
         throwsA(
           isA<ApiError>()
-              .having((e) => e.status, 'status', 422)
+              .having((e) => e.status, 'status', 400)
               .having((e) => e.message, 'message', 'Enter a name.')
               .having((e) => e.code, 'code', 'VALIDATION_ERROR')
               .having((e) => e.field, 'field', 'name')

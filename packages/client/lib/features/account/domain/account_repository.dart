@@ -26,7 +26,7 @@ abstract interface class TokensRepository {
   Future<List<ApiToken>> list();
 
   /// The returned token carries the secret once.
-  Future<ApiToken> create(String name);
+  Future<NewToken> create(TokenInput input);
 
   Future<void> revoke(String id);
 }

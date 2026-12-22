@@ -239,7 +239,7 @@ void main() {
         withRole('user').notificationKinds,
         contains(NotificationKind.reminders),
       );
-      for (final role in ['manager', 'admin']) {
+      for (final role in ['manager', 'administrator']) {
         expect(withRole(role).notificationKinds, NotificationKind.values);
       }
     });

@@ -1,13 +1,14 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Six boxes backed by one invisible text field, so paste and SMS/email
-/// autofill work naturally. Calls [onCompleted] when all digits are in.
+/// One box per letter or digit, backed by one invisible text field, so paste
+/// and autofill work naturally. Calls [onCompleted] when all are in. The
+/// hyphen of an emailed code (`ABCD-EFGH`) is left out.
 class OtpInput extends StatefulWidget {
   const OtpInput({
     super.key,
     required this.onCompleted,
-    this.length = 6,
+    this.length = 8,
     this.enabled = true,
     this.controller,
   });
@@ -68,32 +69,38 @@ class _OtpInputState extends State<OtpInput> {
               focusNode: _focus,
               autofocus: true,
               enabled: widget.enabled,
-              keyboardType: TextInputType.number,
+              keyboardType: TextInputType.visiblePassword,
+              textCapitalization: TextCapitalization.characters,
+              autocorrect: false,
+              enableSuggestions: false,
               autofillHints: const [AutofillHints.oneTimeCode],
               showCursor: false,
-              maxLength: widget.length,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: const InputDecoration(
-                counterText: '',
-                labelText: 'Verification code',
-              ),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')),
+                TextInputFormatter.withFunction(
+                  (_, now) => now.copyWith(text: now.text.toUpperCase()),
+                ),
+                LengthLimitingTextInputFormatter(widget.length),
+              ],
+              decoration: const InputDecoration(labelText: 'Verification code'),
             ),
           ),
           IgnorePointer(
             child: ListenableBuilder(
               listenable: _focus,
               builder: (context, _) => Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   for (var i = 0; i < widget.length; i++)
-                    _Box(
-                      char: i < text.length ? text[i] : '',
-                      active:
-                          _focus.hasFocus &&
-                          (i == text.length ||
-                              (i == widget.length - 1 &&
-                                  text.length == widget.length)),
-                      scheme: scheme,
+                    Expanded(
+                      child: _Box(
+                        char: i < text.length ? text[i] : '',
+                        active:
+                            _focus.hasFocus &&
+                            (i == text.length ||
+                                (i == widget.length - 1 &&
+                                    text.length == widget.length)),
+                        scheme: scheme,
+                      ),
                     ),
                 ],
               ),
@@ -116,8 +123,8 @@ class _Box extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 150),
-      width: 48,
       height: 58,
+      margin: const EdgeInsets.symmetric(horizontal: 2),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),

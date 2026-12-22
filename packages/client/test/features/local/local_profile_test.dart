@@ -88,11 +88,11 @@ void main() {
       name: 'Ada',
       timezone: 'Europe/Lisbon',
       gravatar: true,
-      role: 'admin',
+      role: 'administrator',
     );
     final back = Me.fromJson(profileRecord(me));
     expect(back.timezone, 'Europe/Lisbon');
     expect(back.gravatar, isTrue);
-    expect(back.role, 'admin');
+    expect(back.role, 'administrator');
   });
 }

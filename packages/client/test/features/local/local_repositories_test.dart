@@ -644,7 +644,11 @@ void main() {
       ...stored,
       'memberIds': [sam, alex],
     });
-    final notFound = isA<ApiError>().having((e) => e.code, 'code', 'NOT_FOUND');
+    final notFound = isA<ApiError>().having(
+      (e) => e.code,
+      'code',
+      'ENTITY_NOT_FOUND',
+    );
     await expectLater(expenses.delete(e.id), throwsA(notFound));
     await expectLater(
       expenses.update(e.id, taxi(people: [sam, alex])),

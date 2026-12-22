@@ -25,7 +25,6 @@ import '../helpers.dart';
 const _login = LoginResult(
   token: 'tok',
   me: Me(id: 'u1', name: 'Ada'),
-  isNew: false,
 );
 
 final _uploadedAt = DateTime(2026, 11, 20, 10);
@@ -175,7 +174,7 @@ void main() {
         LocalLedger(() async => db),
         MockClient(
           (_) async => http.Response(
-            jsonEncode({'error': 'Something broke.', 'code': 'INTERNAL'}),
+            jsonEncode({'error': 'Something broke.', 'code': 'INTERNAL_ERROR'}),
             500,
           ),
         ),

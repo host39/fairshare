@@ -16,7 +16,7 @@ make dev-api  # http://localhost:3000, with the API to try at http://localhost:3
 
 Sign-in codes arrive at [http://localhost:8025](http://localhost:8025), where Mailpit keeps every email the server sends. The setup token that makes you the administrator is in `apps/api/.env.local`. [HOSTING.md](HOSTING.md#with-docker) shows the three requests.
 
-`make dev` also starts the web app on port 4000. It cannot sign in to this server until [#34](https://github.com/host39/fairshare/issues/34), and works on the device.
+`make dev` also starts the web app on port 4000. Sign-in codes arrive in Mailpit at <http://localhost:8025>.
 
 `make help` lists all targets.
 
@@ -75,7 +75,7 @@ A check and the write it guards run in one transaction, after taking the lock th
 
 Tests that need PostgreSQL are ignored by `make test` and run by `make test-server`. Each makes and drops its own database on the server in `DATABASE_URL` (`postgres://postgres:postgres@localhost:5432/postgres` when unset).
 
-`packages/client/test/e2e` and the server part of the Android test still speak to the Go server. They skip themselves until #34 moves them.
+`make app-e2e` runs `packages/client/test/e2e` against a server it starts with a database of its own. The server part of the Android test needs a running server and its Mailpit (the defines are in the file).
 
 ## Dependencies
 

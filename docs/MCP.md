@@ -4,7 +4,7 @@ Fairshare has a [Model Context Protocol](https://modelcontextprotocol.io) server
 
 ## Get a Token
 
-Make an access token with `POST /api/auth/tokens` ([API](API.md#sign-in)); the apps get a screen for it with [#34](https://github.com/host39/fairshare/issues/34). Give it the scope `read` for an assistant that only answers questions, or `read` and `write` for one that also adds expenses, and the shortest expiry you can live with. It starts with `rsauth_pat_` and is shown once.
+Make an access token in the app under Account, API tokens, or with `POST /api/auth/tokens` ([API](API.md#sign-in)). Give it the scope `read` for an assistant that only answers questions, or `read` and `write` for one that also adds expenses, and the shortest expiry you can live with. It starts with `rsauth_pat_` and is shown once.
 
 ## Over HTTP
 

@@ -175,7 +175,7 @@ void main() {
 
     expect(find.text('Sign out anyway?'), findsNothing);
     expect(log, contains('DELETE /api/v1/me/push-subscriptions/d1'));
-    expect(log, contains('POST /api/v1/auth/logout'));
+    expect(log, contains('POST /api/auth/logout'));
     expect(push.subscribed, isNull);
     expect(store.token, isNull);
     expect(store.appMode, isNull);

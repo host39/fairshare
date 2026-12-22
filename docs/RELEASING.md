@@ -1,7 +1,5 @@
 # Releasing
 
-> Do not release until [#34](https://github.com/host39/fairshare/issues/34) connects the apps to this server: the apps in a release made now could not sign in to its server.
-
 `.github/workflows/release.yml` builds a release when a version tag is pushed. A tag with a suffix (`v0.1.0-alpha.1`) becomes a pre-release. A plain one also moves the `latest` image tag.
 
 ```bash

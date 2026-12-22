@@ -77,7 +77,7 @@ final httpClientProvider = Provider<http.Client>((ref) => http.Client());
 /// The default server: the page origin on web (the backend serves the app),
 /// nothing on mobile.
 String defaultServerUrl() {
-  // `--dart-define=SPLITSPENDS_URL=http://localhost:8080` points a dev build
+  // `--dart-define=SPLITSPENDS_URL=http://localhost:3000` points a dev build
   // at a separately running API (see `make web`).
   const configured = String.fromEnvironment('SPLITSPENDS_URL');
   if (configured.isNotEmpty) return configured;
@@ -268,7 +268,7 @@ class SessionController extends AsyncNotifier<Session> {
         httpClient: ref.read(httpClientProvider),
       );
       try {
-        await client.post('/auth/logout');
+        await client.post('/api/auth/logout');
       } catch (_) {
         // Best effort.
       }
