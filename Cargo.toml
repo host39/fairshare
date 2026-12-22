@@ -1,0 +1,87 @@
+[workspace]
+resolver = "3"
+# Listed one by one: `packages/client` and `packages/ledger` are Dart packages (`pubspec.yaml`).
+members = ["packages/core", "packages/database", "packages/logger"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.94"
+publish = false
+license = "PolyForm-Noncommercial-1.0.0"
+
+[workspace.dependencies]
+# Internal crates
+fairshare-contracts = { path = "packages/contracts" }
+fairshare-core = { path = "packages/core" }
+fairshare-database = { path = "packages/database" }
+fairshare-logger = { path = "packages/logger" }
+fairshare-mcp = { path = "apps/mcp" }
+fairshare-middleware = { path = "packages/middleware" }
+fairshare-notifications = { path = "packages/notifications" }
+fairshare-providers = { path = "packages/providers" }
+fairshare-storage = { path = "packages/storage" }
+
+# Authentication (https://github.com/atb00ker/rsauth): pinned to a commit until the first release
+# tag. Each member enables only the features it uses.
+rsauth = { git = "https://github.com/atb00ker/rsauth", rev = "18da2f3a9290149bc6ba28bb440f22dfb9b6c815", default-features = false }
+
+# External crates
+async-trait = "0.1.89"
+axum = "0.8.9"
+base64 = "0.22.1"
+futures-util = { version = "0.3.34", default-features = false, features = ["std", "async-await"] }
+getrandom = { version = "0.4.3", features = ["std"] }
+http-body-util = "0.1.3"
+# The server's own accept loop (`apps/api` `helpers::serve`), for deadlines `axum::serve` does not set.
+hyper = "1.13.0"
+hyper-util = "0.1.21"
+jiff = { version = "0.2.46", default-features = false, features = ["std", "serde"] }
+jiff-sqlx = { version = "0.2.2", features = ["postgres"] }
+# Matches the version sqlx and rsauth use.
+rustls = { version = "0.23.46", default-features = false }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.145"
+sha2 = "0.11.3"
+sqlx = { version = "0.9.1", default-features = false }
+thiserror = "2.0.17"
+tokio = { version = "1.48.0", features = ["macros", "rt-multi-thread", "net", "signal", "time"] }
+tower = "0.5.2"
+tower-http = "0.7.1"
+tracing = "0.1.41"
+tracing-subscriber = "0.3.20"
+url = "2.5.9"
+utoipa = "6.0.0"
+utoipa-axum = "0.3.0"
+utoipa-swagger-ui = { version = "10.0.2", default-features = false, features = ["axum", "vendored"] }
+uuid = "1.18.1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+allow_attributes = "deny"
+cognitive_complexity = "warn"
+dbg_macro = "deny"
+print_stderr = "deny"
+print_stdout = "deny"
+todo = "warn"
+
+# Development builds (`cargo build`, `cargo test`, `make dev`): line tables keep file and line
+# numbers in backtraces, and dependencies carry no debug info, since nobody steps through them.
+# Measured on a larger workspace built from this template: a clean test build 20% faster,
+# `target/` 58% smaller (8.9 GB to 3.7 GB), and a rebuild after an edit to the core a third faster.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+# An application that adds password hashing (rsauth's Argon2) should also compile `argon2` and
+# `blake2` with `opt-level = 3` here: unoptimised, every hash in tests and dev sign-ins runs
+# about 17 times slower.
+
+# Release builds drop their symbols, which makes the binaries markedly smaller.
+[profile.release]
+strip = true
