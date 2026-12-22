@@ -11,7 +11,7 @@ import 'package:splitspends/features/expenses/domain/expenses_repository.dart';
 import 'package:splitspends/features/expenses/domain/normalized.dart';
 
 /// On-device expenses and payments, computed with the server's rules
-/// (lib/core/ledger). Comments need a server.
+/// (lib/core/ledger). Comments and receipts need an account to share them.
 class LocalExpensesRepository implements ExpensesRepository {
   LocalExpensesRepository(this._ledger);
 
@@ -21,11 +21,9 @@ class LocalExpensesRepository implements ExpensesRepository {
     'Comments are shared through a server. Connect to one to use them.',
   );
 
-  Expense _view(JsonMap e, String meId) => Expense.fromJson({
-    ...e,
-    'commentCount': 0,
-    'myBalance': myBalance(e, meId),
-  });
+  Expense _view(JsonMap e, String meId, [int comments = 0]) => Expense.fromJson(
+    {...e, 'commentCount': comments, 'myBalance': myBalance(e, meId)},
+  );
 
   @override
   Future<PageResult<Expense>> list(
@@ -62,9 +60,15 @@ class LocalExpensesRepository implements ExpensesRepository {
               ? byDate
               : (b['createdAt'] as String).compareTo(a['createdAt'] as String);
         });
+    final comments = <Object?, int>{};
+    for (final c in await Stores.comments.find(db)) {
+      final id = c.value['expenseId'];
+      comments[id] = (comments[id] ?? 0) + 1;
+    }
     return PageResult(
       items: [
-        for (final e in matches.skip(offset).take(limit)) _view(e, me.id),
+        for (final e in matches.skip(offset).take(limit))
+          _view(e, me.id, comments[e['id']] ?? 0),
       ],
       total: matches.length,
     );
@@ -80,8 +84,19 @@ class LocalExpensesRepository implements ExpensesRepository {
   Future<Expense> get(String id) async {
     final db = await _ledger.db;
     final me = await _ledger.me(db);
-    return _view(await _raw(db, id), me.id);
+    return _view(await _raw(db, id), me.id, (await _comments(db, id)).length);
   }
+
+  Future<List<JsonMap>> _comments(DatabaseClient c, String id) async => [
+    for (final r in await Stores.comments.find(
+      c,
+      finder: Finder(
+        filter: Filter.equals('expenseId', id),
+        sortOrders: [SortOrder('createdAt')],
+      ),
+    ))
+      r.value,
+  ];
 
   /// Validates [input] and builds the stored record (API Expense shape).
   Future<JsonMap> _build(
@@ -147,6 +162,7 @@ class LocalExpensesRepository implements ExpensesRepository {
         ? kept
         : n.date.day;
     final next = nextOccurrence(n.recurrence, n.date, day);
+    final receiptId = _ledger.sealed ? input.receiptId : null;
     return {
       ...expenseJson(n, id: id, groupId: groupId, kind: kind),
       // The original split input, so the expense can be re-sent as-is
@@ -158,7 +174,16 @@ class LocalExpensesRepository implements ExpensesRepository {
         if (n.method != 'itemized')
           for (final s in input.splits) {'userId': s.userId, 'value': s.value},
       ],
-      'receiptId': null,
+      'receiptId': receiptId,
+      'receiptKid': receiptId != null && receiptId == existing?['receiptId']
+          ? existing!['receiptKid']
+          : null,
+      'seriesSeed': next == null
+          ? null
+          : existing?['seriesSeed'] ?? _ledger.newId(),
+      'customCategory': _ledger.sealed
+          ? await _category(c, n.category, existing)
+          : null,
       'nextDate': next == null ? null : formatDay(next),
       'anchorDay': next == null ? null : day,
       'createdBy': existing?['createdBy'] ?? me.id,
@@ -166,6 +191,23 @@ class LocalExpensesRepository implements ExpensesRepository {
       'createdAt': existing?['createdAt'] ?? at,
       'updatedAt': at,
       'deleted': false,
+    };
+  }
+
+  /// A category of one's own travels with the expense, so others in an
+  /// encrypted group can name it.
+  Future<JsonMap?> _category(
+    DatabaseClient c,
+    String id,
+    JsonMap? existing,
+  ) async {
+    if (existing?['category'] == id) {
+      return existing!['customCategory'] as JsonMap?;
+    }
+    final own = await Stores.categories.record(id).get(c);
+    if (own == null) return null;
+    return {
+      for (final key in const ['id', 'name', 'icon', 'group']) key: own[key],
     };
   }
 
@@ -285,14 +327,60 @@ class LocalExpensesRepository implements ExpensesRepository {
   }
 
   @override
-  Future<List<Comment>> comments(String id) async => const [];
+  Future<List<Comment>> comments(String id) async {
+    final db = await _ledger.db;
+    final people = await _ledger.directory(db);
+    return [
+      for (final c in await _comments(db, id))
+        Comment.fromJson({
+          ...c,
+          'user': people[c['userId']] ?? {'id': c['userId'], 'name': 'Someone'},
+        }),
+    ];
+  }
 
   @override
-  Future<Comment> addComment(String id, String body) async =>
-      throw _needsServer;
+  Future<Comment> addComment(String id, String body) async {
+    if (!_ledger.sealed) throw _needsServer;
+    final text = body.trim();
+    if (text.isEmpty || text.length > 2000) {
+      throw const ApiError.validation(
+        'body',
+        'Write a comment of up to 2000 characters.',
+      );
+    }
+    final db = await _ledger.db;
+    final commentId = _ledger.newId();
+    await db.transaction((txn) async {
+      final me = await _ledger.me(txn);
+      final e = await _raw(txn, id);
+      await _editable(txn, e, me.id);
+      await Stores.comments.record(commentId).put(txn, {
+        'id': commentId,
+        'expenseId': id,
+        'groupId': e['groupId'],
+        'userId': me.id,
+        'body': text,
+        'createdAt': _ledger.stamp(),
+      });
+      await _log(txn, 'comment.created', e);
+    });
+    return (await comments(id)).firstWhere((c) => c.id == commentId);
+  }
 
   @override
-  Future<void> deleteComment(String commentId) async => throw _needsServer;
+  Future<void> deleteComment(String commentId) async {
+    if (!_ledger.sealed) throw _needsServer;
+    final db = await _ledger.db;
+    await db.transaction((txn) async {
+      final comment = Stores.comments.record(commentId);
+      final known = await comment.get(txn);
+      if (known?['userId'] != (await _ledger.me(txn)).id) {
+        throw ApiError.notFound('Comment');
+      }
+      await comment.delete(txn);
+    });
+  }
 
   @override
   Future<Expense> recordPayment({

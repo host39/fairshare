@@ -1,15 +1,13 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 import 'package:splitspends/features/invites/data/providers.dart';
 import 'package:splitspends/core/auth/session.dart';
 import 'package:splitspends/core/utils/dates.dart';
-import 'package:splitspends/core/utils/share.dart';
 import 'package:splitspends/core/widgets/states.dart';
 import 'package:splitspends/features/groups/domain/group.dart';
 import 'package:splitspends/features/invites/domain/invite.dart';
+import 'package:splitspends/features/invites/presentation/link_card.dart';
 import 'package:splitspends/features/invites/presentation/providers.dart';
 
 /// "Invite with a link" in group settings: create a link with a QR code,
@@ -39,21 +37,6 @@ class _InviteSectionState extends ConsumerState<InviteSection> {
       if (mounted) setState(() => _created = invite);
     });
     if (mounted) setState(() => _busy = false);
-  }
-
-  Future<void> _copy(String url) async {
-    await Clipboard.setData(ClipboardData(text: url));
-    if (mounted) showMessage(context, 'Invite link copied');
-  }
-
-  Future<void> _share(String url) async {
-    final how = await shareText(
-      'Join “${widget.group.name}” on Split Spends to share expenses: $url',
-      title: 'Join ${widget.group.name}',
-    );
-    if (mounted && how == Shared.clipboard) {
-      showMessage(context, 'Invite copied. Paste it into a message.');
-    }
   }
 
   Future<void> _revoke(Invite invite) async {
@@ -110,11 +93,10 @@ class _InviteSectionState extends ConsumerState<InviteSection> {
           ),
         ),
         if (created?.url != null)
-          _LinkCard(
+          LinkCard(
             url: created!.url!,
             expiresAt: Dates.tryParse(created.expiresAt),
-            onCopy: () => _copy(created.url!),
-            onShare: () => _share(created.url!),
+            group: widget.group.name,
           ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -164,100 +146,5 @@ class _InviteSectionState extends ConsumerState<InviteSection> {
   static String _day(String? stamp) {
     final date = Dates.tryParse(stamp);
     return date == null ? '' : Dates.short(date);
-  }
-}
-
-class _LinkCard extends StatelessWidget {
-  const _LinkCard({
-    required this.url,
-    required this.onCopy,
-    required this.onShare,
-    this.expiresAt,
-  });
-
-  final String url;
-  final DateTime? expiresAt;
-  final VoidCallback onCopy;
-  final VoidCallback onShare;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final qr = Container(
-      key: const Key('invite-qr'),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: QrImageView(
-        data: url,
-        size: 168,
-        padding: EdgeInsets.zero,
-        backgroundColor: Colors.white,
-        semanticsLabel: 'QR code for the invite link',
-      ),
-    );
-    final details = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text('Your invite link', style: text.titleSmall),
-        const SizedBox(height: 6),
-        SelectableText(
-          url,
-          key: const Key('invite-url'),
-          style: text.bodySmall?.copyWith(fontFamily: 'monospace'),
-        ),
-        if (expiresAt != null) ...[
-          const SizedBox(height: 6),
-          Text('Expires ${Dates.short(expiresAt!)}', style: text.bodySmall),
-        ],
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            FilledButton.icon(
-              key: const Key('invite-copy'),
-              onPressed: onCopy,
-              icon: const Icon(Icons.copy_rounded, size: 18),
-              label: const Text('Copy'),
-            ),
-            OutlinedButton.icon(
-              key: const Key('invite-share'),
-              onPressed: onShare,
-              icon: const Icon(Icons.share_rounded, size: 18),
-              label: const Text('Share'),
-            ),
-          ],
-        ),
-      ],
-    );
-    return Card(
-      margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: LayoutBuilder(
-          builder: (context, constraints) => constraints.maxWidth >= 480
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    qr,
-                    const SizedBox(width: 20),
-                    Expanded(child: details),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(child: qr),
-                    const SizedBox(height: 16),
-                    details,
-                  ],
-                ),
-        ),
-      ),
-    );
   }
 }

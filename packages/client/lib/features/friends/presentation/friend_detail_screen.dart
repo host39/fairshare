@@ -70,7 +70,7 @@ class FriendDetailScreen extends ConsumerWidget {
           header: _FriendHeader(
             detail: d,
             meId: meId,
-            local: ref.watch(appModeProvider) == AppMode.local,
+            local: ref.watch(appModeProvider) != AppMode.connected,
           ),
           empty: const EmptyState(
             icon: Icons.receipt_long_rounded,

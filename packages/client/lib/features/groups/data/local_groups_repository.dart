@@ -116,6 +116,10 @@ class LocalGroupsRepository implements GroupsRepository {
     );
   }
 
+  /// The id of a new group, and its key if it has one.
+  Future<({String id, JsonMap? space})> draft(String? given) async =>
+      (id: given ?? _ledger.newId(), space: null);
+
   @override
   Future<Group> create(GroupInput input) async {
     final name = input.name?.trim() ?? '';
@@ -123,8 +127,9 @@ class LocalGroupsRepository implements GroupsRepository {
       throw const ApiError.validation('name', 'Give the group a name.');
     }
     final db = await _ledger.db;
-    final id = input.id ?? _ledger.newId();
+    final (:id, :space) = await draft(input.id);
     await db.transaction((txn) async {
+      if (space != null) await Stores.spaces.record(id).put(txn, space);
       final me = await _ledger.me(txn);
       final members = <String>[me.id];
       for (final m in input.members ?? const <MemberInput>[]) {
@@ -200,15 +205,47 @@ class LocalGroupsRepository implements GroupsRepository {
     return get(id);
   }
 
+  /// Refuses to delete a group while anyone in it owes anything.
+  Future<void> checkSettled(DatabaseClient c, String id) async {
+    await _ledger.group(id, c);
+    final entries = LocalLedger.groupEntries(await _ledger.expenses(c), id);
+    if (!nets(entries).values.every((b) => b.settled)) {
+      throw const ApiError.conflict('Settle up before deleting this group.');
+    }
+  }
+
+  /// The group of [userId], once it is sure that they may leave it.
+  Future<JsonMap> checkRemoval(
+    DatabaseClient c,
+    String id,
+    String userId,
+  ) async {
+    final g = await _ledger.group(id, c);
+    if (!LocalLedger.memberIds(g).contains(userId)) {
+      throw ApiError.notFound('Member');
+    }
+    // The device owner is the only one who can open the group here; the
+    // server refuses to remove the last such member for the same reason.
+    if (!_ledger.sealed && userId == (await _ledger.me(c)).id) {
+      throw const ApiError.conflict(
+        'On this device you cannot leave a group. Archive it to put it '
+        'away, or delete it once everyone is settled up.',
+      );
+    }
+    final entries = LocalLedger.groupEntries(await _ledger.expenses(c), id);
+    if (!(nets(entries)[userId]?.settled ?? true)) {
+      throw const ApiError.conflict(
+        'That person still has an outstanding balance in this group.',
+      );
+    }
+    return g;
+  }
+
   @override
   Future<void> delete(String id) async {
     final db = await _ledger.db;
     await db.transaction((txn) async {
-      await _ledger.group(id, txn);
-      final entries = LocalLedger.groupEntries(await _ledger.expenses(txn), id);
-      if (!nets(entries).values.every((b) => b.settled)) {
-        throw const ApiError.conflict('Settle up before deleting this group.');
-      }
+      await checkSettled(txn, id);
       await Stores.expenses.delete(
         txn,
         finder: Finder(filter: Filter.equals('groupId', id)),
@@ -258,24 +295,7 @@ class LocalGroupsRepository implements GroupsRepository {
   Future<void> removeMember(String id, String userId) async {
     final db = await _ledger.db;
     await db.transaction((txn) async {
-      final g = await _ledger.group(id, txn);
-      if (!LocalLedger.memberIds(g).contains(userId)) {
-        throw ApiError.notFound('Member');
-      }
-      // The device owner is the only one who can open the group here; the
-      // server refuses to remove the last such member for the same reason.
-      if (userId == (await _ledger.me(txn)).id) {
-        throw const ApiError.conflict(
-          'On this device you cannot leave a group. Archive it to put it '
-          'away, or delete it once everyone is settled up.',
-        );
-      }
-      final entries = LocalLedger.groupEntries(await _ledger.expenses(txn), id);
-      if (!(nets(entries)[userId]?.settled ?? true)) {
-        throw const ApiError.conflict(
-          'That person still has an outstanding balance in this group.',
-        );
-      }
+      final g = await checkRemoval(txn, id, userId);
       final person = (await _ledger.directory(txn))[userId];
       await Stores.groups.record(id).put(txn, {
         ...g,

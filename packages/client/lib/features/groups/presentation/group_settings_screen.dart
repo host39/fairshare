@@ -15,6 +15,7 @@ import 'package:splitspends/core/widgets/avatar.dart';
 import 'package:splitspends/core/widgets/person_dialog.dart';
 import 'package:splitspends/core/widgets/pickers.dart';
 import 'package:splitspends/core/widgets/states.dart';
+import 'package:splitspends/features/encryption/presentation/invite_section.dart';
 import 'package:splitspends/features/groups/data/providers.dart';
 import 'package:splitspends/features/groups/domain/group.dart';
 import 'package:splitspends/features/groups/presentation/default_split_section.dart';
@@ -103,7 +104,10 @@ class _SettingsState extends ConsumerState<_Settings> {
         _LookSection(group: group),
         _MoneySection(group: group),
         _MembersSection(group: group),
-        InviteSection(group: group),
+        if (ref.watch(appModeProvider) == AppMode.encrypted)
+          EncryptedInviteSection(group: group)
+        else
+          InviteSection(group: group),
         DefaultSplitSection(group: group),
         _DangerZone(group: group),
       ],

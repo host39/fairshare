@@ -136,6 +136,26 @@ class ApiClient {
     return response.bodyBytes;
   }
 
+  /// Sends raw bytes (encrypted receipts).
+  Future<void> putBytes(
+    String path,
+    Uint8List bytes, {
+    Map<String, Object?>? query,
+  }) async {
+    final response = await _guard(
+      path,
+      () => _http.put(
+        uri(path, query),
+        headers: {
+          ...headers(json: false),
+          'Content-Type': 'application/octet-stream',
+        },
+        body: bytes,
+      ),
+    );
+    _check(response);
+  }
+
   /// Uploads a single file as `multipart/form-data`.
   Future<T> upload<T>(
     String path, {

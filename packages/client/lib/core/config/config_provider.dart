@@ -12,7 +12,17 @@ final configProvider = FutureProvider<AppConfig>((ref) async {
   if (mode == AppMode.local) return localConfig;
   final client = ref.watch(apiClientProvider);
   if (client.serverUrl.isEmpty) return localConfig;
-  return client.getData('/config', (d) => AppConfig.fromJson(d as JsonMap));
+  return client.getData(
+    '/config',
+    (d) => AppConfig.fromJson({
+      ...d as JsonMap,
+      // Both need a server that can read the account.
+      if (mode == AppMode.encrypted) ...{
+        'aiEnabled': false,
+        'pushEnabled': false,
+      },
+    }),
+  );
 });
 
 /// Config that is always available (bundled defaults while loading).

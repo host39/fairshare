@@ -58,7 +58,7 @@ class InvitePreview {
 
 /// An invite link split into the server it belongs to and its token.
 class JoinLink {
-  const JoinLink({required this.token, this.server});
+  const JoinLink({required this.token, this.server, this.manager, this.code});
 
   /// Accepts a full link (`https://split.example.com/join/<token>`) or a bare
   /// token. Returns null for anything else, including plain `http://` links
@@ -75,7 +75,19 @@ class JoinLink {
     final token = segments.last;
     if (!_token.hasMatch(token)) return null;
     final server = _server(uri, segments.sublist(0, at));
-    return server == null ? null : JoinLink(token: token, server: server);
+    if (server == null) return null;
+    final (:manager, :code) = encrypted(uri.fragment);
+    return JoinLink(token: token, server: server, manager: manager, code: code);
+  }
+
+  /// What the link to an encrypted group says after its `#`, which browsers
+  /// never send to the server: whose link it is and the code of their key.
+  static ({String? manager, String? code}) encrypted(String fragment) {
+    final values = Uri.splitQueryString(fragment);
+    final manager = values['from'], code = values['code'];
+    return manager == null || code == null
+        ? (manager: null, code: null)
+        : (manager: manager, code: code);
   }
 
   /// The server address a link names (such as its `?server=`), or null when
@@ -104,6 +116,10 @@ class JoinLink {
 
   /// The server's address, null when only a token was given.
   final String? server;
+
+  /// Set for encrypted groups, see [encrypted].
+  final String? manager;
+  final String? code;
 }
 
 /// Invite links need a server.

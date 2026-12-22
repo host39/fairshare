@@ -14,7 +14,16 @@ Future<void> showJoinLinkDialog(BuildContext context) async {
     builder: (context) => const _JoinLinkDialog(),
   );
   if (link != null && context.mounted) {
-    unawaited(context.push(Routes.join(link.token, server: link.server)));
+    unawaited(
+      context.push(
+        Routes.join(
+          link.token,
+          server: link.server,
+          manager: link.manager,
+          code: link.code,
+        ),
+      ),
+    );
   }
 }
 

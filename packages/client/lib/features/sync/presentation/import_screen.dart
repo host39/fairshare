@@ -63,6 +63,23 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final skip = _busy ? null : () => _run(_finish);
+    const skipLabel = Text('Start fresh (keep local copy)');
+    if (widget.login.me.encrypted) {
+      return AuthLayout(
+        title: 'Your account is encrypted',
+        subtitle:
+            'On-device data cannot be uploaded into an encrypted account. It '
+            'stays on this device until you remove it in Account.',
+        children: [
+          FilledButton(
+            key: const Key('import-skip'),
+            onPressed: skip,
+            child: const Text('Continue'),
+          ),
+        ],
+      );
+    }
     final summary = ref.watch(_summaryProvider).value;
     final server = ref.watch(sessionProvider).value?.serverUrl ?? '';
     final uploaded = summary?.uploaded;
@@ -88,8 +105,6 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
             child: CircularProgressIndicator(strokeWidth: 2),
           )
         : const Icon(Icons.cloud_upload_rounded);
-    final skip = _busy ? null : () => _run(_finish);
-    const skipLabel = Text('Start fresh (keep local copy)');
     return AuthLayout(
       title: 'Bring your data along?',
       subtitle:

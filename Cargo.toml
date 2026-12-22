@@ -13,6 +13,7 @@ members = [
   "packages/notifications",
   "packages/providers",
   "packages/storage",
+  "packages/vault",
 ]
 
 [workspace.package]
@@ -82,6 +83,7 @@ utoipa = "6.0.0"
 utoipa-axum = "0.3.0"
 utoipa-swagger-ui = { version = "10.0.2", default-features = false, features = ["axum", "vendored"] }
 uuid = "1.18.1"
+zeroize = "1.9.0"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -105,9 +107,12 @@ debug = "line-tables-only"
 [profile.dev.package."*"]
 debug = false
 
-# An application that adds password hashing (rsauth's Argon2) should also compile `argon2` and
-# `blake2` with `opt-level = 3` here: unoptimised, every hash in tests and dev sign-ins runs
-# about 17 times slower.
+# Unoptimized, every passphrase in the tests of `packages/vault` takes seconds.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
 
 # Release builds drop their symbols, which makes the binaries markedly smaller.
 [profile.release]

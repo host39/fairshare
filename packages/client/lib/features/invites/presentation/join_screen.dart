@@ -13,13 +13,21 @@ import 'package:splitspends/core/auth/session.dart';
 import 'package:splitspends/core/widgets/states.dart';
 import 'package:splitspends/features/auth/presentation/auth_layout.dart';
 import 'package:splitspends/features/auth/presentation/welcome_screen.dart';
+import 'package:splitspends/features/encryption/presentation/encrypted_join.dart';
 import 'package:splitspends/features/invites/domain/invite.dart';
+import 'package:splitspends/features/invites/presentation/join_state.dart';
 import 'package:splitspends/features/invites/presentation/providers.dart';
 
 /// Opens an invite link (`/join/<token>`): shows the group, then joins it,
 /// sending people without a session through sign-in first.
 class JoinScreen extends ConsumerStatefulWidget {
-  const JoinScreen({super.key, required this.token, this.server});
+  const JoinScreen({
+    super.key,
+    required this.token,
+    this.server,
+    this.manager,
+    this.code,
+  });
 
   final String token;
 
@@ -28,21 +36,12 @@ class JoinScreen extends ConsumerStatefulWidget {
   /// build ignores it, since its own server serves the page.
   final String? server;
 
+  /// Set for encrypted groups, see [JoinLink.encrypted].
+  final String? manager;
+  final String? code;
+
   @override
   ConsumerState<JoinScreen> createState() => _JoinScreenState();
-}
-
-/// What the person can do with a link, given their session.
-enum JoinState { join, otherServer, onDevice, signIn }
-
-/// Decides [JoinState] for a link to [server].
-JoinState joinState(Session session, String server) {
-  if (session.isConnected) {
-    return normalizeServerUrl(session.serverUrl) == normalizeServerUrl(server)
-        ? JoinState.join
-        : JoinState.otherServer;
-  }
-  return session.isLocal ? JoinState.onDevice : JoinState.signIn;
 }
 
 class _JoinScreenState extends ConsumerState<JoinScreen> {
@@ -104,7 +103,14 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
     if (!mounted) return;
     ref
         .read(pendingInviteProvider.notifier)
-        .set(JoinLink(token: widget.token, server: server));
+        .set(
+          JoinLink(
+            token: widget.token,
+            server: server,
+            manager: widget.manager,
+            code: widget.code,
+          ),
+        );
     if (switching) {
       await ref.read(sessionProvider.notifier).setServerUrl(server);
     }
@@ -149,6 +155,16 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
             'This invite does not say which server it belongs to. Paste the '
             'whole link, starting with https://.',
         children: const [],
+      );
+    }
+    if ((widget.manager, widget.code) case (final manager?, final code?)) {
+      return EncryptedJoin(
+        token: widget.token,
+        manager: manager,
+        code: code,
+        server: server,
+        state: joinState(session, server),
+        onSignIn: () => _signIn(server),
       );
     }
     final preview = ref.watch(

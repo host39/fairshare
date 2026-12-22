@@ -88,7 +88,7 @@ void main() {
       ProviderScope(
         overrides: [
           memoryDatabase(),
-          localLedgerProvider.overrideWithValue(ledger),
+          deviceLedgerProvider.overrideWithValue(ledger),
         ],
         child: const MaterialApp(home: Scaffold(body: LocalCopyCard())),
       ),

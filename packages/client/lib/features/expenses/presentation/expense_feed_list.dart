@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:splitspends/core/widgets/pull_to_refresh.dart';
 import 'package:splitspends/core/paging/paged.dart';
 import 'package:splitspends/core/utils/dates.dart';
 import 'package:splitspends/core/widgets/skeleton.dart';
@@ -70,7 +71,7 @@ class _ExpenseFeedListState extends ConsumerState<ExpenseFeedList> {
         }
         return false;
       },
-      child: RefreshIndicator(
+      child: PullToRefresh(
         onRefresh: () async {
           ref.invalidate(provider);
           await ref.read(provider.future);

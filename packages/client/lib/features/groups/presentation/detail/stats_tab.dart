@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:splitspends/core/widgets/pull_to_refresh.dart';
 import 'package:splitspends/core/auth/session.dart';
 import 'package:splitspends/core/config/config_provider.dart';
 import 'package:splitspends/core/money/money.dart';
@@ -41,7 +42,7 @@ class _GroupStatsTabState extends ConsumerState<GroupStatsTab> {
   Widget build(BuildContext context) {
     final key = (groupId: widget.group.id, currency: _currency);
     final stats = ref.watch(statsProvider(key));
-    return RefreshIndicator(
+    return PullToRefresh(
       onRefresh: () async {
         ref.invalidate(statsProvider(key));
         await ref.read(statsProvider(key).future);

@@ -24,12 +24,14 @@ WORKDIR /app
 COPY pubspec.yaml pubspec.lock ./
 COPY packages/ledger/pubspec.yaml packages/ledger/
 COPY packages/client/pubspec.yaml packages/client/
+COPY packages/vault/pubspec.yaml packages/vault/
 COPY apps/apk/pubspec.yaml apps/apk/
 COPY apps/ios/pubspec.yaml apps/ios/
 COPY apps/web/pubspec.yaml apps/web/
 RUN flutter pub get --enforce-lockfile
 COPY packages/ledger packages/ledger
 COPY packages/client packages/client
+COPY packages/vault packages/vault
 COPY apps/web apps/web
 RUN cd apps/web && flutter build web --release --no-web-resources-cdn
 
@@ -49,8 +51,11 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     && RUSTFLAGS="-C target-feature=+crt-static" cargo build --release --locked --target "$target" \
         -p fairshare-api --no-default-features --features methods -p fairshare-mcp-stdio \
         --bin server --bin fairshare-mcp \
+    && rustup target add wasm32-unknown-unknown \
+    && cargo build --release --locked --target wasm32-unknown-unknown -p fairshare-vault \
     && mkdir -p /out/bin /out/data \
     && cp "target/$target/release/server" "target/$target/release/fairshare-mcp" /out/bin/ \
+    && cp target/wasm32-unknown-unknown/release/fairshare_vault.wasm /out/vault.wasm \
     && sh scripts/release/notices.sh /out/THIRD_PARTY_NOTICES.txt \
     && for file in /out/bin/*; do \
         readelf -l -d "$file" > /tmp/elf; \
@@ -63,6 +68,8 @@ COPY --from=build /out/THIRD_PARTY_NOTICES.txt /usr/share/doc/fairshare/
 COPY LICENSE /usr/share/doc/fairshare/
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=web /app/apps/web/build/web /srv/web
+# The web app's encryption module, which scripts/build-vault.sh builds elsewhere.
+COPY --from=build --chmod=0444 /out/vault.wasm /srv/web/vault.wasm
 # Docker creates a new volume with the owner this folder has.
 COPY --from=build --chown=10001:10001 /out/data /data
 

@@ -17,6 +17,11 @@ abstract class LocalStore {
   /// `local` or `connected`; null until the user picks on the welcome screen.
   Future<String?> readAppMode();
   Future<void> writeAppMode(String? mode);
+
+  /// What this device keeps about an encrypted account, its key included on
+  /// phones (see KeyRing). Null for an account it never knew as encrypted.
+  Future<String?> readVault(String account);
+  Future<void> writeVault(String account, String? value);
 }
 
 /// Token in the platform keychain/keystore, the rest in shared preferences.
@@ -89,6 +94,24 @@ class DeviceLocalStore implements LocalStore {
       await prefs.setString(_modeKey, mode);
     }
   }
+
+  // Not caught when unreadable: taking an encrypted account for a readable
+  // one would send its expenses in the clear.
+  @override
+  Future<String?> readVault(String account) async {
+    try {
+      return await _secure.read(key: 'vault_$account');
+    } catch (error, stack) {
+      // Such as on a phone restored from a backup, which starts as a new one.
+      log('auth.vault.unreadable', error: error, stack: stack);
+      return null;
+    }
+  }
+
+  @override
+  Future<void> writeVault(String account, String? value) => value == null
+      ? _secure.delete(key: 'vault_$account')
+      : _secure.write(key: 'vault_$account', value: value);
 }
 
 /// In-memory store for tests.
@@ -106,6 +129,14 @@ class MemoryLocalStore implements LocalStore {
   String? themeMode;
   String? themeColor;
   String? appMode;
+  final vaults = <String, String>{};
+
+  @override
+  Future<String?> readVault(String account) async => vaults[account];
+
+  @override
+  Future<void> writeVault(String account, String? value) async =>
+      value == null ? vaults.remove(account) : vaults[account] = value;
 
   @override
   Future<String?> readServerUrl() async => serverUrl;

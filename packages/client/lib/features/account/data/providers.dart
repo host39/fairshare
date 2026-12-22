@@ -10,6 +10,7 @@ final accountRepositoryProvider = Provider<AccountRepository>(
     ref,
     remote: RemoteAccountRepository.new,
     local: () => LocalAccountRepository(ref.watch(localLedgerProvider)),
+    sealed: RemoteAccountRepository.new,
   ),
 );
 

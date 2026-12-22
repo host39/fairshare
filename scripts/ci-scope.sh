@@ -23,10 +23,12 @@ classify() (
       # Both ledgers run the same cases.
       spec/*) rust=true app=true ;;
       apps/api/Dockerfile|.dockerignore|deploy/*|scripts/release/*) image=true ;;
-      Cargo.lock|Cargo.toml|rust-toolchain.toml|apps/api/Cargo.toml|apps/mcp/Cargo.toml|\
+      # Rust that the app links.
+      Cargo.lock|Cargo.toml|rust-toolchain.toml|packages/vault/*) rust=true app=true image=true ;;
+      apps/api/Cargo.toml|apps/mcp/Cargo.toml|\
       packages/*/Cargo.toml|apps/api/src/bin/*|packages/database/migrations/*|packages/database/build.rs)
         rust=true image=true ;;
-      .flutter-version|pubspec.yaml|pubspec.lock) app=true image=true ;;
+      .flutter-version|pubspec.yaml|pubspec.lock|scripts/build-vault.sh) app=true image=true ;;
       apps/apk/*|apps/ios/*|apps/web/*|packages/client/*|packages/ledger/*|analysis_options.yaml) app=true ;;
       apps/api/*|apps/mcp/*|packages/contracts/*|packages/core/*|packages/database/*|\
       packages/logger/*|packages/mcp/*|packages/middleware/*|packages/notifications/*|\

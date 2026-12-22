@@ -7,11 +7,14 @@ The Flutter package behind every Fairshare app: all screens, the on-device store
 | Use on this device | No account. Data stays on the device (IndexedDB in the browser, a file on phones). Backups export to a JSON file. |
 | Connect to a server | Email sign-in (a code or a link, no password) to a Fairshare server that you or a friend hosts. Needed only to sync between devices, share with others and get emails. |
 
+A signed-in account can be [end-to-end encrypted](../../docs/encryption.md). The app then keeps its records in an encrypted on-device store, uses the rules of on-device mode, and syncs sealed records (`lib/core/sealed`).
+
 The app speaks the contract in [docs/API.md](../../docs/API.md).
 
 ## Requirements
 
 - Flutter stable 3.50+ (Dart 3.14+)
+- Rust, which builds [`packages/vault`](../vault) for phones and tests by itself. Add the phone's targets once, such as `rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android`
 - Xcode for iOS, Android Studio / SDK for Android
 
 ## Run
@@ -21,6 +24,7 @@ flutter pub get                      # once, at the repository root (Dart worksp
 
 # Web (Chrome). When the backend serves the built app, the server defaults
 # to the page origin, so nothing needs configuring.
+make vault                            # the encryption module, once
 cd apps/web && flutter run -d chrome
 
 # iOS simulator
@@ -36,7 +40,7 @@ To connect, pick **Connect to a server** and enter the server address (for examp
 ## Build
 
 ```bash
-cd apps/web && flutter build web --release --no-web-resources-cdn   # output: apps/web/build/web
+make web-build                                                    # output: apps/web/build/web
 cd apps/ios && flutter build ipa                                      # iOS, needs signing
 cd apps/apk && flutter build appbundle                            # Android
 ```

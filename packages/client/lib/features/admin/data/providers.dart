@@ -6,5 +6,9 @@ import 'package:splitspends/features/admin/domain/admin.dart';
 
 /// Administration exists only on a server.
 final adminRepositoryProvider = Provider<AdminRepository>(
-  (ref) => byMode(ref, remote: RemoteAdminRepository.new),
+  (ref) => byMode(
+    ref,
+    remote: RemoteAdminRepository.new,
+    sealed: RemoteAdminRepository.new,
+  ),
 );

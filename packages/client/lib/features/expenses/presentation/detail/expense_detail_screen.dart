@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:splitspends/core/widgets/pull_to_refresh.dart';
 import 'package:splitspends/core/ledger.dart';
 import 'package:splitspends/core/routes.dart';
 import 'package:splitspends/features/expenses/presentation/route_args.dart';
@@ -111,7 +112,7 @@ class ExpenseDetailScreen extends ConsumerWidget {
       body: AsyncView(
         value: expense,
         onRetry: () => ref.invalidate(expenseProvider(expenseId)),
-        data: (e) => RefreshIndicator(
+        data: (e) => PullToRefresh(
           onRefresh: () async {
             ref.invalidate(expenseProvider(expenseId));
             ref.invalidate(commentsProvider(expenseId));

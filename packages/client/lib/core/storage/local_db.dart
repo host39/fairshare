@@ -9,7 +9,8 @@ import 'package:splitspends/core/storage/db_factory.dart';
 /// Local mode keeps its data in `meta`, `people`, `groups`, `expenses`,
 /// `activity` and `categories` (records shaped like the API's). Connected
 /// mode uses `cache` for offline reads and `outbox` for writes waiting to
-/// sync.
+/// sync. An encrypted account has a database of its own, with the stores
+/// of local mode and `comments`, `files`, `spaces` and `shadows`.
 abstract final class Stores {
   static final meta = StoreRef<String, Object?>('meta');
   static final people = stringMapStoreFactory.store('people');
@@ -20,6 +21,23 @@ abstract final class Stores {
   /// Custom categories (ids are `custom.<uuid>`), each
   /// `{ id, name, icon, group, deleted, createdAt, updatedAt }`.
   static final categories = stringMapStoreFactory.store('categories');
+
+  /// Encrypted accounts only: `{ id, expenseId, groupId, userId, body,
+  /// createdAt }`.
+  static final comments = stringMapStoreFactory.store('comments');
+
+  /// Receipts waiting to be sent, `{ id, bytes }` with base64 bytes.
+  static final files = stringMapStoreFactory.store('files');
+
+  /// The sets of encrypted records this account takes part in, by the id the
+  /// server uses: `{ id, personal, cursor, epoch, group, change }`. `group`
+  /// is the group's key, `change` what creates it while the server does not
+  /// know it yet.
+  static final spaces = stringMapStoreFactory.store('spaces');
+
+  /// The server's copy of each encrypted record as last seen, by space and
+  /// record id: `{ space, id, type, key, version, base }`.
+  static final shadows = stringMapStoreFactory.store('shadows');
 
   static final cache = stringMapStoreFactory.store('cache');
   static final outbox = intMapStoreFactory.store('outbox');

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -23,7 +25,11 @@ enum AppMode {
   local,
 
   /// Signed in to a SplitSpends server (sync, sharing, emails).
-  connected;
+  connected,
+
+  /// Signed in to an account with end-to-end encryption. Never stored: the
+  /// account says so.
+  encrypted;
 
   static AppMode parse(String? value) =>
       AppMode.values.where((m) => m.name == value).firstOrNull ?? AppMode.unset;
@@ -59,6 +65,12 @@ class Session {
 
   bool get isLocal => mode == AppMode.local;
   bool get isConnected => mode == AppMode.connected && token != null;
+
+  /// The account whose records are encrypted, if it is.
+  String? get encryptedAccount =>
+      isConnected && (me?.encrypted ?? false) ? me!.id : null;
+
+  AppMode get appMode => encryptedAccount == null ? mode : AppMode.encrypted;
 
   Session copyWith({AppMode? mode, String? serverUrl, Me? me}) => Session(
     mode: mode ?? this.mode,
@@ -119,7 +131,9 @@ class SessionController extends AsyncNotifier<Session> {
     final db = await ref.read(databaseProvider.future);
     final account = await Stores.meta.record(_accountKey).get(db) as String?;
     try {
-      final me = await client.getData('/me', (d) => Me.fromJson(d as JsonMap));
+      final me = await _checked(
+        await client.getData('/me', (d) => Me.fromJson(d as JsonMap)),
+      );
       final session = Session(
         mode: mode,
         serverUrl: serverUrl,
@@ -170,10 +184,12 @@ class SessionController extends AsyncNotifier<Session> {
     if (session == null || !session.isConnected || session.me != null) return;
     final Me me;
     try {
-      me = await _client(
-        session.serverUrl,
-        session.token!,
-      ).getData('/me', (d) => Me.fromJson(d as JsonMap));
+      me = await _checked(
+        await _client(
+          session.serverUrl,
+          session.token!,
+        ).getData('/me', (d) => Me.fromJson(d as JsonMap)),
+      );
     } on ApiError {
       return; // Tried again when the server is next reachable.
     }
@@ -183,6 +199,42 @@ class SessionController extends AsyncNotifier<Session> {
     if (now.userId == null) await _outbox(known).claim();
     await _remember(me);
     state = AsyncData(known);
+  }
+
+  /// [me], still encrypted when this device knows the account as encrypted
+  /// and the server says otherwise. Only the unlock screen settles that, so
+  /// a server cannot make the app send readable expenses.
+  Future<Me> _checked(Me me) async {
+    final account = me.accountId;
+    if (me.encrypted || account == null) return me;
+    final kept = await _store.readVault(account);
+    final encrypted =
+        kept != null && (jsonDecode(kept) as JsonMap)['encrypted'] == true;
+    return encrypted ? me.sealed : me;
+  }
+
+  /// Loads the profile again after encryption was turned on or off.
+  Future<void> refresh() async {
+    final session = _current;
+    if (!session.isConnected) return;
+    await ref.read(responseCacheProvider).clear();
+    final me = await _checked(
+      await _client(
+        session.serverUrl,
+        session.token!,
+      ).getData('/me', (d) => Me.fromJson(d as JsonMap)),
+    );
+    if (_current.token != session.token) return;
+    await _remember(me);
+    state = AsyncData(
+      Session(
+        mode: session.mode,
+        serverUrl: session.serverUrl,
+        token: session.token,
+        me: me,
+        userId: me.id,
+      ),
+    );
   }
 
   /// A client for loading the profile; it reads the cached copy offline.
@@ -202,6 +254,21 @@ class SessionController extends AsyncNotifier<Session> {
 
   Outbox _outbox(Session session) =>
       Outbox(() => ref.read(databaseProvider.future), owner: session.owner);
+
+  /// Ends [session] on the server. Best effort.
+  Future<void> _logout(Session session) async {
+    if (session.token == null) return;
+    final client = ApiClient(
+      serverUrl: session.serverUrl,
+      token: session.token,
+      httpClient: ref.read(httpClientProvider),
+    );
+    try {
+      await client.post('/api/auth/logout');
+    } catch (_) {
+      // It expires on its own.
+    }
+  }
 
   Session get _current => state.value ?? Session(serverUrl: defaultServerUrl());
 
@@ -232,6 +299,7 @@ class SessionController extends AsyncNotifier<Session> {
   /// Writes this account queued before its session ended are replayed;
   /// those of other accounts stay untouched (see [Outbox]).
   Future<void> signIn({required String token, required Me me}) async {
+    me = await _checked(me);
     await ref.read(responseCacheProvider).clear();
     await _remember(me);
     await _store.writeToken(token);
@@ -247,10 +315,28 @@ class SessionController extends AsyncNotifier<Session> {
     );
   }
 
+  /// Uses [token], from signing in again to the same account, instead of the
+  /// one so far.
+  Future<void> renew(String token) async {
+    final session = _current;
+    await _store.writeToken(token);
+    state = AsyncData(
+      Session(
+        mode: session.mode,
+        serverUrl: session.serverUrl,
+        token: token,
+        me: session.me,
+        userId: session.userId,
+      ),
+    );
+    await _logout(session);
+  }
+
   /// Shows profile changes. The account repository saves them; in
   /// connected mode they are also kept for offline starts. A change for
   /// another account, such as a save answered after sign-out, is dropped.
   Future<void> updateMe(Me me) async {
+    me = await _checked(me);
     if (_current.me?.id != me.id) return;
     if (_current.isConnected) await _remember(me);
     state = AsyncData(_current.copyWith(me: me));
@@ -261,18 +347,7 @@ class SessionController extends AsyncNotifier<Session> {
   /// screen warns about them first). On-device data is kept.
   Future<void> signOut() async {
     final session = _current;
-    if (session.token != null) {
-      final client = ApiClient(
-        serverUrl: session.serverUrl,
-        token: session.token,
-        httpClient: ref.read(httpClientProvider),
-      );
-      try {
-        await client.post('/api/auth/logout');
-      } catch (_) {
-        // Best effort.
-      }
-    }
+    await _logout(session);
     await _store.writeToken(null);
     await _store.writeAppMode(null);
     try {
@@ -345,10 +420,11 @@ final responseCacheProvider = Provider<ResponseCache>(
   (ref) => SembastResponseCache(() => ref.read(databaseProvider.future)),
 );
 
-/// The current mode (local, connected, or not chosen yet).
+/// The current mode.
 final appModeProvider = Provider<AppMode>(
   (ref) =>
-      ref.watch(sessionProvider.select((s) => s.value?.mode)) ?? AppMode.unset,
+      ref.watch(sessionProvider.select((s) => s.value?.appMode)) ??
+      AppMode.unset,
 );
 
 /// The signed-in (or on-device) user, null while unknown.

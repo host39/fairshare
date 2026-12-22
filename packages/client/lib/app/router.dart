@@ -7,6 +7,7 @@ import 'package:splitspends/core/routes.dart';
 import 'package:splitspends/features/expenses/presentation/route_args.dart';
 import 'package:splitspends/app/shell.dart';
 import 'package:splitspends/core/auth/session.dart';
+import 'package:splitspends/core/sealed/providers.dart';
 import 'package:splitspends/core/widgets/layout.dart';
 import 'package:splitspends/features/account/presentation/account_screen.dart';
 import 'package:splitspends/features/account/presentation/tokens_screen.dart';
@@ -19,6 +20,8 @@ import 'package:splitspends/features/auth/presentation/otp_screen.dart';
 import 'package:splitspends/features/auth/presentation/splash_screen.dart';
 import 'package:splitspends/features/auth/presentation/welcome_screen.dart';
 import 'package:splitspends/features/dashboard/presentation/dashboard_screen.dart';
+import 'package:splitspends/features/encryption/presentation/encryption_screen.dart';
+import 'package:splitspends/features/encryption/presentation/unlock_screen.dart';
 import 'package:splitspends/features/expenses/presentation/detail/expense_detail_screen.dart';
 import 'package:splitspends/features/expenses/presentation/editor/expense_editor_screen.dart';
 import 'package:splitspends/features/expenses/presentation/settle/settle_screen.dart';
@@ -27,6 +30,7 @@ import 'package:splitspends/features/friends/presentation/friends_screen.dart';
 import 'package:splitspends/features/groups/presentation/detail/group_detail_screen.dart';
 import 'package:splitspends/features/groups/presentation/group_settings_screen.dart';
 import 'package:splitspends/features/groups/presentation/groups_screen.dart';
+import 'package:splitspends/features/invites/domain/invite.dart';
 import 'package:splitspends/features/invites/presentation/join_screen.dart';
 import 'package:splitspends/features/invites/presentation/providers.dart';
 import 'package:splitspends/features/receipts/presentation/scan_receipt_screen.dart';
@@ -37,6 +41,7 @@ final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier(0);
   ref.listen(sessionProvider, (_, _) => refresh.value++);
+  ref.listen(lockedProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
@@ -70,15 +75,23 @@ final routerProvider = Provider<GoRouter>((ref) {
         final pending = ref.read(pendingInviteProvider);
         return pending == null
             ? Routes.home
-            : Routes.join(pending.token, server: pending.server);
+            : Routes.join(
+                pending.token,
+                server: pending.server,
+                manager: pending.manager,
+                code: pending.code,
+              );
       }
-      if (path == Routes.splash) {
-        final from = state.uri.queryParameters['from'];
-        return (from == null || from.startsWith(Routes.splash))
-            ? Routes.home
-            : from;
+      final from = state.uri.queryParameters['from'];
+      final back = from == null || from.startsWith(Routes.splash)
+          ? Routes.home
+          : from;
+      if (ref.read(lockedProvider)) {
+        if (path == Routes.unlock) return null;
+        final next = path == Routes.splash ? back : state.uri.toString();
+        return '${Routes.unlock}?from=${Uri.encodeQueryComponent(next)}';
       }
-      return null;
+      return path == Routes.splash || path == Routes.unlock ? back : null;
     },
     routes: [
       GoRoute(
@@ -113,6 +126,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
         ],
+      ),
+      GoRoute(
+        path: Routes.unlock,
+        pageBuilder: (context, state) => _fade(state, const UnlockScreen()),
       ),
       GoRoute(
         path: Routes.signIn,
@@ -217,6 +234,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) => const ManageCategoriesScreen(),
                   ),
                   GoRoute(
+                    path: 'encryption',
+                    builder: (context, state) => const EncryptionScreen(),
+                  ),
+                  GoRoute(
                     path: 'admin',
                     builder: (context, state) => const AdminScreen(),
                   ),
@@ -280,10 +301,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         parentNavigatorKey: _rootKey,
         path: '${Routes.joinPrefix}/:token',
-        builder: (context, state) => JoinScreen(
-          token: state.pathParameters['token']!,
-          server: state.uri.queryParameters['server'],
-        ),
+        builder: (context, state) {
+          final (:manager, :code) = JoinLink.encrypted(state.uri.fragment);
+          return JoinScreen(
+            token: state.pathParameters['token']!,
+            server: state.uri.queryParameters['server'],
+            manager: manager,
+            code: code,
+          );
+        },
       ),
       GoRoute(
         parentNavigatorKey: _rootKey,

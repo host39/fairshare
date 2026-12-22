@@ -18,6 +18,8 @@ abstract final class Routes {
   static const tokens = '/account/tokens';
   static const categories = '/account/categories';
   static const admin = '/account/admin';
+  static const encryption = '/account/encryption';
+  static const unlock = '/unlock';
   static const newExpense = '/expenses/new';
   static const settle = '/settle';
   static const scan = '/scan';
@@ -31,7 +33,20 @@ abstract final class Routes {
 
   /// An invite link inside the app; [server] is set for links from another
   /// origin (pasted on a phone).
-  static String join(String token, {String? server}) => server == null
-      ? '$joinPrefix/$token'
-      : '$joinPrefix/$token?server=${Uri.encodeQueryComponent(server)}';
+  static String join(
+    String token, {
+    String? server,
+    String? manager,
+    String? code,
+  }) => Uri(
+    path: '$joinPrefix/$token',
+    queryParameters: server == null ? null : {'server': server},
+    fragment: code == null || manager == null
+        ? null
+        : encryptedJoin(manager, code),
+  ).toString();
+
+  /// The part of an encrypted group's link that the server never sees.
+  static String encryptedJoin(String manager, String code) =>
+      'from=$manager&code=$code';
 }

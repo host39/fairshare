@@ -38,6 +38,7 @@ packages/
   mcp/                MCP tools, a client of the HTTP API
   logger/             Log setup
   ledger/             Dart: split, balance and recurrence rules
+  vault/              RSAuth's encryption for the app: a Rust library behind a Dart function
   client/             Flutter: every screen, the store on the device, sync, assets
 spec/vectors.json     Cases that the Rust and the Dart rules both pass
 deploy/               Self-hosting with Docker Compose

@@ -9,6 +9,7 @@ import 'package:splitspends/features/push/presentation/providers.dart';
 import 'package:splitspends/core/routes.dart';
 import 'package:splitspends/features/expenses/presentation/route_args.dart';
 import 'package:splitspends/core/auth/session.dart';
+import 'package:splitspends/core/sealed/providers.dart';
 import 'package:splitspends/core/sync/outbox_sync.dart';
 import 'package:splitspends/core/widgets/avatar.dart';
 import 'package:splitspends/core/widgets/layout.dart';
@@ -62,6 +63,9 @@ class AppShell extends ConsumerWidget {
       if (was?.round != now.round) ref.refreshLedger();
     });
     ref.watch(pushSyncProvider);
+    if (ref.watch(appModeProvider) == AppMode.encrypted) {
+      ref.watch(sealedSyncProvider);
+    }
     final body = Column(
       children: [
         const SyncBar(),
