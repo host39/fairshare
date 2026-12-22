@@ -84,7 +84,7 @@ The server makes its push key on the first start and keeps it in the database. F
 - Keep `AUTH_SETUP_TOKEN` to yourself. It stops working once there is an administrator.
 - Keep `SIGNUP_MODE=invite` unless you want strangers to ask (`approval`) or join (`open`).
 - Behind another proxy, name it in `AUTH_TRUSTED_PROXIES` ([client addresses](env.md#client-addresses)). `deploy/compose.yml` already trusts its own network, so never publish the server's port to other machines: anyone who reaches it directly could pretend to be any address.
-- Encrypt the machine's disk, and the copies of the backups.
+- Encrypt the machine's disk, and the copies of the backups. The server can read every expense, except those of people who turned on [end-to-end encryption](encryption.md).
 - Your proxy's access log can hold invite links (`/join/<token>`), which let someone into a group for 14 days. The server's own log leaves the tokens out.
 - With AI on, receipt pictures and what people type go to that provider.
 - The web app loads nothing from other hosts, except Gravatar pictures for people who opted in.

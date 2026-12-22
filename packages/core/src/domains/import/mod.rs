@@ -7,7 +7,8 @@
 mod people;
 mod service;
 
+pub(crate) use crate::domains::import::service::add;
 pub use crate::domains::import::service::{
     Bundle, ImportCategory, ImportExpense, ImportGroup, ImportPerson, ImportService, Imported,
-    MAX_CATEGORIES, MAX_EXPENSES, MAX_GROUPS, MAX_PEOPLE,
+    MAX_CATEGORIES, MAX_COMMENTS, MAX_EXPENSES, MAX_GROUPS, MAX_PEOPLE,
 };

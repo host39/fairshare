@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use uuid::Uuid;
 
 use crate::domains::category::{self, CategoryInput};
-use crate::domains::expense::{self, ExpenseInput, Kind, PAYMENT_CATEGORY, PaymentInput};
+use crate::domains::expense::{self, Comment, ExpenseInput, Kind, PAYMENT_CATEGORY, PaymentInput};
 use crate::domains::group::{self, DefaultSplit, GroupPatch, NewGroup};
 use crate::domains::import::people::Directory;
 use crate::domains::person::{self, Person, normalize_email};
@@ -14,6 +14,7 @@ pub const MAX_PEOPLE: usize = 1000;
 pub const MAX_CATEGORIES: usize = category::MAX_CATEGORIES;
 pub const MAX_GROUPS: usize = 500;
 pub const MAX_EXPENSES: usize = 20_000;
+pub const MAX_COMMENTS: usize = 50_000;
 /// How many imports run at once. Each keeps a database connection, so more would starve every
 /// other request.
 const SLOTS: usize = 2;
@@ -27,6 +28,7 @@ pub struct Bundle {
     pub categories: Vec<ImportCategory>,
     pub groups: Vec<ImportGroup>,
     pub expenses: Vec<ImportExpense>,
+    pub comments: Vec<Comment>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -77,43 +79,57 @@ impl ImportService {
     }
 
     pub async fn run(&self, actor: Uuid, bundle: Bundle) -> DomainResult<Imported> {
-        if bundle.people.len() > MAX_PEOPLE
-            || bundle.categories.len() > MAX_CATEGORIES
-            || bundle.groups.len() > MAX_GROUPS
-            || bundle.expenses.len() > MAX_EXPENSES
-        {
-            return Err(DomainError::validation(format!(
-                "Import at most {MAX_PEOPLE} people, {MAX_CATEGORIES} categories, {MAX_GROUPS} groups and {MAX_EXPENSES} expenses at a time."
-            )));
-        }
         let mut work = self.runtime.begin().await?;
-        work.quiet = true;
-        claim(&mut work, actor).await?;
-        let me = person::find(&mut work, actor).await?;
-        let mut result = Imported {
-            people: HashMap::new(),
-            categories: bundle.categories.len(),
-            groups: bundle.groups.len(),
-            expenses: bundle.expenses.len(),
-        };
-        let people = add_people(&mut work, &me, &bundle).await?;
-        for (index, category) in bundle.categories.iter().enumerate() {
-            category::create(&mut work, actor, category.input.clone())
-                .await
-                .map_err(|error| label(error, category_path(index), category_name(category)))?;
-        }
-        add_groups(&mut work, actor, &people, bundle.groups).await?;
-        for (index, item) in bundle.expenses.into_iter().enumerate() {
-            let name = item.input.description.clone();
-            add_expense(&mut work, actor, &people, item)
-                .await
-                .map_err(|error| label(error, format!("expenses[{index}]"), &name))?;
-        }
-        retire(&mut work, actor, &bundle.categories).await?;
+        let result = add(&mut work, actor, bundle).await?;
         work.commit().await?;
-        result.people = people.into_ids();
         Ok(result)
     }
+}
+
+/// Adds everything in `bundle` to the account of `actor`.
+pub(crate) async fn add(work: &mut Work, actor: Uuid, bundle: Bundle) -> DomainResult<Imported> {
+    if bundle.people.len() > MAX_PEOPLE
+        || bundle.categories.len() > MAX_CATEGORIES
+        || bundle.groups.len() > MAX_GROUPS
+        || bundle.expenses.len() > MAX_EXPENSES
+        || bundle.comments.len() > MAX_COMMENTS
+    {
+        return Err(DomainError::validation(format!(
+            "Import at most {MAX_PEOPLE} people, {MAX_CATEGORIES} categories, {MAX_GROUPS} groups, {MAX_EXPENSES} expenses and {MAX_COMMENTS} comments at a time."
+        )));
+    }
+    work.quiet = true;
+    claim(work, actor).await?;
+    let me = person::find(work, actor).await?;
+    let mut result = Imported {
+        people: HashMap::new(),
+        categories: bundle.categories.len(),
+        groups: bundle.groups.len(),
+        expenses: bundle.expenses.len(),
+    };
+    let people = add_people(work, &me, &bundle).await?;
+    for (index, category) in bundle.categories.iter().enumerate() {
+        category::create(work, actor, category.input.clone())
+            .await
+            .map_err(|error| label(error, category_path(index), category_name(category)))?;
+    }
+    add_groups(work, actor, &people, bundle.groups).await?;
+    for (index, item) in bundle.expenses.into_iter().enumerate() {
+        let name = item.input.description.clone();
+        add_expense(work, actor, &people, item)
+            .await
+            .map_err(|error| label(error, format!("expenses[{index}]"), &name))?;
+    }
+    for (index, mut comment) in bundle.comments.into_iter().enumerate() {
+        let path = format!("comments[{index}]");
+        comment.person = people.person(comment.person)?;
+        expense::restore_comment(work, actor, comment)
+            .await
+            .map_err(|error| label(error, path, ""))?;
+    }
+    retire(work, actor, &bundle.categories).await?;
+    result.people = people.into_ids();
+    Ok(result)
 }
 
 /// Lets each person run one import, and the server a few, until the transaction ends.

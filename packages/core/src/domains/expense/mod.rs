@@ -17,6 +17,7 @@ pub use crate::domains::expense::category::{
     BUILT_IN, BuiltIn, DEFAULT_CATEGORY, PAYMENT_CATEGORY, built_in, category_ids, custom_id,
     is_custom,
 };
+pub(crate) use crate::domains::expense::comments::restore_comment;
 pub use crate::domains::expense::comments::{Comment, MAX_COMMENTS};
 pub use crate::domains::expense::export::{ExportRow, ExportTable};
 pub use crate::domains::expense::model::{Expense, Item, Kind, Method, Share};

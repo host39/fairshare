@@ -14,7 +14,7 @@ What covers each requirement in [requirements.md](requirements.md), as of Decemb
 | People see only what they are meant to | Done | `outsiders_see_nothing`, `outsiders_find_nothing`, `former_members_only_read_their_own` |
 | Keep a usable client | Done | The Flutter app stays and signs in to this server ([#34](https://github.com/host39/fairshare/issues/34)) |
 | A brand kit from the existing logo | Open | [#35](https://github.com/host39/fairshare/issues/35) |
-| Decide on end-to-end encryption separately | Decided: no | [ADR-012](../adr/012-end-to-end-encryption.md) ([#36](https://github.com/host39/fairshare/issues/36)) |
+| Decide on end-to-end encryption separately | Decided: yes, per account | [ADR-012](../adr/012-end-to-end-encryption.md) ([#36](https://github.com/host39/fairshare/issues/36)) |
 | A user signs in on the migrated release and completes an expense workflow | Done | Over HTTP in `apps/api/tests/http`, in the app with `make app-e2e` |
 
 ## Parity Baseline
@@ -49,6 +49,7 @@ The behaviour #40 asks to keep.
 | Forwarded addresses only from trusted proxies | `believes_forwarded_addresses_from_trusted_proxies_only`. A list of proxies replaces the hop count |
 | Who may become the first administrator | RSAuth's setup token replaces `ADMIN_EMAIL` |
 | No administration through assistants | The tools are gone, and `access_tokens_reach_the_data_but_not_the_account` |
+| Encrypted accounts: nothing readable is left, one key per group, removed people read nothing new | `an_encrypted_account_leaves_nothing_readable`, `whoever_shares_readable_expenses_cannot_encrypt`, `a_group_is_read_only_with_its_key`, `files_stay_with_their_space` |
 | `S3_ENDPOINT` decides between HTTP and TLS | `reads_an_s3_bucket` |
 | Integer amounts, split values as text | `amounts_are_integers_and_split_values_text` |
 | Paging | `lists_are_paged` |

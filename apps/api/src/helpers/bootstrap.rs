@@ -16,7 +16,7 @@ use fairshare_database::{
     DbConfig, DbPool, Env, SqlxBlobStore, SqlxStore, create_pool, ensure_vapid_key,
 };
 use fairshare_logger::LoggerOptions;
-use fairshare_middleware::AuthAccounts;
+use fairshare_middleware::{AuthAccounts, AuthVaults};
 use fairshare_notifications::{Delivery, Mailer, VapidKey, WebPush, outbox};
 use fairshare_providers::{AnthropicModel, HttpRates, OpenAiCompatible};
 use fairshare_storage::{LocalBlobs, S3Blobs};
@@ -92,6 +92,7 @@ impl ApiContext {
                 assistant: config.ai.as_ref().map(assistant).transpose()?,
                 rates: rates(config.ai.as_ref())?,
                 push: push(&db, &config.push).await,
+                vaults: Arc::new(AuthVaults::new(auth.clone())),
             },
         );
         let delivery = inbox.deliver(

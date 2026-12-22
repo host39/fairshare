@@ -8,3 +8,4 @@ pub mod clock;
 pub mod logger;
 pub mod notifier;
 pub mod store;
+pub mod vaults;

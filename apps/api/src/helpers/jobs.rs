@@ -44,6 +44,7 @@ impl Jobs {
         report("invites", self.purge_invites().await);
         report("join-requests", services.signup.clean_up().await);
         report("receipts", services.receipts.clean_up().await);
+        report("sealed", services.sealed.clean_up().await);
         report("quotas", self.purge_quotas().await);
     }
 

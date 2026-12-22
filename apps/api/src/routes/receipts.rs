@@ -12,7 +12,7 @@ use fairshare_contracts::{
 };
 use fairshare_core::DomainError;
 use fairshare_core::domains::assist::DraftRequest;
-use fairshare_core::domains::receipt::MAX_SIZE;
+use fairshare_core::domains::receipt::{MAX_SIZE, Receipt};
 use fairshare_middleware::{Caller, HttpError, JsonBody, OptionalJson, PathParams};
 use utoipa::ToSchema;
 use utoipa_axum::router::OpenApiRouter;
@@ -23,7 +23,7 @@ use crate::config::AppState;
 use crate::routes::views::{self, split_value, stamp};
 
 /// The picture and the multipart lines around it.
-const MAX_UPLOAD: usize = MAX_SIZE + (1 << 20);
+pub const MAX_UPLOAD: usize = MAX_SIZE + (1 << 20);
 
 pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new().routes(routes!(open))
@@ -62,18 +62,24 @@ pub async fn upload(
     caller: Caller,
     form: Result<Multipart, MultipartRejection>,
 ) -> Result<(StatusCode, Json<DetailsResponse<ReceiptResponse>>), HttpError> {
-    let data = picture(form.map_err(|_| missing())?).await?;
+    let data = picture(form).await?;
     let receipt = state.services.receipts.upload(caller.person, data).await?;
-    let data = ReceiptResponse {
+    let data = view(&receipt);
+    Ok((StatusCode::CREATED, Json(DetailsResponse { data })))
+}
+
+pub fn view(receipt: &Receipt) -> ReceiptResponse {
+    ReceiptResponse {
         id: receipt.id,
         content_type: receipt.image.content_type().to_owned(),
         size: receipt.size,
         created_at: stamp(receipt.created_at),
-    };
-    Ok((StatusCode::CREATED, Json(DetailsResponse { data })))
+    }
 }
 
-async fn picture(mut form: Multipart) -> Result<Vec<u8>, HttpError> {
+/// The picture in an upload form.
+pub async fn picture(form: Result<Multipart, MultipartRejection>) -> Result<Vec<u8>, HttpError> {
+    let mut form = form.map_err(|_| missing())?;
     while let Some(field) = form.next_field().await.map_err(|error| broken(&error))? {
         if field.name() == Some("file") {
             let data = field.bytes().await.map_err(|error| broken(&error))?;

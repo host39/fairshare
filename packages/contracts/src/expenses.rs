@@ -50,6 +50,8 @@ pub struct ExpenseResponse {
     /// `none`, `weekly`, `biweekly`, `monthly` or `yearly`.
     pub recurrence: String,
     pub next_date: Option<String>,
+    /// The day of the month a series falls on, also after a month that was too short for it.
+    pub anchor_day: Option<i8>,
     pub created_by: Uuid,
     pub updated_by: Uuid,
     pub created_at: String,

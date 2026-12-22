@@ -5,6 +5,7 @@ use crate::domains::activity::{self, Data};
 use crate::domains::expense::access::{self, Seen};
 use crate::domains::expense::service::{ExpenseService, record};
 use crate::domains::person::{self, Person};
+use crate::ports::store::Work;
 use crate::shared::errors::{DomainError, DomainResult};
 use crate::shared::text;
 use crate::shared::types::{PaginatedResult, PaginationOptions};
@@ -56,16 +57,7 @@ impl ExpenseService {
         let mut work = self.runtime.begin().await?;
         // Locked, so comments posted at the same time cannot pass the limit together.
         let Seen { expense, group } = access::load_for_change(&mut work, actor, id).await?;
-        let body = body.trim();
-        if body.is_empty() {
-            return Err(DomainError::invalid("body", "Write a comment first."));
-        }
-        if text::length(body) > MAX_BODY {
-            return Err(DomainError::invalid(
-                "body",
-                "Comments are limited to 2000 characters.",
-            ));
-        }
+        let body = checked(body)?;
         let first = PaginationOptions {
             limit: Some(1),
             offset: 0,
@@ -108,5 +100,37 @@ impl ExpenseService {
         }
         work.db.delete_comment(id).await?;
         work.commit().await
+    }
+}
+
+fn checked(body: &str) -> DomainResult<&str> {
+    let body = body.trim();
+    if body.is_empty() {
+        return Err(DomainError::invalid("body", "Write a comment first."));
+    }
+    if text::length(body) > MAX_BODY {
+        return Err(DomainError::invalid(
+            "body",
+            "Comments are limited to 2000 characters.",
+        ));
+    }
+    Ok(body)
+}
+
+/// Adds a comment someone wrote before, for an import. Adding one twice changes nothing.
+pub(crate) async fn restore_comment(
+    work: &mut Work,
+    actor: Uuid,
+    mut comment: Comment,
+) -> DomainResult<()> {
+    access::load(work, actor, comment.expense).await?;
+    checked(&comment.body)?
+        .to_owned()
+        .clone_into(&mut comment.body);
+    comment.created_at = comment.created_at.min(work.now);
+    match work.db.comment(comment.id).await? {
+        Some(saved) if saved.expense == comment.expense => Ok(()),
+        Some(_) => Err(DomainError::taken()),
+        None => work.db.insert_comment(&comment).await,
     }
 }

@@ -80,6 +80,11 @@ pub struct MeResponse {
     pub gravatar: bool,
     /// `administrator`, `manager` or `user`.
     pub role: String,
+    /// The account behind the person, which encrypted groups know them by.
+    pub account_id: Uuid,
+    /// Whether expenses are kept encrypted (`/api/v1/sealed`). The routes for readable ones are
+    /// then refused.
+    pub encrypted: bool,
 }
 
 /// A missing field stays as it is.

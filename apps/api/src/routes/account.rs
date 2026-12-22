@@ -86,6 +86,8 @@ pub fn view(people: &PersonService, person: &Person, role: &str) -> MeResponse {
         },
         gravatar: person.gravatar,
         role: role.to_owned(),
+        account_id: person.account_id.unwrap_or_default(),
+        encrypted: person.is_encrypted,
     }
 }
 

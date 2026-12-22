@@ -1,47 +1,43 @@
-# ADR-012: No End-to-End Encryption for Shared Expenses
+# ADR-012: End-to-End Encryption for Whole Accounts
 
 ## Status
 
-Accepted. The owner can overrule it. The question was [#36](https://github.com/host39/fairshare/issues/36).
+Accepted. It replaces the earlier answer to [#36](https://github.com/host39/fairshare/issues/36), which was no.
 
 ## Context
 
-With end-to-end encryption the server would store expenses it cannot read. The sibling Taskies offers that, so the question came up for Fairshare. It protects against whoever runs the server or gets a copy of its database. It does not protect against the other people in a group, who have to read the expenses.
+Whoever runs the server, or gets a copy of its database, can read every expense on it. The sibling apps let people encrypt their account so that only their devices can read it, with the keys and all cryptography from RSAuth. RSAuth can also give a shared collection a key of its own.
 
-Fairshare is self-hosted. The person who runs the server is usually in the group.
-
-## What It Would Cost
-
-| Part | With encryption |
-| --- | --- |
-| Rules | The server could no longer check that shares add up, that a balance is settled before someone leaves, or that an edit is allowed. Every client would have to be trusted, and a broken or hostile one could corrupt a group's money for everyone |
-| People without an account | Someone added by name or email has no key. Expenses recorded for them could not be encrypted to them until they join, and then someone else has to hand them the key |
-| Joining and leaving | An invite link would have to carry the group's key. Removing someone means a new key for everyone else, and they keep what they have already read |
-| Lost devices | Losing every device and the recovery key loses the history |
-| Emails, push and reminders | No amounts or descriptions |
-| Recurring expenses | Booked only when a member's device is on |
-| AI receipts, MCP over HTTP, search and statistics on the server | Gone, or moved into every client |
-| What still shows | Who shares groups with whom, when, and how often |
+A server that cannot read expenses cannot check them either. The device can: the app already works without a server ([ADR-007](007-local-first.md)), so the rules for splits, balances and recurring expenses exist there.
 
 ## Decision
 
-**No.** What a split-expense server is for, agreeing on the numbers and keeping them right, is what the server could no longer do. The gain is small when the group runs its own server.
+- Encryption is a switch for the whole account, off by default. There is no half encrypted account.
+- A device keeps expenses, groups, comments, categories, activity and receipts as sealed records. The server stores them with an id, a version, the id of the key, who wrote them and when.
+- Every encrypted group has a key of its own (an RSAuth group). Its managers hand the key to people who ask to join, and removing someone replaces it.
+- Everyone with an account in an encrypted group has encryption on. People without an account are names inside the encrypted records.
+- The server refuses readable data for an encrypted account in its services and with database triggers, and refuses sealed data under a key that was replaced.
+- The app and the server contain no cryptography of their own.
 
-What protects the data instead:
+Alternatives not taken:
 
-- People who want nobody else to hold their data use the app without a server ([ADR-007](007-local-first.md)).
-- Traffic is encrypted. The server refuses mail servers without TLS outside development, and sends HSTS when `BASE_URL` is HTTPS.
-- Codes, session and access tokens and invite links are stored only as hashes. RSAuth encrypts the display names of accounts.
-- Whoever runs the server should encrypt its disk and the copies of its backups ([hosting](../HOSTING.md#security-checklist)).
-
-**When to look again**: when people start using servers run by someone they do not know. Then the first candidates are notes and receipt pictures, which no rule reads, and not the amounts.
+| Alternative | Why not |
+| --- | --- |
+| Encrypt only notes and receipts | Amounts, names and descriptions say as much |
+| Encrypt single groups | People would have to know for each expense who can read it, and balances across groups need all of them |
+| Mixed groups, with a readable copy for members without encryption | The server could read everything |
+| Encryption on for everyone | Losing every device and the recovery key loses the history, which people have to accept knowingly |
 
 ## Consequences
 
 ### Positive
 
-- One set of rules, checked in one place.
+- Someone can use a server they do not trust with their expenses.
+- The rules still exist once in Rust and once in Dart.
 
 ### Negative
 
-- Whoever runs the server can read the expenses on it. The hosting guide says so.
+- Members of an encrypted group trust each other's devices. The server cannot stop a changed app from writing a wrong expense. It records which account wrote it.
+- The server still sees who shares a group with whom, how many records there are, about how large they are, and when they change.
+- Emails, push messages, reminders, AI and assistants (MCP) do not work for encrypted accounts.
+- Recurring expenses are booked when a member's device is on.

@@ -19,8 +19,11 @@ pub mod limit;
 pub mod panics;
 pub mod request_id;
 pub mod request_logger;
+pub mod vaults;
 
-pub use crate::auth::{Applicant, AuthAccounts, Caller, Gate, admit, authenticate, sessions_only};
+pub use crate::auth::{
+    Applicant, AuthAccounts, Caller, Gate, admit, authenticate, readable_only, sessions_only,
+};
 pub use crate::client::ClientAddress;
 pub use crate::cors::{CorsOptions, cors, origin};
 pub use crate::deadline::{REQUEST_TIMEOUT, deadline};
@@ -31,3 +34,4 @@ pub use crate::limit::{Limiter, Slots, bound, limit};
 pub use crate::panics::catch_panics;
 pub use crate::request_id::{REQUEST_ID_HEADER, request_id};
 pub use crate::request_logger::request_logger;
+pub use crate::vaults::AuthVaults;

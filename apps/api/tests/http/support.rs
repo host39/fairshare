@@ -18,7 +18,7 @@ use fairshare_core::ports::notifier::{Notification, Notifier};
 use fairshare_core::{BoxError, Runtime};
 use fairshare_database::operations::migrate::prepare;
 use fairshare_database::{Env, SqlxBlobStore, SqlxStore};
-use fairshare_middleware::AuthAccounts;
+use fairshare_middleware::{AuthAccounts, AuthVaults};
 use http_body_util::BodyExt;
 use jiff::{SignedDuration, Timestamp};
 use rsauth::testing::FakeMailer;
@@ -138,6 +138,7 @@ impl Server {
             assistant: options.assistant,
             rates: None,
             push: options.push,
+            vaults: Arc::new(AuthVaults::new(auth.clone())),
         };
         let services = Services::new(&config, &runtime, adapters);
         let app = create_app(AppDependencies {
