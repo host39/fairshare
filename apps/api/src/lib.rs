@@ -65,6 +65,10 @@ pub fn create_app(dependencies: AppDependencies) -> Router {
     };
     #[cfg(not(feature = "docs"))]
     drop(openapi);
+    let mcp = state.config.mcp.then(|| {
+        let api = router.clone().fallback(not_found);
+        routes::mcp::router(api.with_state(state.clone()), state.address.clone())
+    });
     let router = match &state.config.web_dir {
         Some(dir) => {
             let encrypted = state.config.base_url.scheme() == "https";
@@ -75,6 +79,8 @@ pub fn create_app(dependencies: AppDependencies) -> Router {
             .fallback(not_found),
     };
 
+    let router = router.with_state(state).merge(mcp.unwrap_or_default());
+
     // `layer` wraps everything added before it, so the last layer is the outermost.
     router
         .layer(catch_panics())
@@ -82,5 +88,4 @@ pub fn create_app(dependencies: AppDependencies) -> Router {
         .layer(from_fn(request_id))
         .layer(from_fn(security_headers))
         .layer(cors(cors_options))
-        .with_state(state)
 }

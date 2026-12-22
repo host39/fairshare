@@ -14,7 +14,7 @@ use fairshare_core::{BoxError, DomainError};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use super::{AnthropicModel, OpenAiCompatible};
+use crate::{AnthropicModel, OpenAiCompatible};
 
 const ME: Uuid = Uuid::from_u128(1);
 const BEN: Uuid = Uuid::from_u128(2);

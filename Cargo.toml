@@ -3,11 +3,12 @@ resolver = "3"
 # Listed one by one: `packages/client` and `packages/ledger` are Dart packages (`pubspec.yaml`).
 members = [
   "apps/api",
-  #"apps/mcp",
+  "apps/mcp",
   "packages/contracts",
   "packages/core",
   "packages/database",
   "packages/logger",
+  "packages/mcp",
   "packages/middleware",
   "packages/notifications",
   "packages/providers",
@@ -27,7 +28,7 @@ fairshare-contracts = { path = "packages/contracts" }
 fairshare-core = { path = "packages/core" }
 fairshare-database = { path = "packages/database" }
 fairshare-logger = { path = "packages/logger" }
-fairshare-mcp = { path = "apps/mcp" }
+fairshare-mcp = { path = "packages/mcp" }
 fairshare-middleware = { path = "packages/middleware" }
 fairshare-notifications = { path = "packages/notifications" }
 fairshare-providers = { path = "packages/providers" }
@@ -47,6 +48,7 @@ axum = "0.8.9"
 base64 = "0.22.1"
 futures-util = { version = "0.3.34", default-features = false, features = ["std", "async-await"] }
 getrandom = { version = "0.4.3", features = ["std"] }
+http = "1.6.0"
 http-body-util = "0.1.3"
 # The server's own accept loop (`apps/api` `helpers::serve`), for deadlines `axum::serve` does not set.
 hyper = "1.13.0"
@@ -56,10 +58,14 @@ jiff-sqlx = { version = "0.2.2", features = ["postgres"] }
 lettre = { version = "0.11.26", default-features = false, features = ["aws-lc-rs", "builder", "hostname", "pool", "smtp-transport", "tokio1-rustls", "webpki-roots"] }
 # TLS comes from the rustls provider the server installs at start-up.
 reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls-no-provider", "system-proxy"] }
+# The MCP SDK, server side only.
+rmcp = { version = "3.16.0", default-features = false }
 # Matches the version sqlx and rsauth use.
 rustls = { version = "0.23.46", default-features = false }
 # S3 request signing, without IO.
 rusty-s3 = { version = "0.12.0", default-features = false, features = ["aws-lc-rs"] }
+# Tool arguments for the MCP SDK, which uses the same version.
+schemars = { version = "1.2.3", default-features = false }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.145"
 serde_path_to_error = "0.1.20"

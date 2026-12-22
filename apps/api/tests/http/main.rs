@@ -5,6 +5,7 @@ mod access;
 mod assistant;
 mod expenses;
 mod limits;
+mod mcp;
 mod people;
 mod push;
 mod support;

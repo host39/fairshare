@@ -1,12 +1,16 @@
-//! HTTP server and one-shot migration command.
+//! HTTP server, the one-shot migration command and the container's health check.
 
+use std::net::{Ipv4Addr, SocketAddr};
 use std::process::ExitCode;
+use std::time::Duration;
 
 use fairshare_api::helpers::bootstrap::ApiContext;
 use fairshare_api::helpers::serve::{Limits, serve as serve_app};
 use fairshare_core::BoxError;
 use fairshare_database::operations::migrate;
-use tokio::net::TcpListener;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::{TcpListener, TcpStream};
+use tokio::time::timeout;
 
 #[tokio::main]
 async fn main() -> Result<ExitCode, BoxError> {
@@ -14,8 +18,24 @@ async fn main() -> Result<ExitCode, BoxError> {
     match (args.next(), args.next()) {
         (None, None) => Ok(run().await),
         (Some(command), None) if command == "migrate" => Ok(migrate::execute().await),
-        _ => Err("usage: server [migrate]".into()),
+        (Some(command), None) if command == "health" => {
+            let healthy = timeout(Duration::from_secs(4), healthy()).await;
+            Ok(ExitCode::from(u8::from(!matches!(healthy, Ok(Ok(true))))))
+        }
+        _ => Err("usage: server [migrate | health]".into()),
     }
+}
+
+/// Asks the server in the same container, whose image has no shell or `curl`, for `/health`.
+async fn healthy() -> Result<bool, BoxError> {
+    let port = std::env::var("PORT").map_or(Ok(3000), |port| port.trim().parse())?;
+    let address = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
+    let mut stream = TcpStream::connect(address).await?;
+    let request = b"GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n";
+    stream.write_all(request).await?;
+    let mut answer = String::new();
+    stream.take(4096).read_to_string(&mut answer).await?;
+    Ok(answer.starts_with("HTTP/1.1 200 "))
 }
 
 async fn run() -> ExitCode {
