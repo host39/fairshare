@@ -1,7 +1,13 @@
-bin/
+# dependencies
+node_modules
+
+# build artifacts
+/target
+dist
+
 *.log
 .env
-!*.env.example
+.env*.local
 apps/api/data/
 .DS_Store
 .idea/
@@ -33,6 +39,9 @@ __pycache__/
 # Database dumps from deploy/docker hold personal data
 deploy/docker/backups/
 
-# Binaries that go build leaves at the repository root
-/api
-/mcp
+# Bruno
+.run/
+
+# Claude Code personal overrides
+CLAUDE.local.md
+.claude/settings.local.json

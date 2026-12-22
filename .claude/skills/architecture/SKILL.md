@@ -1,41 +1,57 @@
 ---
 name: architecture
-description: Layer boundaries and dependency direction for SplitSpends (Go and Dart). Use when adding packages, wiring imports across layers, or unsure where code belongs.
+description: DDD layer boundaries and dependency direction for this workspace. Use when adding crates or packages, wiring dependencies across layers, reviewing architecture, or unsure where code belongs (core vs database vs contracts vs middleware vs apps).
+paths:
+  - "packages/**"
+  - "apps/**"
 ---
 
 # Architecture
 
-Dependencies point inward to `packages/core`. See [ADR-001](../../../docs/adr/001-domain-driven-design.md). `packages/archtest` enforces the rules; read its `rules` table when unsure.
+## When to Use
 
-| Package | Contains | May import |
-| ------- | -------- | ---------- |
-| `packages/core` | Entities, services, repository ports, `errs`, `money`, `clock` | Standard library (no `net/http`), `uuid` |
-| `packages/database` | pgx repositories, migrations | core |
-| `packages/notifications`, `packages/webpush`, `packages/storage`, `packages/ai`, `packages/exchange` | Adapters for ports | core ports, shared and the domain they serve (`push`, `rates`) |
-| `packages/platform` | Wire contract | Standard library only |
-| `packages/middleware` | HTTP cross-cutting | core (auth, errs), platform |
-| `packages/bootstrap` | Config and wiring | core and adapters |
-| `apps/api/routes` | Handlers, serializers, routes | bootstrap services, core types, platform, middleware |
-| `packages/mcp` | MCP tools as an API client | platform |
-| `apps/api`, `apps/mcp` | Process entry points (`main.go`) | anything in `packages/` |
-| `packages/ledger` (Dart) | Split and balance rules, mirrors `packages/core` | Dart SDK only |
-| `packages/client` (Flutter) | Screens, local store, sync, assets | `packages/ledger`, Flutter plugins |
-| `packages/client/lib/core` | API client, session, mode switch, ledger refresh, routes, theme, shared widgets | `packages/ledger`, Flutter plugins; never `app/` or `features/` |
-| `packages/client/lib/features/<f>/domain` | Models, repository interfaces | Dart SDK, `packages/ledger`, plain-Dart parts of core, other features' domains |
-| `packages/client/lib/features/<f>/data` | Local, remote and offline repositories; `providers.dart` picks one per mode | its domain, other features' domains, core |
-| `packages/client/lib/features/<f>/presentation` | Screens, widgets, Riverpod providers | core; other features' domain, `data/providers.dart` and presentation; never `app/` |
-| `packages/client/lib/app` | Router, shell, `MaterialApp` | anything in the client |
-| `apps/apk`, `apps/ios`, `apps/web` | Platform runners calling `packages/client` | `packages/client` only |
+- Adding or moving code between crates
+- Reviewing dependency direction or boundaries
+- Unsure whether logic belongs in core, database, contracts, middleware, or an app
 
-Questions to ask:
+Dependencies point inward: adapters depend on the domain, never the reverse. See [docs/adr/001-domain-driven-design.md](../../../docs/adr/001-domain-driven-design.md).
 
-- Is it a business rule? Core, with a unit test.
-- Is it SQL? A repository in `packages/database/repositories`, implementing a core port.
-- Is it a request or response shape? `packages/platform`, plus `docs/API.md` and the Flutter model.
-- Does an assistant need it? A tool in `packages/mcp` that calls the API.
+## Layers
 
-Packages never import apps; `apps/` only holds runnable apps.
+| Crate / package | Contains | Must NOT depend on |
+| --- | --- | --- |
+| `packages/core` (`fairshare-core`) | Entities, services, repository traits (ports), `DomainError`, shared types | `axum`, `sqlx`, `utoipa`, `tower*`, `hyper`, database, contracts, middleware, logger, apps |
+| `packages/database` (`fairshare-database`) | Postgres pool, env parsing, migrations, seed, sqlx repositories | apps, middleware, `axum`, `utoipa` |
+| `packages/contracts` (`fairshare-contracts` + `@fairshare/contracts`) | Request/response DTOs, OpenAPI schemas, TS bindings, Zod schemas | database, apps, `axum`, `sqlx` |
+| `packages/middleware` (`fairshare-middleware`) | CORS, auth guard, error handler, request id, request logger, `JsonBody` | database, `sqlx` |
+| `packages/logger` (`fairshare-logger`) | tracing subscriber setup | database, `sqlx` |
+| `apps/api` (`fairshare-api`) | Composition root, OpenAPI routes, entrypoints | (may use every crate above) |
+| `apps/web` (`@fairshare/web`) | API clients, pages, components | Server internals. Use HTTP and `@fairshare/contracts` for product DTOs. See [ADR-005](../../../docs/adr/005-authentication-with-rsauth.md) for provider DTOs. |
 
-In the client, layers point one way: `core` <- `features` <- `app`. Only `app/` imports the router. A provider that shows ledger data watches `ledgerVersionProvider` (`core/ledger.dart`) where it is defined.
+`boundaries.config.mjs` encodes these rules; `pnpm boundaries` checks them against `cargo metadata`. Read each rule's `comment` when unsure.
 
-Verify with `go test -count=1 ./packages/archtest/` and, for the client, `flutter test test/architecture_test.dart` in `packages/client`.
+## Logging Port
+
+Every crate logs through the `tracing` macros (the facade); only `fairshare-logger` installs a subscriber. Core may use `tracing` but never `tracing-subscriber` or the logger crate.
+
+## Error Handling
+
+```rust
+// BAD: build an HTTP response in a handler for a domain failure
+return (StatusCode::NOT_FOUND, Json(json!({ "error": "Not found" }))).into_response();
+
+// GOOD: fail in the service; HttpError maps DomainError to status + body
+return Err(DomainError::not_found("Widget", id.to_string()));
+```
+
+Infrastructure failures use `DomainError::internal("<dotted.key>", error)` and become `500` with a generic message. HTTP envelopes: `/api-response-patterns`. Log keys: `structured-logging` rule.
+
+## Composition Root
+
+`apps/api/src/helpers/bootstrap.rs` (`ApiContext::create`) parses config, installs the logger, creates the pool, and calls `create_app`. Services and repositories are built there or in `create_app`, stored in `AppState`, and read by handlers via `State<AppState>`. Route handlers never construct repositories or pools.
+
+## Verification
+
+```bash
+pnpm boundaries
+```

@@ -1,0 +1,42 @@
+[package]
+name = "fairshare-database"
+description = "Postgres client, migrations, seed, and sqlx repository implementations."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+# The `auth` schema migrations only: no HTTP, OpenAPI, or hashing crates.
+rsauth = { workspace = true, features = ["migrate"] }
+async-trait = { workspace = true }
+fairshare-core = { workspace = true }
+fairshare-logger = { workspace = true }
+jiff = { workspace = true }
+jiff-sqlx = { workspace = true }
+# sqlx's Postgres TLS runs on rustls's aws-lc-rs provider; `prefer-post-quantum` puts the hybrid
+# post-quantum key exchange (X25519MLKEM768) first in that provider. The one-shot binaries also
+# install it as the process default (`operations::start`).
+rustls = { workspace = true, features = ["aws_lc_rs", "prefer-post-quantum", "std"] }
+serde = { workspace = true }
+sqlx = { workspace = true, features = [
+  "json",
+  "macros",
+  "migrate",
+  "postgres",
+  "runtime-tokio",
+  "tls-rustls-aws-lc-rs",
+  "uuid",
+] }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true, features = ["serde"] }
+
+[dev-dependencies]
+futures-util = { workspace = true }
+uuid = { workspace = true, features = ["v4"] }
+
+[lints]
+workspace = true
