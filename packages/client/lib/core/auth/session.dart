@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -9,6 +7,7 @@ import 'package:uuid/uuid.dart';
 import 'package:splitspends/core/api/api_client.dart';
 import 'package:splitspends/core/api/api_error.dart';
 import 'package:splitspends/core/auth/local_store.dart';
+import 'package:splitspends/core/auth/sealed_accounts.dart';
 import 'package:splitspends/core/models/user.dart';
 import 'package:splitspends/core/storage/local_db.dart';
 import 'package:splitspends/core/storage/local_ledger.dart';
@@ -133,6 +132,8 @@ class SessionController extends AsyncNotifier<Session> {
     try {
       final me = await _checked(
         await client.getData('/me', (d) => Me.fromJson(d as JsonMap)),
+        serverUrl,
+        signedIn: await Stores.meta.record(_signInKey).get(db) as String?,
       );
       final session = Session(
         mode: mode,
@@ -146,7 +147,7 @@ class SessionController extends AsyncNotifier<Session> {
         // was recorded were made with this same token.
         await _outbox(session).claim();
       }
-      await _remember(me);
+      await _remember(serverUrl, me);
       return session;
     } on ApiError catch (error) {
       if (error.isUnauthorized) {
@@ -174,6 +175,9 @@ class SessionController extends AsyncNotifier<Session> {
   /// The signed-in account's id (see [Session.userId]).
   static const _accountKey = 'account';
 
+  /// The account that the token was given for ([Me.accountId]).
+  static const _signInKey = 'signInAccount';
+
   /// The signed-in account's last known profile, for offline starts.
   static const _profileKey = 'accountProfile';
 
@@ -189,6 +193,12 @@ class SessionController extends AsyncNotifier<Session> {
           session.serverUrl,
           session.token!,
         ).getData('/me', (d) => Me.fromJson(d as JsonMap)),
+        session.serverUrl,
+        signedIn:
+            await Stores.meta
+                    .record(_signInKey)
+                    .get(await ref.read(databaseProvider.future))
+                as String?,
       );
     } on ApiError {
       return; // Tried again when the server is next reachable.
@@ -197,20 +207,66 @@ class SessionController extends AsyncNotifier<Session> {
     if (now == null || now.token != session.token || now.me != null) return;
     final known = now.copyWith(me: me);
     if (now.userId == null) await _outbox(known).claim();
-    await _remember(me);
+    await _remember(session.serverUrl, me);
     state = AsyncData(known);
   }
 
   /// [me], still encrypted when this device knows the account as encrypted
   /// and the server says otherwise. Only the unlock screen settles that, so
-  /// a server cannot make the app send readable expenses.
-  Future<Me> _checked(Me me) async {
-    final account = me.accountId;
-    if (me.encrypted || account == null) return me;
-    final kept = await _store.readVault(account);
-    final encrypted =
-        kept != null && (jsonDecode(kept) as JsonMap)['encrypted'] == true;
-    return encrypted ? me.sealed : me;
+  /// a server cannot make the app send readable expenses. It cannot name
+  /// another account than [signedIn] or [email] for that either.
+  Future<Me> _checked(
+    Me me,
+    String serverUrl, {
+    String? signedIn,
+    String? email,
+  }) async {
+    final known = await SealedAccounts(_store)
+        .contains(normalizeServerUrl(serverUrl), me);
+    if ((signedIn != null && me.accountId != signedIn) ||
+        (email != null &&
+            me.email?.toLowerCase() != email.trim().toLowerCase()) ||
+        (known && me.accountId == null)) {
+      throw const ApiError(
+        status: 0,
+        code: 'ANOTHER_ACCOUNT',
+        message:
+            'The server answered for another account, so nothing was sent. '
+            'Ask whoever runs the server.',
+      );
+    }
+    return known && !me.encrypted ? me.sealed : me;
+  }
+
+  /// [me] as the server at [serverUrl] gave it to someone who signs in as
+  /// [email], checked before anything is sent for them. A link does not say
+  /// whose it is, so it only signs in to a readable account on a device
+  /// that knows no encrypted one there.
+  Future<Me> recognize(String serverUrl, Me me, {String? email}) async {
+    final checked = await _checked(me, serverUrl, email: email);
+    if (email == null &&
+        !checked.encrypted &&
+        await SealedAccounts(_store).any(normalizeServerUrl(serverUrl))) {
+      throw const ApiError(
+        status: 0,
+        code: 'ANOTHER_ACCOUNT',
+        message:
+            'This link is for another account than the encrypted one on this '
+            'device. To use it, go back and sign in with your email address '
+            'and a code.',
+      );
+    }
+    return checked;
+  }
+
+  /// Remembers on this device whether the signed-in account is encrypted.
+  Future<void> noteEncryption({required bool on}) async {
+    final session = _current;
+    final me = session.me;
+    if (me == null) return;
+    final known = SealedAccounts(_store);
+    final server = normalizeServerUrl(session.serverUrl);
+    await (on ? known.add(server, me) : known.remove(server, me));
   }
 
   /// Loads the profile again after encryption was turned on or off.
@@ -223,9 +279,11 @@ class SessionController extends AsyncNotifier<Session> {
         session.serverUrl,
         session.token!,
       ).getData('/me', (d) => Me.fromJson(d as JsonMap)),
+      session.serverUrl,
+      signedIn: session.me?.accountId,
     );
     if (_current.token != session.token) return;
-    await _remember(me);
+    await _remember(session.serverUrl, me);
     state = AsyncData(
       Session(
         mode: session.mode,
@@ -246,10 +304,18 @@ class SessionController extends AsyncNotifier<Session> {
   );
 
   /// Records [me] as the signed-in account and keeps its profile.
-  Future<void> _remember(Me me) async {
+  Future<void> _remember(String serverUrl, Me me) async {
     final db = await ref.read(databaseProvider.future);
     await Stores.meta.record(_accountKey).put(db, me.id);
+    final signIn = Stores.meta.record(_signInKey);
+    await (me.accountId == null
+        ? signIn.delete(db)
+        : signIn.put(db, me.accountId));
     await Stores.meta.record(_profileKey).put(db, profileRecord(me));
+    // Also when it was never unlocked here.
+    if (me.encrypted) {
+      await SealedAccounts(_store).add(normalizeServerUrl(serverUrl), me);
+    }
   }
 
   Outbox _outbox(Session session) =>
@@ -299,9 +365,9 @@ class SessionController extends AsyncNotifier<Session> {
   /// Writes this account queued before its session ended are replayed;
   /// those of other accounts stay untouched (see [Outbox]).
   Future<void> signIn({required String token, required Me me}) async {
-    me = await _checked(me);
+    me = await _checked(me, _current.serverUrl);
     await ref.read(responseCacheProvider).clear();
-    await _remember(me);
+    await _remember(_current.serverUrl, me);
     await _store.writeToken(token);
     await _store.writeAppMode(AppMode.connected.name);
     state = AsyncData(
@@ -336,9 +402,10 @@ class SessionController extends AsyncNotifier<Session> {
   /// connected mode they are also kept for offline starts. A change for
   /// another account, such as a save answered after sign-out, is dropped.
   Future<void> updateMe(Me me) async {
-    me = await _checked(me);
-    if (_current.me?.id != me.id) return;
-    if (_current.isConnected) await _remember(me);
+    me = await _checked(me, _current.serverUrl);
+    final now = _current.me;
+    if (now?.id != me.id || now?.accountId != me.accountId) return;
+    if (_current.isConnected) await _remember(_current.serverUrl, me);
     state = AsyncData(_current.copyWith(me: me));
   }
 

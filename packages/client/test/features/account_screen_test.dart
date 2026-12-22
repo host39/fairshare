@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:splitspends/core/auth/local_store.dart';
 import 'package:splitspends/core/auth/session.dart';
 import 'package:splitspends/core/models/user.dart';
 import 'package:splitspends/features/account/presentation/account_screen.dart';
@@ -98,6 +99,7 @@ Future<void> _pump(WidgetTester tester, _Server server) async {
       retry: (_, _) => null,
       overrides: [
         memoryDatabase(),
+        localStoreProvider.overrideWithValue(MemoryLocalStore()),
         sessionProvider.overrideWith(_ConnectedSession.new),
         httpClientProvider.overrideWithValue(server.client),
       ],

@@ -137,7 +137,8 @@ JsonMap _group(JsonMap base, JsonMap mine, JsonMap theirs) {
   for (final MapEntry(:key, :value) in mine.entries) {
     if (!same(value, base[key])) merged[key] = value;
   }
-  List<String> members(JsonMap g) => (g['memberIds'] as List).cast<String>();
+  List<String> members(JsonMap g) =>
+      (g['memberIds'] as List? ?? const []).cast<String>();
   final before = members(base).toSet(), here = members(mine);
   merged['memberIds'] = [
     for (final id in members(theirs))

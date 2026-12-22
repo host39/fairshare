@@ -118,7 +118,6 @@ Future<void> leaveEncryption(BuildContext context) async {
   if (!ok || !context.mounted) return;
   await runChange(
     context,
-    (container) =>
-        container.read(sealedAccountProvider).forget(encrypted: false),
+    (container) => container.read(sealedAccountProvider).leave(),
   );
 }

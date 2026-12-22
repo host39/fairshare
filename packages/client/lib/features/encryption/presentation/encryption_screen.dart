@@ -262,7 +262,7 @@ class _On extends ConsumerWidget {
       action: 'Lock',
     );
     if (!ok || !context.mounted) return;
-    await runChange(context, (_) => account.forget(encrypted: true));
+    await runChange(context, (_) => account.lock());
   }
 
   Future<void> _turnOff(BuildContext context, WidgetRef ref) async {

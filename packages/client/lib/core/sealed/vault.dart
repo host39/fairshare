@@ -75,7 +75,6 @@ class Vault {
         keys: opened['keys'] as String,
         epoch: header['epoch'] as int,
         revision: kept.revision,
-        encrypted: kept.encrypted,
       ),
     );
   }
@@ -129,6 +128,6 @@ class Vault {
       'seen': kept.epoch,
     });
     await _api.post('$_path/disable', body);
-    await _ring.write(account, null);
+    await _ring.write(account, kept.ended);
   }
 }

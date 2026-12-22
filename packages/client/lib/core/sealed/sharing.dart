@@ -208,9 +208,23 @@ class Sharing {
         'epoch': (group['header'] as Map)['epoch'],
         'group': group,
         'change': null,
+        if (space?['kids'] case final List<Object?> kids)
+          'kids': _since(kids, group),
       });
     });
     return (opened['departed'] as List).cast<String>();
+  }
+
+  /// [kids] and the keys of [group] that came after them.
+  static List<Object?> _since(List<Object?> kids, JsonMap group) {
+    final past = (group['past'] as List).cast<Map<String, Object?>>();
+    final added = <Object?>[];
+    Object? kid = (group['header'] as Map)['kid'];
+    while (kid != null && !kids.contains(kid) && !added.contains(kid)) {
+      added.add(kid);
+      kid = past.where((p) => p['nextKid'] == kid).firstOrNull?['kid'];
+    }
+    return [...kids, ...added];
   }
 
   /// The accounts that have the group's key.

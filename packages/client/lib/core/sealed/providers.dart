@@ -246,15 +246,11 @@ class SealedSyncer extends Notifier<SealedState> {
     final vault = ref.read(vaultProvider);
     final standing = await vault.standing();
     if (standing == Standing.unlocked) {
-      final ring = ref.read(keyRingProvider);
-      final kept = await ring.read(vault.account);
-      await ring.write(vault.account, kept!.copyWith(encrypted: true));
       return true;
     }
     if (ref.mounted) {
-      await ref
-          .read(sealedAccountProvider)
-          .forget(encrypted: standing == Standing.locked);
+      final account = ref.read(sealedAccountProvider);
+      await (standing == Standing.locked ? account.lock() : account.end());
     }
     return false;
   }
@@ -286,17 +282,29 @@ class SealedAccount {
     }
   }
 
-  /// Removes the key and the copy from this device. Without [encrypted] it
-  /// also stops expecting the account to be encrypted, which only the
-  /// person or a proof may decide.
-  Future<void> forget({required bool encrypted}) async {
+  /// Removes the key and the copy from this device.
+  Future<void> lock() => _forget((kept) => kept?.locked);
+
+  /// Encryption was turned off elsewhere, which its key proved.
+  Future<void> end() => _forget((kept) => kept?.ended, isOff: true);
+
+  /// The person says that they turned encryption off.
+  Future<void> leave() => _forget((_) => null, isOff: true);
+
+  Future<void> _forget(
+    Kept? Function(Kept? kept) change, {
+    bool isOff = false,
+  }) async {
     final account = _vault.account;
     if (_ref.read(sealedDatabaseProvider).value case final database?) {
       await database.close();
     }
-    final kept = await _ring.read(account);
-    await _ring.write(account, encrypted ? kept?.locked : null);
-    if (!encrypted) await _ref.read(sessionProvider.notifier).refresh();
+    await _ring.write(account, change(await _ring.read(account)));
+    if (isOff) {
+      final session = _ref.read(sessionProvider.notifier);
+      await session.noteEncryption(on: false);
+      await session.refresh();
+    }
     _ref.invalidate(sealedKeysProvider);
     await _ref.read(sealedKeysProvider.future);
     await _ref.read(sealedDatabasesProvider).delete(account);

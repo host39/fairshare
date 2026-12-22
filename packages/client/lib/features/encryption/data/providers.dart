@@ -47,6 +47,8 @@ class Encryption {
           : await _vault.create(vault);
     }
     await _switch.turnOn();
+    // The server's word is not needed from here on.
+    await _ref.read(sessionProvider.notifier).noteEncryption(on: true);
     await _ref.read(sessionProvider.notifier).refresh();
   }
 
@@ -69,7 +71,9 @@ class Encryption {
       await database.close();
     }
     await _ref.read(sealedDatabasesProvider).delete(account);
-    await _ref.read(sessionProvider.notifier).refresh();
+    final session = _ref.read(sessionProvider.notifier);
+    await session.noteEncryption(on: false);
+    await session.refresh();
     _ref.read(ledgerVersionProvider.notifier).bump();
   }
 

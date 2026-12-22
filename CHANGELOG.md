@@ -17,6 +17,10 @@ Notable changes for people who use or run Fairshare. The format follows [Keep a 
 
 - Uploading on-device data works when an expense names someone who left its group.
 
+### Security
+
+- Encrypted accounts hold against a server that names another account, sends old copies of records, lets a removed member write, or was restored from a backup ([details](docs/encryption.md#a-server-that-lies)).
+
 ### Changed
 
 - The first administrator needs the setup token (`AUTH_SETUP_TOKEN`) instead of `ADMIN_EMAIL`.
