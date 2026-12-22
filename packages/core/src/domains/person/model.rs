@@ -47,6 +47,8 @@ pub struct Person {
     pub avatar_color: String,
     /// Shows the picture gravatar.com has for the email instead of initials.
     pub gravatar: bool,
+    /// Keeps expenses in encrypted spaces only.
+    pub is_encrypted: bool,
     pub timezone: String,
     pub notifications: Notifications,
     /// Who added them by name.
@@ -96,6 +98,7 @@ impl Person {
             default_currency: "USD",
             avatar_color: color.to_owned(),
             gravatar: false,
+            is_encrypted: false,
             timezone: "UTC".to_owned(),
             notifications: Notifications::default(),
             created_by: None,

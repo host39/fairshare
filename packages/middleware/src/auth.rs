@@ -33,6 +33,7 @@ pub struct Caller {
     pub account: Uuid,
     /// Missing for a personal access token.
     pub session: Option<Uuid>,
+    pub is_encrypted: bool,
     role: Role,
 }
 
@@ -108,6 +109,7 @@ impl Gate {
             person: person.id,
             account,
             session: principal.session_id.map(|id| id.as_uuid()),
+            is_encrypted: person.is_encrypted,
             role: principal.role,
         })
     }
@@ -135,6 +137,23 @@ pub async fn sessions_only(
         return Err(
             DomainError::forbidden("Access tokens cannot do this. Sign in instead.").into(),
         );
+    }
+    Ok(next.run(request).await)
+}
+
+/// Keeps an encrypted account out of the routes for readable expenses, so an app that does not know
+/// about its encryption never adds any.
+pub async fn readable_only(
+    caller: Caller,
+    request: Request,
+    next: Next,
+) -> Result<Response, HttpError> {
+    if caller.is_encrypted {
+        return Err(DomainError::business_rule(
+            "Your expenses are encrypted. Only the app can read and change them.",
+            "ENCRYPTION_ON",
+        )
+        .into());
     }
     Ok(next.run(request).await)
 }

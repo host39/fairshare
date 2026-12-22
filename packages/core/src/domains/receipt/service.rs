@@ -45,6 +45,16 @@ impl ReceiptService {
     }
 
     pub async fn upload(&self, actor: Uuid, data: Vec<u8>) -> DomainResult<Receipt> {
+        self.save(actor, data, true).await
+    }
+
+    /// [`upload`](Self::upload) for someone who brings back all their receipts at once, so there
+    /// is no limit on how many wait for their expense.
+    pub async fn restore(&self, actor: Uuid, data: Vec<u8>) -> DomainResult<Receipt> {
+        self.save(actor, data, false).await
+    }
+
+    async fn save(&self, actor: Uuid, data: Vec<u8>, is_limited: bool) -> DomainResult<Receipt> {
         if data.is_empty() {
             return Err(DomainError::invalid("file", "The file is empty."));
         }
@@ -72,7 +82,9 @@ impl ReceiptService {
             created_at: work.now,
         };
         let pending = work.db.pending_receipts(actor).await?;
-        if pending.count >= MAX_PENDING || pending.size + receipt.size > MAX_PENDING_SIZE {
+        let is_over =
+            pending.count >= MAX_PENDING || pending.size + receipt.size > MAX_PENDING_SIZE;
+        if is_limited && is_over {
             return Err(DomainError::conflict(
                 "You have too many receipts that are not on an expense yet. Add them to expenses, or try again tomorrow.",
             ));

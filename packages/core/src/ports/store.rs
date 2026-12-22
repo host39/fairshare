@@ -13,6 +13,7 @@ use jiff::{SignedDuration, Timestamp, Unit};
 use crate::domains::activity::ActivityRepository;
 use crate::domains::balance::LedgerRepository;
 use crate::domains::category::CategoryRepository;
+use crate::domains::encryption::EncryptionRepository;
 use crate::domains::expense::{CommentRepository, ExpenseRepository};
 use crate::domains::friend::FriendRepository;
 use crate::domains::group::GroupRepository;
@@ -22,6 +23,7 @@ use crate::domains::push::PushRepository;
 use crate::domains::rates::RateRepository;
 use crate::domains::receipt::ReceiptRepository;
 use crate::domains::reminder::ReminderRepository;
+use crate::domains::sealed::SealedRepository;
 use crate::domains::signup::SignupRepository;
 use crate::domains::stats::StatsRepository;
 use crate::ports::clock::Clock;
@@ -41,6 +43,7 @@ pub trait Session:
     ActivityRepository
     + CategoryRepository
     + CommentRepository
+    + EncryptionRepository
     + ExpenseRepository
     + FriendRepository
     + GroupRepository
@@ -51,6 +54,7 @@ pub trait Session:
     + RateRepository
     + ReceiptRepository
     + ReminderRepository
+    + SealedRepository
     + SignupRepository
     + StatsRepository
     + Send

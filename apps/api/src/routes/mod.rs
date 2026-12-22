@@ -7,6 +7,7 @@ pub mod admin;
 pub mod categories;
 #[cfg(feature = "docs")]
 pub mod docs;
+pub mod encryption;
 pub mod expenses;
 pub mod export;
 pub mod friends;
@@ -19,6 +20,7 @@ pub mod push;
 pub mod query;
 pub mod receipts;
 pub mod reminders;
+pub mod sealed;
 pub mod stats;
 pub mod system;
 pub mod transfer;
@@ -32,7 +34,8 @@ use axum::extract::DefaultBodyLimit;
 use axum::middleware::{from_fn, from_fn_with_state};
 use fairshare_contracts::ErrorResponse;
 use fairshare_middleware::{
-    Gate, Limiter, REQUEST_TIMEOUT, admit, authenticate, bound, deadline, limit, sessions_only,
+    Gate, Limiter, REQUEST_TIMEOUT, admit, authenticate, bound, deadline, limit, readable_only,
+    sessions_only,
 };
 use tokio::sync::Semaphore;
 use utoipa::OpenApi;
@@ -59,6 +62,9 @@ const SOCIAL_PER_MINUTE: u32 = 20;
 const DEVICES_PER_MINUTE: u32 = 20;
 const PUSH_TESTS_PER_MINUTE: u32 = 5;
 const WRITES_PER_MINUTE: u32 = 300;
+/// Encrypting or decrypting an account sends everything it holds.
+const SYNCS_PER_MINUTE: u32 = 600;
+const FILES_PER_HOUR: u32 = 3000;
 
 #[derive(OpenApi)]
 #[openapi(
@@ -80,6 +86,7 @@ const WRITES_PER_MINUTE: u32 = 300;
         (name = "stats", description = "Spending over time"),
         (name = "receipts", description = "Receipt pictures and AI drafts"),
         (name = "push", description = "Devices that get notifications"),
+        (name = "encryption", description = "Encrypted accounts, their records and groups"),
         (name = "admin", description = "Who may join")
     ),
     components(schemas(ErrorResponse))
@@ -92,7 +99,7 @@ pub struct ApiDoc;
 /// - `/api/auth/*`, `/api/admin/users`: RSAuth's own routes and guards
 /// - `/api/v1/join`: signed in, also while the account waits for approval
 /// - `/api/v1/*`: signed in, with a session or an access token
-/// - `/api/v1/admin/*` and devices: signed in with a session
+/// - `/api/v1/admin/*`, devices and encryption: signed in with a session
 pub fn router(gate: Gate, state: &AppState) -> OpenApiRouter<AppState> {
     let auth = gate.auth.router();
     let quick = || from_fn_with_state(REQUEST_TIMEOUT, deadline);
@@ -127,8 +134,7 @@ fn signed_in() -> OpenApiRouter<AppState> {
         .merge(per_person(push::testing(), PUSH_TESTS_PER_MINUTE, MINUTE))
         .merge(admin::router())
         .layer(from_fn(sessions_only));
-    account::router()
-        .merge(activity::router())
+    let readable = activity::router()
         .merge(categories::router())
         .merge(expenses::router())
         .merge(export::router())
@@ -139,6 +145,14 @@ fn signed_in() -> OpenApiRouter<AppState> {
         .merge(stats::router())
         .merge(per_person(social, SOCIAL_PER_MINUTE, MINUTE))
         .merge(per_person(expenses::writes(), WRITES_PER_MINUTE, MINUTE))
+        .layer(from_fn(readable_only));
+    let encrypted = encryption::router()
+        .merge(per_person(sealed::social(), SOCIAL_PER_MINUTE, MINUTE))
+        .merge(per_person(sealed::router(), SYNCS_PER_MINUTE, MINUTE))
+        .layer(from_fn(sessions_only));
+    account::router()
+        .merge(readable)
+        .merge(encrypted)
         .merge(devices)
 }
 
@@ -146,9 +160,15 @@ fn signed_in() -> OpenApiRouter<AppState> {
 fn slow(ai_per_hour: u32) -> OpenApiRouter<AppState> {
     let slots = Arc::new(Semaphore::new(AI_SLOTS));
     let assisted = receipts::assisted().layer(from_fn_with_state(slots, bound));
+    let files = sealed::files().merge(encryption::receipts());
+    let encrypted = per_person(files, FILES_PER_HOUR, HOUR)
+        .merge(per_person(encryption::switch(), IMPORTS_PER_HOUR, HOUR))
+        .layer(from_fn(sessions_only));
     per_person(assisted, ai_per_hour, HOUR)
         .merge(per_person(receipts::uploads(), UPLOADS_PER_HOUR, HOUR))
         .merge(per_person(transfer::router(), IMPORTS_PER_HOUR, HOUR))
+        .layer(from_fn(readable_only))
+        .merge(encrypted)
         .layer(from_fn_with_state(SLOW_TIMEOUT, deadline))
 }
 

@@ -65,10 +65,10 @@ async fn counted_things_stop_at_their_limit(pool: PgPool) -> TestResult {
     assert_eq!(links.iter().filter(|link| link.is_ok()).count(), MAX_ACTIVE);
 
     sqlx::query(
-        "INSERT INTO people (created_at, updated_at, id, created_by, gravatar, name,
+        "INSERT INTO people (created_at, updated_at, id, created_by, gravatar, is_encrypted, name,
            default_currency, avatar_color, timezone, notifications)
-         SELECT now(), now(), gen_random_uuid(), $1, false, 'Sam', 'USD', '#000000', 'UTC',
-           notifications
+         SELECT now(), now(), gen_random_uuid(), $1, false, false, 'Sam', 'USD', '#000000',
+           'UTC', notifications
          FROM people, generate_series(2, $2) WHERE id = $1",
     )
     .bind(ada)

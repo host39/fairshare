@@ -15,4 +15,4 @@ Each record says why a choice was made. Copy [000-template.md](000-template.md) 
 | [009](009-push-notifications.md) | Push notifications with Web Push and UnifiedPush |
 | [010](010-hosting.md) | One container, no serverless |
 | [011](011-choices-for-the-rust-server.md) | Choices left open by the audit |
-| [012](012-end-to-end-encryption.md) | No end-to-end encryption for shared expenses |
+| [012](012-end-to-end-encryption.md) | End-to-end encryption for whole accounts |

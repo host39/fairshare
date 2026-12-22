@@ -10,6 +10,7 @@ Notable changes for people who use or run Fairshare. The format follows [Keep a 
 - Sign-in through [RSAuth](https://github.com/atb00ker/rsauth): codes by email, and optionally passwords, passkeys or your own OpenID Connect provider. People see their sessions and can end them.
 - Access tokens have scopes and an expiry.
 - The link in the sign-in email signs in to the web app, and the first person on a new server can become its administrator there.
+- The server can keep an account end-to-end encrypted, with a key of its own for each shared group ([how it works](docs/encryption.md)). The app does not offer it yet.
 - `deploy/compose.yml`, one setup with optional HTTPS and nightly backups.
 
 ### Changed

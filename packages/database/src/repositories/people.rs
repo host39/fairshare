@@ -71,6 +71,7 @@ fn person(row: PgRow) -> sqlx::Result<Person> {
         default_currency: row.currency("default_currency")?,
         avatar_color: row.try_get("avatar_color")?,
         gravatar: row.try_get("gravatar")?,
+        is_encrypted: row.try_get("is_encrypted")?,
         timezone: row.try_get("timezone")?,
         notifications: Notifications {
             email: notifications.email.into(),
@@ -149,8 +150,8 @@ impl PersonRepository for SqlxSession {
     async fn insert_person(&mut self, person: &Person) -> DomainResult<bool> {
         let inserted = sqlx::query(
             "INSERT INTO people (created_at, updated_at, id, account_id, created_by, gravatar,
-               email, name, default_currency, avatar_color, timezone, notifications)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) ON CONFLICT DO NOTHING",
+               is_encrypted, email, name, default_currency, avatar_color, timezone, notifications)
+             VALUES ($1, $2, $3, $4, $5, $6, false, $7, $8, $9, $10, $11, $12) ON CONFLICT DO NOTHING",
         )
         .bind(person.created_at.to_sqlx())
         .bind(person.updated_at.to_sqlx())

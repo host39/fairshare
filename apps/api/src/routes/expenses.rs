@@ -300,6 +300,7 @@ fn view(expense: Expense, person: Uuid) -> ExpenseResponse {
         receipt_id: expense.receipt,
         recurrence: expense.recurrence.as_str().to_owned(),
         next_date: expense.next_date.map(|date| date.to_string()),
+        anchor_day: expense.anchor_day,
         created_by: expense.created_by,
         updated_by: expense.updated_by,
         created_at: stamp(expense.created_at),

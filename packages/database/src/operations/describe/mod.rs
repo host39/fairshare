@@ -170,6 +170,40 @@ pub const SCHEMA_TABLES: &[TableDoc] = &[
         ],
     },
     TableDoc {
+        name: "sealed_spaces",
+        summary: "Encrypted accounts and groups: how much they hold and how often it changed",
+        omitted_columns: &[],
+    },
+    TableDoc {
+        name: "sealed_records",
+        summary: "Encrypted records: who changed them and when",
+        omitted_columns: &[OmittedColumn {
+            name: "sealed",
+            reason: "encrypted, so of no use here",
+        }],
+    },
+    TableDoc {
+        name: "sealed_files",
+        summary: "Encrypted files and their size",
+        omitted_columns: &[OmittedColumn {
+            name: "storage_key",
+            reason: "where the file is kept",
+        }],
+    },
+    TableDoc {
+        name: "sealed_members",
+        summary: "Who said yes to an encrypted group",
+        omitted_columns: &[],
+    },
+    TableDoc {
+        name: "sealed_invitations",
+        summary: "Links to encrypted groups and when they end",
+        omitted_columns: &[OmittedColumn {
+            name: "token_hash",
+            reason: "identifies the link",
+        }],
+    },
+    TableDoc {
         name: "exchange_rates",
         summary: "The latest exchange rates",
         omitted_columns: &[],

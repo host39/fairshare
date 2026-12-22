@@ -52,6 +52,7 @@ Invalid or missing variables stop the start with a dotted key and every offendin
 | `AUTH_SESSION_MAX_DAYS` | `90` | A session ends after this many days in any case |
 | `AUTH_ACCESS_TOKENS` | `true` | Let people make access tokens for scripts and assistants |
 | `AUTH_ACCESS_TOKEN_MAX_DAYS` | `365` | The longest an access token can last |
+| `AUTH_VAULT` | `true` | Let people turn on [end-to-end encryption](encryption.md). Do not turn it off while an account is encrypted: its devices could no longer sync |
 | `AUTH_EMAIL_TTL_MINUTES` | `15` | How long a sign-in code works |
 | `AUTH_EMAIL_PER_HOUR` | `5` | Codes per address and hour |
 | `AUTH_EMAIL_IP_PER_HOUR` | `30` | Code requests per client address and hour |

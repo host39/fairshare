@@ -48,6 +48,17 @@ pub struct ImportExpense {
     pub expense: ExpenseInput,
 }
 
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportComment {
+    pub id: Uuid,
+    pub expense_id: Uuid,
+    /// Whoever wrote it, one of `people` or you.
+    pub user_id: Uuid,
+    pub body: String,
+    pub created_at: String,
+}
+
 /// Ids are the ones the device gave. A second import of the same ids adds nothing twice.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -61,6 +72,8 @@ pub struct ImportInput {
     pub groups: Vec<ImportGroup>,
     #[serde(default)]
     pub expenses: Vec<ImportExpense>,
+    #[serde(default)]
+    pub comments: Vec<ImportComment>,
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, ToSchema)]

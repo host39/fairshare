@@ -61,6 +61,8 @@ impl World {
         me["notifications"] = notifications;
         me["gravatar"] = json!(false);
         me["role"] = json!("user");
+        me["accountId"] = json!(ADA);
+        me["encrypted"] = json!(false);
         Self(Fake::default())
             .with("GET /me", json!({ "data": me }))
             .with("POST /expenses", json!({ "data": expense() }))

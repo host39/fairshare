@@ -123,6 +123,15 @@ pub async fn ensure(
     }
     let email = normalize_email(email)?;
     if let Some(person) = work.db.person_by_email(&email).await? {
+        if person.is_encrypted {
+            return Err(DomainError::business_rule(
+                format!(
+                    "{} keeps their expenses encrypted. You can share with them only in an encrypted group.",
+                    person.name
+                ),
+                "ENCRYPTED_PERSON",
+            ));
+        }
         return Ok((person, false));
     }
     let name = normalize_name(name, Some(&email))?;

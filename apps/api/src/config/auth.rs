@@ -59,7 +59,8 @@ pub fn check(parser: &mut EnvParser<'_>, environment: Environment) {
 }
 
 /// The environment as RSAuth gets it, with Fairshare's defaults: sign-in by email, new accounts
-/// that wait until `SIGNUP_MODE` lets them in, and access tokens for the MCP server.
+/// that wait until `SIGNUP_MODE` lets them in, access tokens for the MCP server, and the key vaults
+/// of encrypted accounts.
 pub fn auth_vars(env: &Env, app_name: &str, base_url: &Url) -> HashMap<String, String> {
     let link = format!("{}/sign-in", base_url.as_str().trim_end_matches('/'));
     let defaults = [
@@ -68,6 +69,7 @@ pub fn auth_vars(env: &Env, app_name: &str, base_url: &Url) -> HashMap<String, S
         ("AUTH_REGISTRATION", "pending"),
         ("AUTH_OIDC_NEW_ACCOUNTS", "pending"),
         ("AUTH_ACCESS_TOKENS", "true"),
+        ("AUTH_VAULT", "true"),
         ("AUTH_PRODUCT_NAME", app_name),
         ("AUTH_EMAIL_LINK_URL", &link),
     ];

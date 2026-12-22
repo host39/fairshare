@@ -42,6 +42,7 @@ fn bundle() -> Bundle {
                 ..even(Some(trip), me, &[me, dan])
             },
         }],
+        comments: Vec::new(),
     }
 }
 

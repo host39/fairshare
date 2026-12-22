@@ -19,6 +19,7 @@ pub mod groups;
 pub mod health;
 pub mod people;
 pub mod push;
+pub mod sealed;
 pub mod stats;
 pub mod transfer;
 
@@ -52,7 +53,13 @@ pub use crate::people::{
     MePatch, MeResponse, Notifications, NotificationsPatch, Switches, SwitchesPatch, UserResponse,
 };
 pub use crate::push::{PushDeviceInput, PushDeviceResponse, PushKeys, PushTestResponse};
+pub use crate::sealed::{
+    DecryptionInput, EncryptionBlocker, EncryptionInput, EncryptionResponse, SealedOutcome,
+    SealedPage, SealedRecord, SealedSaved, SealedWrite, SealedWrites, SpaceInput, SpaceInvite,
+    SpaceJoinInput, SpaceJoinResponse, SpaceMember, SpaceResponse,
+};
 pub use crate::stats::{CategoryAmount, MemberSpend, MonthAmount, StatsResponse};
 pub use crate::transfer::{
-    ImportCategory, ImportExpense, ImportGroup, ImportInput, ImportPerson, ImportResponse,
+    ImportCategory, ImportComment, ImportExpense, ImportGroup, ImportInput, ImportPerson,
+    ImportResponse,
 };

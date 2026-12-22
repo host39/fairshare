@@ -2,7 +2,7 @@
 
 Fairshare's own endpoints live under `/api/v1`, and sign-in and accounts under `/api/auth` and `/api/admin/users`, which [RSAuth](https://github.com/atb00ker/rsauth/blob/main/docs/reference.md) serves. JSON field names are **camelCase**. The apps, the MCP server and any other client use this contract. A server in `local` also describes it in OpenAPI at `/doc`, with a page to try it at `/ui`.
 
-A JSON request body holds exactly one JSON value of at most 1 MB (16 MB for `POST /import`); a larger body answers 413 `PAYLOAD_TOO_LARGE`, and an empty one where a body is required, or anything after the value, 400 `VALIDATION_ERROR`. Fields the server does not know are ignored, so a newer client keeps working against an older server; a misspelled field is therefore ignored too, so clients send field names exactly as documented here.
+A JSON request body holds exactly one JSON value of at most 1 MB (16 MB for `POST /import` and `POST /encryption/off`, 8 MB for encrypted records); a larger body answers 413 `PAYLOAD_TOO_LARGE`, and an empty one where a body is required, or anything after the value, 400 `VALIDATION_ERROR`. Fields the server does not know are ignored, so a newer client keeps working against an older server; a misspelled field is therefore ignored too, so clients send field names exactly as documented here.
 
 ## Conventions
 
@@ -44,11 +44,12 @@ When AI reads amounts in another currency (a receipt from abroad), `POST /ai/exp
 | `METHOD_NOT_ALLOWED` | 405 | The route exists, but not with this method |
 | `REQUEST_TIMEOUT` | 408 | The request took too long |
 | `CONFLICT` | 409 | The current state does not allow it |
+| `ENCRYPTION_ON`, `ENCRYPTION_OFF`, `ENCRYPTION_REQUIRED`, `ENCRYPTION_SHARED`, `ENCRYPTION_KEY_REPLACED` | 422 | See [Encrypted Accounts](#encrypted-accounts) |
 | `PAYLOAD_TOO_LARGE` | 413 | The body is too large |
 | `UNSUPPORTED_MEDIA_TYPE` | 415 | Not JSON, or not a picture |
 | `RATE_LIMITED` | 429 | A limit is used up |
 | `INTERNAL_ERROR` | 500 | A fault in the server |
-| `AI_DISABLED`, `RATES_UNAVAILABLE` | 503 | AI is not set up, or no exchange rate is available |
+| `AI_DISABLED`, `RATES_UNAVAILABLE`, `ENCRYPTION_UNAVAILABLE` | 503 | AI is not set up, no exchange rate is available, or the server runs with `AUTH_VAULT=false` |
 
 `field` is the path to the offending value in the request body: a field name, or an indexed path such as `splits[1].userId` when the server can tell which entry is wrong (some rules still name the whole list, such as `splits`). Several codes share a status, so clients read `code`, never the status alone; a 502, 503 or 504 without the error envelope comes from a proxy in front of the server, not from the server. The routes of RSAuth use the same envelope with [their own codes](https://github.com/atb00ker/rsauth/blob/main/docs/reference.md).
 
@@ -385,6 +386,41 @@ Every AI request is billed to the host, so `POST /receipts/{receiptId}/scan` and
 Rules: runs in one transaction and sends no emails. People with an email resolve to the existing (or a newly invited) user, so their server id may differ from the local id: use the returned `people` map to rewrite local references. People without an email become placeholders that keep the local id. The caller becomes friends with everyone imported. Payments use `kind: "payment"` with one payer and one split (the recipient); an entry without `kind` is an expense, and any other value answers 400 on `expenses[i].kind`. Custom categories are created first with their device ids, so expenses can use them; deleted ones are created too and deleted once the expenses are in. A group's `defaultSplit` has its person ids remapped like `memberIds` and must match the group's members (send it only while it still applies). Two people in the bundle who resolve to the same server user (the same email, or your own email) are refused with 400 when both appear in one default split, among one expense's payers or splits, or in one item; as group members they simply join once. Validation errors name the failing item in `field`, for example `expenses[3].total` or `groups[2].memberIds[0]`, including ids that do not parse. Retrying the same import is safe.
 
 Limits: one import may hold at most 1000 people, 200 custom categories, 500 groups and 20,000 expenses, and is refused with 409 when it would put someone in more than 1000 groups. Each account runs one import at a time (409 `CONFLICT` while another is running) and at most 10 an hour (429 `RATE_LIMITED`); the server runs at most two imports at once and answers 429 `RATE_LIMITED` to a third until one ends.
+
+### Encrypted Accounts
+
+Someone can turn on end-to-end encryption for their whole account ([how it works](encryption.md)). Their devices then keep everything as encrypted records, and every route for readable expenses, groups, friends, categories, activity, receipts, import, export and AI answers them 422 `ENCRYPTION_ON`. `Me` has `accountId` and `encrypted`. The keys are RSAuth's: the vault at `/api/auth/vault` and the keys of groups at `/api/auth/sharing`. None of the routes here takes an access token.
+
+| Method | Path | Body | Response |
+| --- | --- | --- | --- |
+| GET | `/encryption` | | `{ data: { encrypted, state, blockers: [{ id, name }] } }` |
+| POST | `/encryption/on` | `{ state }` | 204. Deletes the readable copy. 422 `ENCRYPTION_SHARED` while `blockers` has anyone, 409 when anything changed since `state` was read |
+| POST | `/encryption/off` | `ImportRequest` | As `POST /import`. Brings everything back and deletes the encrypted copy in one transaction. 422 `ENCRYPTION_SHARED` while someone else is in one of the groups |
+| POST | `/encryption/receipts` | As `POST /receipts` | As `POST /receipts`, before `/encryption/off` names the receipt |
+| DELETE | `/encryption` | | 204. Deletes the encrypted copy of an account that is not encrypted, to start over |
+| GET | `/sealed` | | List of Space, your own first made by this request |
+| POST | `/sealed` | `{ id }` | 201 `{ data: Space }` for a group you just made at `/api/auth/sharing/groups` |
+| DELETE | `/sealed/{spaceId}` | | 204. Managers only. Deletes the group, its records and its key |
+| GET | `/sealed/{spaceId}/records` | `?after=&limit=` | `{ data: { records: [SealedRecord], more } }`, changes after a revision, at most 200 |
+| POST | `/sealed/{spaceId}/records` | `{ records: [{ id, version, kid, sealed? }] }` | `{ data: { saved: [{ id, version }], conflicts: [SealedRecord] } }`. Without `sealed` it deletes. At most 200 |
+| PUT | `/sealed/{spaceId}/files/{fileId}?kid=` | The encrypted bytes, at most 11 MB | 204 |
+| GET, DELETE | `/sealed/{spaceId}/files/{fileId}` | | The bytes, or 204 |
+| GET | `/sealed/{spaceId}/members` | | List of `{ id, name, email, avatarColor, joinedAt }`. `id` is the account's |
+| DELETE | `/sealed/{spaceId}/members/{accountId}` | | 204. Yourself, or as a manager someone without the key |
+| POST, DELETE | `/sealed/{spaceId}/invites` | | 201 `{ data: { token, expiresAt } }`, or 204 when it ends every link. Managers only |
+| POST | `/sealed/join` | `{ token }` | `{ data: { space, inviterId, inviterName } }`. 422 `ENCRYPTION_REQUIRED` for an account without a vault |
+
+```jsonc
+// Space. The id is your account's id for your own space, else the id of the group's key.
+{ "id": "uuid", "personal": false, "revision": 42 }
+// SealedRecord. "sealed" is null once it is deleted, "author" once that account is gone.
+{ "id": "uuid", "version": 3, "revision": 41, "author": "uuid" | null,
+  "kid": "...", "sealed": "..." | null, "updatedAt": "2026-01-02T03:04:05.678Z" }
+```
+
+A change names the `version` it was made to, 0 for a new record. When the record changed since, it is not saved and comes back in `conflicts`. Data under a key that was replaced is refused with 422 `ENCRYPTION_KEY_REPLACED`: the device reads the vault or the group again and encrypts it with the new key.
+
+A space holds at most 100,000 records and 2 GB, a record 512 KB, a group 100 people, and an account 200 groups (409 `CONFLICT` beyond that). Each account may send 600 requests a minute to `/sealed`, 3000 files an hour and 10 switches an hour.
 
 ### Administration
 

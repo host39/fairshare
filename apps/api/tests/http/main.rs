@@ -3,6 +3,7 @@
 
 mod access;
 mod assistant;
+mod encryption;
 mod expenses;
 mod limits;
 mod mcp;

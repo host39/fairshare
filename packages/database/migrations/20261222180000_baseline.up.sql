@@ -7,6 +7,7 @@ CREATE TABLE people (
   account_id       uuid        UNIQUE REFERENCES auth.users (id) ON DELETE SET NULL,
   created_by       uuid        REFERENCES people (id),
   gravatar         boolean     NOT NULL,
+  is_encrypted     boolean     NOT NULL,
   email            text        UNIQUE CHECK (email = lower(email)),
   name             text        NOT NULL,
   default_currency text        NOT NULL CHECK (default_currency ~ '^[A-Z]{3}$'),
@@ -220,6 +221,88 @@ CREATE TABLE join_requests (
   CONSTRAINT join_requests_decided_check CHECK ((decided_at IS NULL) = (decided_by IS NULL))
 );
 CREATE INDEX join_requests_status_idx ON join_requests (status, requested_at);
+
+-- Someone whose account is encrypted has nothing readable here. The services refuse it with a
+-- message; this also stops a request that was on its way while the account was being encrypted.
+CREATE FUNCTION refuse_encrypted() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  owner uuid := to_jsonb(NEW) ->> TG_ARGV[0];
+BEGIN
+  PERFORM 1 FROM people WHERE id = owner FOR KEY SHARE;
+  IF EXISTS (SELECT 1 FROM people WHERE id = owner AND is_encrypted) THEN
+    RAISE check_violation USING MESSAGE = 'the account is encrypted';
+  END IF;
+  RETURN NEW;
+END
+$$;
+CREATE TRIGGER friendships_encrypted_a BEFORE INSERT ON friendships
+  FOR EACH ROW EXECUTE FUNCTION refuse_encrypted('person_a');
+CREATE TRIGGER friendships_encrypted_b BEFORE INSERT ON friendships
+  FOR EACH ROW EXECUTE FUNCTION refuse_encrypted('person_b');
+CREATE TRIGGER group_members_encrypted BEFORE INSERT ON group_members
+  FOR EACH ROW EXECUTE FUNCTION refuse_encrypted('person_id');
+CREATE TRIGGER expense_shares_encrypted BEFORE INSERT ON expense_shares
+  FOR EACH ROW EXECUTE FUNCTION refuse_encrypted('person_id');
+CREATE TRIGGER comments_encrypted BEFORE INSERT ON comments
+  FOR EACH ROW EXECUTE FUNCTION refuse_encrypted('person_id');
+CREATE TRIGGER categories_encrypted BEFORE INSERT ON categories
+  FOR EACH ROW EXECUTE FUNCTION refuse_encrypted('owner_id');
+
+-- Encrypted records that share one key: an account's own, whose space has the account's id, or a
+-- group's, whose space has the id of its key group in the `auth` schema.
+CREATE TABLE sealed_spaces (
+  created_at timestamptz NOT NULL,
+  revision   bigint      NOT NULL,
+  records    bigint      NOT NULL,
+  size       bigint      NOT NULL,
+  id         uuid        PRIMARY KEY,
+  account_id uuid        UNIQUE REFERENCES auth.users (id) ON DELETE CASCADE,
+  CONSTRAINT sealed_spaces_own_check CHECK (account_id = id)
+);
+
+-- `sealed` is NULL once a record is deleted.
+CREATE TABLE sealed_records (
+  updated_at timestamptz NOT NULL,
+  version    bigint      NOT NULL,
+  revision   bigint      NOT NULL,
+  space_id   uuid        NOT NULL REFERENCES sealed_spaces (id) ON DELETE CASCADE,
+  id         uuid        NOT NULL,
+  author_id  uuid        REFERENCES auth.users (id) ON DELETE SET NULL,
+  kid        text        NOT NULL,
+  sealed     text,
+  PRIMARY KEY (space_id, id)
+);
+CREATE UNIQUE INDEX sealed_records_revision_idx ON sealed_records (space_id, revision);
+CREATE INDEX sealed_records_author_idx ON sealed_records (author_id);
+
+-- A file outlives its space until the clean-up has removed what it names.
+CREATE TABLE sealed_files (
+  created_at  timestamptz NOT NULL,
+  size        bigint      NOT NULL,
+  id          uuid        PRIMARY KEY,
+  space_id    uuid        REFERENCES sealed_spaces (id) ON DELETE SET NULL,
+  storage_key text        NOT NULL
+);
+CREATE INDEX sealed_files_space_idx ON sealed_files (space_id);
+
+-- Who said yes to a group. Who has its key is in the `auth` schema.
+CREATE TABLE sealed_members (
+  joined_at  timestamptz NOT NULL,
+  space_id   uuid        NOT NULL REFERENCES sealed_spaces (id) ON DELETE CASCADE,
+  account_id uuid        NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
+  PRIMARY KEY (space_id, account_id)
+);
+CREATE INDEX sealed_members_account_idx ON sealed_members (account_id);
+
+CREATE TABLE sealed_invitations (
+  created_at timestamptz NOT NULL,
+  expires_at timestamptz NOT NULL,
+  space_id   uuid        NOT NULL REFERENCES sealed_spaces (id) ON DELETE CASCADE,
+  created_by uuid        NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
+  token_hash bytea       NOT NULL UNIQUE CHECK (octet_length(token_hash) = 32),
+  PRIMARY KEY (space_id, created_by)
+);
+CREATE INDEX sealed_invitations_creator_idx ON sealed_invitations (created_by);
 
 CREATE TABLE exchange_rates (
   published_at timestamptz NOT NULL,
