@@ -43,9 +43,10 @@ class Device {
     String url,
     Mailbox mailbox,
     String email,
-    String name,
-  ) async {
-    final client = http.Client();
+    String name, {
+    http.Client? through,
+  }) async {
+    final client = through ?? http.Client();
     final auth = RemoteAuthRepository(client);
     final mail = mailbox.code(email);
     await auth.requestCode(url, email);

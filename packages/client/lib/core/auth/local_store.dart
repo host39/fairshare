@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:splitspends/core/log.dart';
+import 'package:splitspends/core/models/json.dart';
 
 /// Device persistence for the session (server URL, token) and preferences.
 abstract class LocalStore {
@@ -19,9 +22,14 @@ abstract class LocalStore {
   Future<void> writeAppMode(String? mode);
 
   /// What this device keeps about an encrypted account, its key included on
-  /// phones (see KeyRing). Null for an account it never knew as encrypted.
+  /// phones (see KeyRing).
   Future<String?> readVault(String account);
   Future<void> writeVault(String account, String? value);
+
+  /// The accounts known as encrypted (see SealedAccounts). Not with their
+  /// keys, because a phone can lose what is in its keystore.
+  Future<List<JsonMap>> readSealed();
+  Future<void> writeSealed(List<JsonMap> accounts);
 }
 
 /// Token in the platform keychain/keystore, the rest in shared preferences.
@@ -34,6 +42,7 @@ class DeviceLocalStore implements LocalStore {
   static const _themeKey = 'theme_mode';
   static const _colorKey = 'theme_color';
   static const _modeKey = 'app_mode';
+  static const _sealedKey = 'encrypted_accounts';
 
   final FlutterSecureStorage _secure;
 
@@ -95,8 +104,6 @@ class DeviceLocalStore implements LocalStore {
     }
   }
 
-  // Not caught when unreadable: taking an encrypted account for a readable
-  // one would send its expenses in the clear.
   @override
   Future<String?> readVault(String account) async {
     try {
@@ -112,6 +119,21 @@ class DeviceLocalStore implements LocalStore {
   Future<void> writeVault(String account, String? value) => value == null
       ? _secure.delete(key: 'vault_$account')
       : _secure.write(key: 'vault_$account', value: value);
+
+  // Not caught when unreadable: taking an encrypted account for a readable
+  // one would send its expenses in the clear.
+  @override
+  Future<List<JsonMap>> readSealed() async {
+    final raw = (await SharedPreferences.getInstance()).getString(_sealedKey);
+    return raw == null ? const [] : (jsonDecode(raw) as List).cast<JsonMap>();
+  }
+
+  @override
+  Future<void> writeSealed(List<JsonMap> accounts) async =>
+      (await SharedPreferences.getInstance()).setString(
+        _sealedKey,
+        jsonEncode(accounts),
+      );
 }
 
 /// In-memory store for tests.
@@ -130,6 +152,13 @@ class MemoryLocalStore implements LocalStore {
   String? themeColor;
   String? appMode;
   final vaults = <String, String>{};
+  List<JsonMap> sealed = const [];
+
+  @override
+  Future<List<JsonMap>> readSealed() async => sealed;
+
+  @override
+  Future<void> writeSealed(List<JsonMap> accounts) async => sealed = accounts;
 
   @override
   Future<String?> readVault(String account) async => vaults[account];

@@ -30,13 +30,17 @@ abstract final class Stores {
   static final files = stringMapStoreFactory.store('files');
 
   /// The sets of encrypted records this account takes part in, by the id the
-  /// server uses: `{ id, personal, cursor, epoch, group, change }`. `group`
-  /// is the group's key, `change` what creates it while the server does not
-  /// know it yet.
+  /// server uses: `{ id, personal, cursor, epoch, group, change, kids }`.
+  /// `group` is the group's key, `change` what creates it while the server
+  /// does not know it yet. `kids` are the ids of the keys that a record may
+  /// still arrive under, null until everything was read once.
   static final spaces = stringMapStoreFactory.store('spaces');
 
   /// The server's copy of each encrypted record as last seen, by space and
-  /// record id: `{ space, id, type, key, version, base }`.
+  /// record id: `{ space, id, type, key, version, edit, base, lost }`.
+  /// `edit` counts the changes of the record inside its encryption, so an
+  /// old copy is told from a new one. `lost` marks a record to read again
+  /// from a server that went back to an earlier state.
   static final shadows = stringMapStoreFactory.store('shadows');
 
   static final cache = stringMapStoreFactory.store('cache');

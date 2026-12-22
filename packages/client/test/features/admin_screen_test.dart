@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:splitspends/features/admin/data/providers.dart';
 import 'package:splitspends/core/theme/theme.dart';
 import 'package:splitspends/core/api/api_error.dart';
+import 'package:splitspends/core/auth/local_store.dart';
 import 'package:splitspends/core/auth/session.dart';
 import 'package:splitspends/core/models/user.dart';
 import 'package:splitspends/features/admin/domain/admin.dart';
@@ -132,6 +133,7 @@ Future<FakeAdmin> pump(
     ProviderScope(
       overrides: [
         memoryDatabase(),
+        localStoreProvider.overrideWithValue(MemoryLocalStore()),
         sessionProvider.overrideWith(() => _Session(role)),
         adminRepositoryProvider.overrideWithValue(fake),
       ],

@@ -22,7 +22,7 @@ Future<void> signOut(BuildContext context, WidgetRef ref) async {
   // server is told while the session still works.
   await ref.read(pushActionsProvider).forget();
   if (encrypted) {
-    await ref.read(sealedAccountProvider).forget(encrypted: true);
+    await ref.read(sealedAccountProvider).lock();
   }
   await session.signOut();
 }

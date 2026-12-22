@@ -56,10 +56,19 @@ Removing someone, or their leaving, gives the group a new key. They keep what th
 
 Each device keeps the last version it had from the server next to its own. It sends what differs, and the server refuses a record that changed in between. The device then merges the two and tries again: for a group both changes stay, for anything else the later one, and a deletion always wins. The app syncs on start, after each change and every 30 seconds.
 
-When a server says that an encrypted account is not encrypted, the app does not believe it. Turning encryption off leaves a proof for the other devices. Without it, the app asks the person and sends nothing until they answer.
+## A Server That Lies
+
+- **It says that the account is not encrypted, or names another account.** The device remembers which accounts are encrypted, by id and email address and also after signing out. The account has to be the one whose email address the person typed. A link from an email does not say that, so a device with an encrypted account asks for the code instead when the link leads to a readable one. Turning encryption off leaves a proof for the other devices. Without it, the app asks the person and sends nothing until they answer.
+- **It sends an old copy of a record as a new one.** Each change is counted inside the encryption, and a device takes only a higher count than it has.
+- **It sends a record from someone who was removed.** Once a device has read everything up to a group's new key, it refuses records under earlier ones.
+- **It was restored from a backup.** The device sees that the server went back, and sends its own later changes again.
 
 ## Limits
 
+- A server can hold records back or say that they were deleted. A deletion carries no proof.
+- A device that signs in for the first time has nothing to compare with. It takes the state the server shows it, also an old one, and records under a group's earlier keys.
+- A device cannot tell a restored server when its keys changed after the backup. It then reports keys that do not check out.
+- Someone who was removed from a group, together with the server, could replace the picture of a receipt from their time in it.
 - Members trust each other's devices. A changed app could write a comment in another member's name, and only the server's record of who wrote it would tell.
 - Expenses of groups that the person left before turning encryption on stay with those groups.
 - Deleted expenses do not come back when encryption is turned off.

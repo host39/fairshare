@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:sembast/sembast.dart';
@@ -31,6 +32,7 @@ typedef _Change = ({
   String id,
   String key,
   int version,
+  int edit,
 
   /// Null deletes it.
   JsonMap? value,
@@ -57,6 +59,10 @@ class SealedSync {
     for (final space in await Stores.spaces.find(db)) {
       if (space.value['change'] != null) await _sharing.announce(space.value);
     }
+    final epochs = {
+      for (final space in await Stores.spaces.find(db))
+        space.key: space.value['epoch'],
+    };
     final spaces = (await _api.getList('/sealed', (item) => item)).items;
     final groups = await _sharing.groups();
     final joining = <Joining>[];
@@ -83,6 +89,7 @@ class SealedSync {
         }
       }
       changed = await _pull(id, space['revision'] as int) || changed;
+      if (!personal) await _settle(id, epochs[id]);
       if (!personal && await _someoneLeft(id)) await _rekey(id);
     }
     if (await _ledger.runRecurring() > 0) changed = true;
@@ -95,6 +102,19 @@ class SealedSync {
     final db = await _ledger.db;
     if (await record.exists(db)) return;
     await record.put(db, {'id': id, 'personal': true, 'cursor': 0});
+  }
+
+  /// Refuses records under earlier keys from now on, so that someone who was
+  /// removed cannot write any. Everything written under them was read when
+  /// the key was already known at [epoch], before the server listed what it
+  /// has.
+  Future<void> _settle(String id, Object? epoch) async {
+    final record = Stores.spaces.record(id);
+    final db = await _ledger.db;
+    if ((await record.get(db))?['epoch'] != epoch) return;
+    await record.update(db, {
+      'kids': [await _kid(id)],
+    });
   }
 
   /// Opens the group's key, and replaces it when someone left.
@@ -166,6 +186,38 @@ class SealedSync {
   }
 
   Future<bool> _pull(String space, int revision) async {
+    await _rewind(space, revision);
+    final changed = await _read(space, revision);
+    final db = await _ledger.db;
+    // What a restored server no longer has is sent again.
+    await Stores.shadows.update(db, {
+      'version': 0,
+      'base': null,
+      'lost': false,
+    }, finder: _lost(space));
+    return changed;
+  }
+
+  static Finder _lost(String space) => Finder(
+    filter: Filter.equals('space', space) & Filter.equals('lost', true),
+  );
+
+  /// Starts over when the server's [revision] is behind what this device
+  /// read, because someone restored a backup.
+  Future<void> _rewind(String space, int revision) async {
+    final db = await _ledger.db;
+    await db.transaction((txn) async {
+      final record = Stores.spaces.record(space);
+      if ((await record.get(txn))!['cursor']! as int <= revision) return;
+      log('sealed.server.restored');
+      await record.update(txn, {'cursor': 0});
+      await Stores.shadows.update(txn, {
+        'lost': true,
+      }, finder: Finder(filter: Filter.equals('space', space)));
+    });
+  }
+
+  Future<bool> _read(String space, int revision) async {
     final db = await _ledger.db;
     var changed = false;
     while (true) {
@@ -210,7 +262,12 @@ class SealedSync {
   }
 
   /// Takes over [records] from the server, merged with what changed here.
-  Future<bool> _apply(String space, List<JsonMap> records) async {
+  /// They are [conflicts] when the server refused a change because of them.
+  Future<bool> _apply(
+    String space,
+    List<JsonMap> records, {
+    bool conflicts = false,
+  }) async {
     final values = {
       for (final r in await _open(space, [
         for (final r in records)
@@ -221,38 +278,64 @@ class SealedSync {
     final db = await _ledger.db;
     var changed = false;
     await db.transaction((txn) async {
+      final kids = (await Stores.spaces.record(space).get(txn))?['kids'];
       for (final record in records) {
         final id = record['id'] as String;
         final shadow = Stores.shadows.record('$space/$id');
         final before = await shadow.get(txn);
         final version = record['version'] as int;
-        if (before != null && (before['version'] as int) >= version) continue;
+        final seen = before?['version'] as int? ?? 0;
+        // A server restored from a backup counts versions again.
+        final lost = before?['lost'] == true || (conflicts && seen > version);
+        if (before != null && seen >= version && !lost) continue;
+        final known = before?['edit'] as int? ?? 0;
+        var edit = known;
         RecordKind? kind;
         JsonMap? theirs;
         if (record['sealed'] == null) {
           kind = RecordKind.parse(before?['type']);
-        } else if (values[id] case {
-          'type': final type,
-          'value': final Map<Object?, Object?> v,
-        }) {
-          kind = RecordKind.parse(type);
-          theirs = v.cast<String, Object?>();
-          if (kind == null ||
-              !sound(kind, theirs, id: id, space: space, account: _account)) {
-            kind = null;
+        } else if (values[id]
+            case {
+              'type': final type,
+              'edit': final int count,
+              'value': final Map<Object?, Object?> v,
+            }
+            when kids is! List || kids.contains(record['kid'])) {
+          final value = v.cast<String, Object?>();
+          final parsed = RecordKind.parse(type);
+          if (parsed != null &&
+              sound(parsed, value, id: id, space: space, account: _account)) {
+            kind = parsed;
+            theirs = value;
+            edit = count;
           }
         }
-        if (kind == null) {
-          // Unreadable, from a newer app, or deleted before it was seen.
-          // Its version is kept, so nothing here overwrites it.
+        final old = theirs == null ? seen >= version : edit <= known;
+        if (lost && old && before?['type'] != null) {
+          // This device has a later one, which is sent again.
+          await shadow.put(txn, {
+            ...before!,
+            'version': version,
+            'base': record['sealed'] == null
+                ? null
+                : theirs ?? const <String, Object?>{},
+            'lost': false,
+          });
+          continue;
+        }
+        if (kind == null || (theirs != null && old)) {
+          // Unreadable, from a newer app, an old copy, or deleted before it
+          // was seen. Its version is kept, so nothing here overwrites it.
           if (record['sealed'] != null) log('sealed.record.skipped');
           await shadow.put(txn, {
             'type': null,
             'base': null,
+            'edit': 0,
             ...?before,
             'space': space,
             'id': id,
             'version': version,
+            'lost': false,
           });
           continue;
         }
@@ -275,6 +358,7 @@ class SealedSync {
           'type': kind.name,
           'key': key,
           'version': version,
+          'edit': edit,
           'base': theirs,
         });
         if (result != null) await _adopt(txn, kind, result);
@@ -385,6 +469,7 @@ class SealedSync {
             id: id,
             key: record.key,
             version: shadow?['version'] as int? ?? 0,
+            edit: _next(shadow),
             value: record.value,
           ));
         }
@@ -397,12 +482,17 @@ class SealedSync {
           id: shadow['id'] as String,
           key: shadow['key'] as String,
           version: shadow['version'] as int,
+          edit: _next(shadow),
           value: null,
         ));
       }
       return (ready: changes, held: held);
     });
   }
+
+  /// Above the version too, which counts changes this device could not read.
+  static int _next(JsonMap? shadow) =>
+      max(shadow?['edit'] as int? ?? 0, shadow?['version'] as int? ?? 0) + 1;
 
   /// Sends what changed here. A change that lost against another device's is
   /// merged and sent again.
@@ -446,7 +536,7 @@ class SealedSync {
           if (values[c.id] case final value?)
             {
               'id': c.id,
-              'value': {'type': c.kind.name, 'value': value},
+              'value': {'type': c.kind.name, 'edit': c.edit, 'value': value},
             },
       ],
     })) as List).cast<Map<String, Object?>>();
@@ -479,6 +569,7 @@ class SealedSync {
           'type': change.kind.name,
           'key': change.key,
           'version': saved['version'],
+          'edit': change.edit,
           'base': values[change.id],
         });
       }
@@ -487,7 +578,8 @@ class SealedSync {
       await _api.delete('/sealed/$space/files/$file');
     }
     final conflicts = (answer['conflicts'] as List).cast<JsonMap>();
-    return conflicts.isNotEmpty && await _apply(space, conflicts);
+    return conflicts.isNotEmpty &&
+        await _apply(space, conflicts, conflicts: true);
   }
 
   Future<String> _kid(String space) async {

@@ -36,11 +36,13 @@ class FakeAuth implements AuthRepository {
   final invites = <String?>[];
   String? setupToken;
   String? named;
+  String _email = me.email!;
 
   @override
   Future<void> requestCode(String serverUrl, String email) async {
     if (delay > Duration.zero) await Future<void>.delayed(delay);
     requested.add('$serverUrl|$email');
+    _email = email;
   }
 
   @override
@@ -85,10 +87,17 @@ class FakeAuth implements AuthRepository {
   }) async {
     invites.add(invite);
     if (refusal != null) throw refusal!;
-    return admission ?? const Joined(me);
+    return admission ?? Joined(_person(me.name));
   }
 
   @override
   Future<Me> setName(String serverUrl, String token, String name) async =>
-      me.copyWith(name: named = name);
+      _person(named = name);
+
+  Me _person(String name) => Me(
+    id: me.id,
+    email: _email,
+    name: name,
+    defaultCurrency: me.defaultCurrency,
+  );
 }

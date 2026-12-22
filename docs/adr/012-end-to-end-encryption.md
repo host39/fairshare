@@ -18,6 +18,7 @@ A server that cannot read expenses cannot check them either. The device can: the
 - Everyone with an account in an encrypted group has encryption on. People without an account are names inside the encrypted records.
 - The server refuses readable data for an encrypted account in its services and with database triggers, and refuses sealed data under a key that was replaced.
 - The app and the server contain no cryptography of their own.
+- The app expects the server to lie. What an answer can change on a device is in [A Server That Lies](../encryption.md#a-server-that-lies).
 
 Alternatives not taken:
 
@@ -41,3 +42,16 @@ Alternatives not taken:
 - The server still sees who shares a group with whom, how many records there are, about how large they are, and when they change.
 - Emails, push messages, reminders, AI and assistants (MCP) do not work for encrypted accounts.
 - Recurring expenses are booked when a member's device is on.
+
+## Security Review
+
+A review in December 2026 looked at what a dishonest server can reach.
+
+| Finding | Severity | Now |
+| --- | --- | --- |
+| The server could name another account for a session, and the app then sent readable expenses | High | The account is fixed at sign-in, and an answer for another one is refused |
+| A device forgot at the next sign-in that an account was encrypted when it was never unlocked there, when the secret store was unreadable, or when the server gave the account another id | High | Encrypted accounts are remembered outside the secret store as soon as they are seen, by id and email address. The address the person typed has to match |
+| Old copies of a record were taken as new ones | Medium | Changes are counted inside the encryption |
+| Someone removed from a group could, with the server, write records under the old key | Medium | Earlier keys are refused once everything under them was read |
+| A device did not notice a server restored from a backup, and later changes were lost | Medium | The device reads everything again and sends what the server lost |
+| A vault from before encryption was turned off could come back | Low | The device keeps the count of the last vault |

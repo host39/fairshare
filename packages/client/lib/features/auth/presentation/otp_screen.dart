@@ -170,10 +170,19 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     });
   }
 
-  /// Signs in, or first offers to upload on-device data.
+  /// Signs in, or first offers to upload on-device data, which an encrypted
+  /// account does not take.
   Future<void> _continue(LoginResult login) async {
+    final me = await ref
+        .read(sessionProvider.notifier)
+        .recognize(
+          _server,
+          login.me,
+          email: widget.link == null ? widget.email : null,
+        );
+    login = LoginResult(token: login.token, me: me);
     final local = ref.read(sessionProvider).value?.isLocal ?? false;
-    if (local) {
+    if (local && !login.me.encrypted) {
       final summary = await ref.read(importServiceProvider).summary();
       if (!summary.isEmpty && mounted) {
         context.go(Routes.importData, extra: login);
