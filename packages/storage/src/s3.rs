@@ -1,3 +1,4 @@
+use std::fmt;
 use std::time::Duration;
 
 use async_trait::async_trait;
@@ -13,6 +14,7 @@ const TIMEOUT: Duration = Duration::from_secs(30);
 const SIGNED: Duration = Duration::from_secs(60);
 
 /// A bucket on AWS S3, MinIO, Cloudflare R2, Backblaze B2, or another S3-compatible service.
+#[derive(Clone, Eq, PartialEq)]
 pub struct S3Config {
     pub bucket: String,
     pub region: String,
@@ -24,6 +26,20 @@ pub struct S3Config {
     pub session_token: Option<String>,
     /// Put in front of every object's name, for a shared bucket.
     pub prefix: String,
+}
+
+/// Leaves the secrets out, so a logged configuration never carries them.
+impl fmt::Debug for S3Config {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("S3Config")
+            .field("bucket", &self.bucket)
+            .field("region", &self.region)
+            .field("endpoint", &self.endpoint)
+            .field("access_key", &self.access_key)
+            .field("prefix", &self.prefix)
+            .finish_non_exhaustive()
+    }
 }
 
 /// Objects stay private: the API hands them out to those who may see them.

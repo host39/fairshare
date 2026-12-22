@@ -43,7 +43,7 @@ async fn run() -> ExitCode {
 }
 
 async fn serve(context: ApiContext) -> Result<(), BoxError> {
-    let ApiContext { config, app, db } = context;
+    let config = &context.config;
     let listener = TcpListener::bind((config.host.as_str(), config.port)).await?;
     tracing::info!(
         host = config.host,
@@ -52,9 +52,10 @@ async fn serve(context: ApiContext) -> Result<(), BoxError> {
         "api.server.listening"
     );
 
-    serve_app(listener, app, Limits::default(), shutdown()).await?;
+    let jobs = context.jobs.clone().start();
+    serve_app(listener, context.app.clone(), Limits::default(), shutdown()).await?;
 
-    db.close().await;
+    context.close(jobs).await;
     tracing::info!("api.server.stopped");
     Ok(())
 }

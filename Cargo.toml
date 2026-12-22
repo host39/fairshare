@@ -2,7 +2,7 @@
 resolver = "3"
 # Listed one by one: `packages/client` and `packages/ledger` are Dart packages (`pubspec.yaml`).
 members = [
-  #"apps/api",
+  "apps/api",
   #"apps/mcp",
   "packages/contracts",
   "packages/core",

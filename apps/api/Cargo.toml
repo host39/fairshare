@@ -6,32 +6,63 @@ edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 license.workspace = true
+default-run = "server"
 
 [features]
-default = ["docs"]
+default = ["docs", "methods"]
 # The OpenAPI document and Swagger UI routes for local development. The container image is built
 # without it, so a deployed server carries neither the routes nor the Swagger UI assets.
 docs = ["dep:utoipa-swagger-ui"]
+# Every sign-in method Fairshare offers; `AUTH_METHODS` picks among them at start-up.
+methods = ["email", "oidc", "passkey", "password"]
+email = ["rsauth/email"]
+oidc = ["rsauth/oidc"]
+passkey = ["rsauth/passkey", "rsauth/webauthn"]
+password = ["rsauth/password", "rsauth/webauthn"]
+
+[[bin]]
+name = "server"
+path = "src/bin/server.rs"
 
 [dependencies]
-axum = { workspace = true }
-hyper = { workspace = true, features = ["http1", "server"] }
-hyper-util = { workspace = true, features = ["http1", "server-graceful", "service", "tokio"] }
+axum = { workspace = true, features = ["multipart"] }
 fairshare-contracts = { workspace = true }
 fairshare-core = { workspace = true }
 fairshare-database = { workspace = true }
 fairshare-logger = { workspace = true }
 fairshare-middleware = { workspace = true }
+fairshare-notifications = { workspace = true }
+fairshare-providers = { workspace = true }
+fairshare-storage = { workspace = true }
+hyper = { workspace = true, features = ["http1", "server"] }
+hyper-util = { workspace = true, features = ["http1", "server-graceful", "service", "tokio"] }
+jiff = { workspace = true }
+# Sign-in methods come from this crate's features.
+rsauth = { workspace = true, features = ["axum", "postgres", "smtp"] }
+# The process default TLS provider: aws-lc-rs with the hybrid post-quantum key exchange
+# (X25519MLKEM768) first.
+rustls = { workspace = true, features = ["aws_lc_rs", "prefer-post-quantum", "std"] }
+serde = { workspace = true }
 serde_json = { workspace = true }
-tokio = { workspace = true }
+tokio = { workspace = true, features = ["sync"] }
 tower = { workspace = true, features = ["util"] }
+tower-http = { workspace = true, features = ["fs"] }
 tracing = { workspace = true }
-utoipa = { workspace = true }
+url = { workspace = true }
+utoipa = { workspace = true, features = ["uuid"] }
 utoipa-axum = { workspace = true }
 utoipa-swagger-ui = { workspace = true, optional = true }
+uuid = { workspace = true, features = ["serde", "v4"] }
 
 [dev-dependencies]
+async-trait = { workspace = true }
 http-body-util = { workspace = true }
+rsauth = { workspace = true, features = ["testing"] }
+sqlx = { workspace = true, features = ["macros", "migrate", "postgres", "runtime-tokio"] }
 
 [lints]
 workspace = true
+
+[[test]]
+name = "http"
+path = "tests/http/main.rs"

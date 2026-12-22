@@ -27,7 +27,6 @@ pub use crate::domains::expense::repository::{
     CommentRepository, Due, ExpenseFilter, ExpenseRepository,
 };
 pub use crate::domains::expense::service::{ExpenseService, create, record_payment};
-pub(crate) use crate::domains::expense::split::parse_date;
 pub use crate::domains::expense::split::{
-    ExpenseInput, MAX_TOTAL, Normalized, Payer, SplitInput, minor_units, normalize,
+    ExpenseInput, MAX_TOTAL, Normalized, Payer, SplitInput, minor_units, normalize, parse_date,
 };
