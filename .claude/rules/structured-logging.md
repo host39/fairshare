@@ -52,10 +52,6 @@ pub enum GrantError {
 
 Do **not** use dotted keys as client-facing `DomainError` messages. Use human-readable sentences; put machine identifiers in `code`, `field`, and `context`. See the `/dotted-error-messages` skill.
 
-## Web
-
-`apps/web/src/logging.ts` is the only module allowed to use `console` (Biome `noConsole` enforces this): `log("warn", "web.api.request.failed", { status, requestId })`.
-
 ## Out of Scope
 
 - Test-only panics and assertion messages

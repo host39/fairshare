@@ -1,14 +1,18 @@
 # HTTP API Contract
 
-All endpoints live under `/api/v1`. JSON field names are **camelCase**. The same contract is used by the Flutter app, the MCP server, and any third-party client.
+Fairshare's own endpoints live under `/api/v1`, and sign-in and accounts under `/api/auth` and `/api/admin/users`, which [RSAuth](https://github.com/atb00ker/rsauth/blob/main/docs/reference.md) serves. JSON field names are **camelCase**. The apps, the MCP server and any other client use this contract. A server in `local` also describes it in OpenAPI at `/doc`, with a page to try it at `/ui`.
 
-A JSON request body holds exactly one JSON value of at most 1 MB (16 MB for `POST /import`); a larger body, an empty one where a body is required, or anything after the value answers 422 `VALIDATION_ERROR` with a message saying which. Fields the server does not know are ignored, so a newer client keeps working against an older server; a misspelled field is therefore ignored too, so clients send field names exactly as documented here.
+The Flutter client still speaks to the earlier Go server. [Changes from the Go server](#changes-from-the-go-server) lists what [#34](https://github.com/host39/fairshare/issues/34) has to change in it.
+
+A JSON request body holds exactly one JSON value of at most 1 MB (16 MB for `POST /import`); a larger body answers 413 `PAYLOAD_TOO_LARGE`, and an empty one where a body is required, or anything after the value, 400 `VALIDATION_ERROR`. Fields the server does not know are ignored, so a newer client keeps working against an older server; a misspelled field is therefore ignored too, so clients send field names exactly as documented here.
 
 ## Conventions
 
 ### Authentication
 
-Send `Authorization: Bearer <token>`. Tokens come from the OTP login flow (sessions) or from **Account → API tokens** in the app (long-lived personal tokens, used by the MCP server). Unauthenticated endpoints are marked **public**.
+Send `Authorization: Bearer <token>`. A token is a session from [signing in](#sign-in), or a personal access token (it starts with `rsauth_pat_`) for scripts and assistants. Endpoints that need neither are marked **public**.
+
+An access token has the scopes `read`, `write` or both: `GET` needs `read`, everything else `write` (403 without it). It expires after at most a year. It never reaches the administration routes or push devices, and cannot make, list or revoke tokens: those need a session.
 
 ### Money
 
@@ -31,13 +35,30 @@ When AI reads amounts in another currency (a receipt from abroad), `POST /ai/exp
 | Delete | 204 | empty |
 | Error | 4xx/5xx | `{ "error": string, "code": string, "field"?: string, "requestId"?: string }` |
 
-Error codes: `VALIDATION_ERROR` (422), `NOT_FOUND` (404), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `CONFLICT` (409), `RATE_LIMITED` (429), `AI_DISABLED` (503), `RATES_UNAVAILABLE` (503), `APPROVAL_PENDING` (403, the account waits for an administrator), `APPROVAL_DECLINED` (403), `INTERNAL` (500). `field` is the path to the offending value in the request body: a field name, or an indexed path such as `splits[1].userId` when the server can tell which entry is wrong (some rules still name the whole list, such as `splits`). An id that does not parse answers 422 with `Invalid id.` on that path. Several codes share a status, so clients read `code`, never the status alone; a 502, 503 or 504 without the error envelope comes from a proxy in front of the API (a timeout or an outage), not from the API.
+| Code | Status | When |
+| ---- | ------ | ---- |
+| `VALIDATION_ERROR` | 400 | A value is missing, malformed or not allowed |
+| `UNAUTHORIZED` | 401 | No token, or one that is unknown, expired or revoked |
+| `FORBIDDEN` | 403 | You can see the object but may not do this |
+| `ACCOUNT_PENDING` | 403 | The account waits to be let in, see [Joining](#joining) |
+| `ENTITY_NOT_FOUND` | 404 | No such object, or none you may see |
+| `NOT_FOUND` | 404 | No such route |
+| `METHOD_NOT_ALLOWED` | 405 | The route exists, but not with this method |
+| `REQUEST_TIMEOUT` | 408 | The request took too long |
+| `CONFLICT` | 409 | The current state does not allow it |
+| `PAYLOAD_TOO_LARGE` | 413 | The body is too large |
+| `UNSUPPORTED_MEDIA_TYPE` | 415 | Not JSON, or not a picture |
+| `RATE_LIMITED` | 429 | A limit is used up |
+| `INTERNAL_ERROR` | 500 | A fault in the server |
+| `AI_DISABLED`, `RATES_UNAVAILABLE` | 503 | AI is not set up, or no exchange rate is available |
+
+`field` is the path to the offending value in the request body: a field name, or an indexed path such as `splits[1].userId` when the server can tell which entry is wrong (some rules still name the whole list, such as `splits`). Several codes share a status, so clients read `code`, never the status alone; a 502, 503 or 504 without the error envelope comes from a proxy in front of the server, not from the server. The routes of RSAuth use the same envelope with [their own codes](https://github.com/atb00ker/rsauth/blob/main/docs/reference.md).
 
 Every response carries an `X-Request-Id` header, the same id as `requestId` in an error body and in the server log. A client may send its own `X-Request-Id` of 1 to 64 letters, digits, `.`, `_` or `-`; any other value is replaced by one the server makes. The server log records each request's method and path, with the invite token in `/join/{token}` and `/invites/{token}` replaced by `{token}`.
 
-An object the caller may not see answers 404 `NOT_FOUND`, exactly as an id that does not exist, so ids of other people's groups, expenses, comments, categories and people reveal nothing. 403 `FORBIDDEN` is only for objects the caller can see but may not change.
+An object the caller may not see answers 404 `ENTITY_NOT_FOUND`, exactly as an id that does not exist, so ids of other people's groups, expenses, comments, categories and people reveal nothing. 403 `FORBIDDEN` is only for objects the caller can see but may not change.
 
-Every list accepts `limit` (max 200) and `offset` (default 0), and `total` counts the whole list. `GET /expenses`, `GET /activity`, `GET /admin/requests` and `GET /admin/accounts` return 50 items when `limit` is left out. The other lists return all their items when `limit` is left out, as they did before they took one. Limits keep the largest of them in check: a person belongs to at most 1000 groups (archived ones included), an expense holds at most 500 comments and a group at most 20 usable invite links.
+Every list accepts `limit` (max 200) and `offset` (default 0), and `total` counts the whole list. `GET /expenses`, `GET /activity` and `GET /admin/requests` return 50 items when `limit` is left out. The other lists then return everything. Limits keep the largest of them in check: a person belongs to at most 1000 groups (archived ones included), an expense holds at most 500 comments and a group at most 20 usable invite links.
 
 Dates are `YYYY-MM-DD`; timestamps are RFC 3339 UTC.
 
@@ -50,18 +71,11 @@ Dates are `YYYY-MM-DD`; timestamps are RFC 3339 UTC.
   "status": "active" | "invited" | "placeholder" }
 // avatarUrl is set only when the person turned on Gravatar (and the host allows it).
 // It answers 404 when they have no Gravatar, so clients keep the initials as a fallback.
-// An account an administrator disabled shows as "active" to everyone except
-// administrators: only the Account shape below says "disabled".
-
-// Account (a person as administrators see them, GET /admin/accounts)
-{ ...User, "status": "active" | "invited" | "disabled", "role": "user" | "manager" | "admin",
-  "createdAt": "RFC3339" }
-// "invited" with a null email is an account an administrator enabled again
-// that has not signed in since (see Administration).
+// An account an administrator disabled still shows as "active", so nobody else learns of it.
 
 // Me (User plus private settings). In notifications the top-level switches
-// are email (as before push existed); push has the same keys.
-{ ...User, "timezone": "Europe/Berlin", "gravatar": false, "role": "user" | "manager" | "admin",
+// are for email; push has the same keys.
+{ ...User, "timezone": "Europe/Berlin", "gravatar": false, "role": "user" | "manager" | "administrator",
   "notifications": { "expenseAdded": true, "expenseUpdated": true, "paymentReceived": true, "addedToGroup": true,
                      "reminders": true, "approvals": true,
                      "push": { "expenseAdded": true, "expenseUpdated": true, "paymentReceived": true, "addedToGroup": true, "reminders": true,
@@ -126,13 +140,13 @@ Dates are `YYYY-MM-DD`; timestamps are RFC 3339 UTC.
 | `adjustment` | minor units (may be negative) | Each user owes the adjustment, the rest is split evenly |
 | `itemized` | omitted | `items[].userIds` share each item evenly; `tax` and `tip` are spread proportionally to each user's item subtotal; `total` must equal items + tax + tip |
 
-Split values are plain decimals such as `60`, `-3.5`, `1.` or `.25`: at most 20 characters and four decimal places, without exponents, fractions, base prefixes or digit separators. Surrounding whitespace is trimmed, and the trimmed value is what the expense stores. `splits[].value` may be sent as a JSON number or a string; responses (`shares[].value`, draft `splits[].value`) always give it as a string in plain form, `.5` as `"0.5"` and `1.` as `"1"`, so clients never need to read it as a float.
+Split values are plain decimals such as `60`, `-3.5`, `1.` or `.25`: at most 20 characters and four decimal places, without exponents, fractions, base prefixes or digit separators. Surrounding whitespace is trimmed, and the trimmed value is what the expense stores. `splits[].value` is always a string, never a JSON number; responses (`shares[].value`, draft `splits[].value`) always give it as a string in plain form, `.5` as `"0.5"` and `1.` as `"1"`, so clients never need to read it as a float.
 
-`payers` is a list of `{ "userId", "amount" }` whose amounts sum to `total`. Every user in `payers`, `splits` or `items` must be a group member (group expense) or the caller's friend (non-group expense). Any current member may book a group expense, even one they are not part of; outside groups the caller must be one of the people in it. Outside groups, everyone who ends up owing money must also be connected (friends, or members of a common group) with everyone who ends up getting money back, since the expense leaves those pairs owing each other; otherwise 422 on `splits`. A recurring expense outside groups stops repeating once that no longer holds.
+`payers` is a list of `{ "userId", "amount" }` whose amounts sum to `total`. Every user in `payers`, `splits` or `items` must be a group member (group expense) or the caller's friend (non-group expense). Any current member may book a group expense, even one they are not part of; outside groups the caller must be one of the people in it. Outside groups, everyone who ends up owing money must also be connected (friends, or members of a common group) with everyone who ends up getting money back, since the expense leaves those pairs owing each other; otherwise 400 on `splits`. A recurring expense outside groups stops repeating once that no longer holds.
 
-An expense lists at most 200 payers and 200 people in `splits`; an itemized expense has at most 200 items with at most 200 people each (422 on `payers`, `splits` or `items` otherwise).
+An expense lists at most 200 payers and 200 people in `splits`; an itemized expense has at most 200 items with at most 200 people each (400 on `payers`, `splits` or `items` otherwise).
 
-`date` runs from `2000-01-01` up to one year after today (422 on `date` otherwise); an update that leaves it out keeps the expense's date.
+`date` runs from `2000-01-01` up to one year after today (400 on `date` otherwise); an update that leaves it out keeps the expense's date.
 
 A recurring expense repeats on its `recurrence`: a background job books each occurrence as a new expense, and the schedule moves to the newest copy, so editing the latest expense edits the series. Monthly and yearly series keep the day of the month they started on; in a shorter month they fall on its last day and return to their day afterwards (a series from 31 January books 28 February, then 31 March). Changing the date of the latest expense moves the series to the new day. When a series has fallen behind, only the 12 most recent missed occurrences are booked and older ones are skipped. A series ends instead of repeating once someone in it has left the group (or, outside groups, is no longer connected to the person who created it); that is recorded as `expense.stopped`.
 
@@ -150,7 +164,7 @@ A group can store the split that new expenses in it start with. Clients apply it
 | `percent` | every current member, `"0"` leaves someone out | Plain decimals (at most four decimal places), never negative, adding up to exactly `100` |
 | `shares` | every current member, `"0"` leaves someone out | Plain decimals (at most four decimal places), never negative, adding up to more than zero |
 
-A `percent` or `shares` default applies only while its members are exactly the group's members. When someone joins or leaves, `Group.defaultSplit` is `null` (the default is treated as absent) until the group's members match it again or someone saves a new one, so a stale default never silently produces a wrong split. Violations return 422 with `field: "defaultSplit"`. The same rules run on the device (`packages/ledger`) and are tested with `spec/vectors.json`.
+A `percent` or `shares` default applies only while its members are exactly the group's members. When someone joins or leaves, `Group.defaultSplit` is `null` (the default is treated as absent) until the group's members match it again or someone saves a new one, so a stale default never silently produces a wrong split. Violations return 400 with `field: "defaultSplit"`. The same rules run on the device (`packages/ledger`) and are tested with `spec/vectors.json`.
 
 ## Endpoints
 
@@ -158,16 +172,38 @@ A `percent` or `shares` default applies only while its members are exactly the g
 
 | Method | Path | Notes |
 | ------ | ---- | ----- |
-| GET | `/health` | **public**, outside `/api/v1`: `{ "ok": true }` |
-| GET | `/config` | **public**: `{ data: { appName, aiEnabled, signupMode: "open" \| "invite" \| "approval" \| "closed", currencies: [{ code, name, symbol, exponent }], categories: [{ id, name, group, icon }], pushEnabled, vapidPublicKey, gravatarEnabled } }`. `vapidPublicKey` is the base64url VAPID key to subscribe with (empty when `pushEnabled` is false) |
+| GET | `/health` | **public**, outside `/api/v1`: `{ "status": "healthy" }` while the server runs |
+| GET | `/health/ready` | **public**, outside `/api/v1`: also checks the database, `{ "status", "database" }`, 503 when it is down |
+| GET | `/config` | **public**: `{ data: { appName, aiEnabled, signupMode: "open" \| "invite" \| "approval" \| "closed", currencies: [{ code, name, symbol, exponent }], categories: [{ id, name, group, icon }], pushEnabled, vapidPublicKey, gravatarEnabled } }`. `vapidPublicKey` is what a browser subscribes with, and missing while push is off |
 
-### Auth
+### Sign-In
+
+These routes are outside `/api/v1` and served by RSAuth, whose [reference](https://github.com/atb00ker/rsauth/blob/main/docs/reference.md) has every field.
 
 | Method | Path | Body | Response |
 | ------ | ---- | ---- | -------- |
-| POST | `/auth/otp/request` | `{ email, inviteToken? }` | **public**, 202 `{ data: { sent: true, expiresInSeconds: 600 } }` (identical whether or not the email exists, and whether or not the email could be sent). 429 `RATE_LIMITED` after 5 requests for an email in an hour from one network, or 10 from all networks, for every address alike. `inviteToken` is the token of a valid group invite link; it lets a new email sign up when `signupMode` would otherwise refuse it. An invalid token gets the same response and sends nothing |
-| POST | `/auth/otp/verify` | `{ email, code, name? }` | **public**, 200 `{ data: { token, expiresAt, user: Me, isNew } }` |
-| POST | `/auth/logout` | | 204, revokes the current session |
+| GET | `/api/auth/setup` | | **public**: whether the server still needs its first administrator (`needsSetup`), and the sign-in `methods` |
+| POST | `/api/auth/email/start` | `{ email }` | **public**, 202 with `expiresInSecs`. The answer is the same for every address. The email has a code such as `ABCD-EFGH` and a link to `BASE_URL/sign-in#token=<token>` |
+| POST | `/api/auth/email/verify` | `{ email, code }` or `{ token }` | **public**: a session. A new account starts as pending: call `POST /api/v1/join` next |
+| POST | `/api/auth/email/setup` | `{ setupToken }` | Makes the signed-in account the first administrator. Refused once there is one |
+| GET | `/api/auth/me` | | The account: its email, role and whether it is pending |
+| POST | `/api/auth/logout` | | Ends this session, and removes the push devices it registered |
+| GET | `/api/auth/sessions` | | Your sessions |
+| DELETE | `/api/auth/sessions/{id}` | | Ends one |
+| POST | `/api/auth/sessions/revoke-others` | | Ends all but this one |
+| GET | `/api/auth/tokens` | | Your access tokens, without the secret |
+| POST | `/api/auth/tokens` | `{ name, scopes: ["read", "write"], expiresInDays }` | An access token, shown once. Needs a recent sign-in |
+| DELETE | `/api/auth/tokens/{id}` | | Revokes one |
+
+### Joining
+
+Signing in proves an email address. Whether that person may use the server is a second step, which [the sign-up mode](#administration) decides. Until then every route under `/api/v1` except `/config`, `/join` and the invite preview answers 403 `ACCOUNT_PENDING`.
+
+| Method | Path | Body | Response |
+| ------ | ---- | ---- | -------- |
+| POST | `/join` | `{ invite? }` | `{ data: { status: "joined" \| "waiting" \| "declined", me?: Me } }`. `invite` is the token of a group invite link. Calling it again is fine and tells how the request stands |
+
+`waiting` means that an administrator or manager has to approve the person; they get an email when that happened. When the mode refuses the person outright, the answer is 403 and the pending account is removed. Someone who then gets an invite link signs in again and sends its token with the first `/join`.
 
 ### Me
 
@@ -176,9 +212,6 @@ A `percent` or `shares` default applies only while its members are exactly the g
 | GET | `/me` | | `{ data: Me }` |
 | PATCH | `/me` | `{ name?, defaultCurrency?, timezone?, avatarColor?, gravatar?, notifications? }` | `{ data: Me }`. In `notifications`, an omitted `reminders` keeps its current value. `gravatar: true` needs an email and `gravatarEnabled` on the server |
 | GET | `/me/balances` | | `{ data: { balances: [Balance], owed: [Balance], owing: [Balance] } }` totals across everything |
-| GET | `/me/tokens` | | List of `{ id, name, createdAt, lastUsedAt }` |
-| POST | `/me/tokens` | `{ name }` | 201 `{ data: { id, name, token, createdAt } }` (token shown once). Needs a signed-in session: an API token gets 403 `FORBIDDEN`. An account holds at most 20 tokens; the 21st is 422 `VALIDATION_ERROR` on `name` |
-| DELETE | `/me/tokens/{tokenId}` | | 204. Needs a signed-in session: an API token gets 403 `FORBIDDEN` |
 | GET | `/me/push-subscriptions` | | List of PushSubscription, newest first |
 | POST | `/me/push-subscriptions` | `{ endpoint, keys: { p256dh, auth }, platform?: "web" \| "unifiedpush", label? }` | 201 `{ data: PushSubscription }`, or 200 when the endpoint was already registered (refreshed) |
 | DELETE | `/me/push-subscriptions/{subscriptionId}` | | 204 |
@@ -186,9 +219,9 @@ A `percent` or `shares` default applies only while its members are exactly the g
 
 Notification preferences: `PATCH /me` with `notifications` merges, so omitted keys keep their value. `{ "notifications": { "push": { "paymentReceived": false } } }` turns off push for payments and leaves everything else as it was. Unknown kinds added later default to on. `approvals` is about people waiting to join, which only administrators and managers are told about (see Administration).
 
-Push subscriptions follow the Web Push standards: the body of `POST /me/push-subscriptions` is what `PushSubscription.toJSON()` returns in a browser (plus `platform` and `label`), and UnifiedPush on Android provides the same endpoint and keys. Rules: the endpoint must be an `https` URL (any port), and a URL whose host is an IP address the server would refuse to contact (see `PUSH_ALLOW_PRIVATE` in ENVIRONMENT.md) is rejected with 422; `p256dh` is an uncompressed P-256 public key and `auth` 16 bytes, both base64url. Registering is idempotent on the endpoint: the existing row is refreshed (its failure count is reset only when the keys changed), and it moves to the caller if another account registered it (the device now belongs to whoever is signed in). A device belongs to the session or API token that registered it (or last refreshed it): signing out (`POST /auth/logout`), revoking the token or the session expiring removes the device, so it stops getting the account's notifications. At most 25 devices per user, counting a device moved from another account (409 beyond that). `POST .../test` returns 409 when push is off or no device is registered, and waits at most 15 seconds. Each account may register devices 20 times a minute and send 5 test notifications a minute (429 `RATE_LIMITED`). When push is off on the server, `POST` returns 409.
+Push subscriptions follow the Web Push standards: the body of `POST /me/push-subscriptions` is what `PushSubscription.toJSON()` returns in a browser (plus `platform` and `label`), and UnifiedPush on Android provides the same endpoint and keys. Rules: the endpoint must be an `https` URL (any port), and a URL whose host is an IP address the server would refuse to contact (see `PUSH_ALLOW_PRIVATE` in [env.md](env.md#push-notifications)) is rejected with 400; `p256dh` is an uncompressed P-256 public key and `auth` 16 bytes, both base64url. Registering is idempotent on the endpoint: the existing row is refreshed (its failure count is reset only when the keys changed), and it moves to the caller if another account registered it (the device now belongs to whoever is signed in). A device belongs to the session that registered it (or last refreshed it): signing out or the session expiring removes the device, so it stops getting the account's notifications. At most 25 devices per user, counting a device moved from another account (409 beyond that). `POST .../test` returns 409 when push is off or no device is registered, and waits at most 15 seconds. Each account may register devices 20 times a minute and send 5 test notifications a minute (429 `RATE_LIMITED`). When push is off on the server, `POST` returns 409.
 
-Delivery: the server encrypts each message (RFC 8291, `aes128gcm`) and signs it with VAPID (RFC 8292), with a TTL of one day. The decrypted payload is small JSON, `{ "title": "Ada added “Rent”", "body": "Ada added “Rent” (€1,000.00) in Flat. Your share: €500.00.", "url": "<BASE_URL>" }`, with the same text as the email. A device the push service answers 404 or 410 for is removed; other failures, including no answer within 5 seconds, are counted (`failures`) and a device is removed after 25 failures in a row. Push is sent in the background, or before the response when `SERVERLESS=true`, to every recipient at once and within 15 seconds in all.
+Delivery: the server encrypts each message (RFC 8291, `aes128gcm`) and signs it with VAPID (RFC 8292), with a TTL of one day. The decrypted payload is small JSON, `{ "title": "Ada added “Rent”", "body": "Ada added “Rent” (€1,000.00) in Flat. Your share: €500.00.", "url": "<BASE_URL>" }`, with the same text as the email. A device the push service answers 404 or 410 for is removed; other failures, including no answer within 5 seconds, are counted (`failures`) and a device is removed after 25 failures in a row. Push is sent in the background, to all devices of a person at once.
 
 ### Friends
 
@@ -223,7 +256,7 @@ Each account may have up to 1000 people it added by name only (placeholders, fro
 
 Deleting a group removes it for everyone, with all its expenses, payments, comments and activity. Only the person who created the group may delete it; once the creator is no longer a member, any member may. The group must be settled. The deletion is recorded as `group.deleted` (with `groupId: null` and the name in `data.groupName`) in the feed of everyone who was still a member, so it outlives the group.
 
-A group has at most 100 members, its creator included. `POST /groups` with more `members` and `POST /groups/{groupId}/members` on a full group answer 422 `VALIDATION_ERROR` on `members`; joining a full group through an invite link answers 409 `CONFLICT`.
+A group has at most 100 members, its creator included. `POST /groups` with more `members` and `POST /groups/{groupId}/members` on a full group answer 400 `VALIDATION_ERROR` on `members`; joining a full group through an invite link answers 409 `CONFLICT`.
 
 ### Invite Links
 
@@ -243,7 +276,7 @@ Any group member can create a link that lets anyone who has it join the group. L
 | GET | `/invites/{token}` | | **public**, rate limited per IP: `{ data: InvitePreview }`. 404 for unknown, revoked and expired tokens, links whose creator has left the group or was disabled, and links to archived groups, alike |
 | POST | `/invites/{token}/accept` | | `{ data: Group }`; adds the caller to the group and records `group.member-joined`. Accepting again, or as a member, returns the group unchanged. 409 when the caller is already in 1000 groups |
 
-People without an account follow the link, request a login code with `inviteToken`, sign in, then accept.
+People without an account follow the link, sign in, call `POST /join` with the token, then accept.
 
 ### Expenses and Payments
 
@@ -252,7 +285,7 @@ People without an account follow the link, request a login code with `inviteToke
 | GET | `/expenses` | `?groupId=&friendId=&q=&category=&from=&to=&kind=&includeDeleted=` | List of `Expense`, newest `date` first |
 | POST | `/expenses` | `{ id?, groupId?, description, currency?, total, date?, category?, notes?, splitMethod, payers, splits?, items?, tax?, tip?, receiptId?, recurrence? }` | 201 `{ data: Expense }`. `date` defaults to today in UTC |
 | GET | `/expenses/{expenseId}` | | `{ data: Expense }` |
-| PUT | `/expenses/{expenseId}` | same as POST (full replace), plus `updatedAt?` | `{ data: Expense }`; 409 when `updatedAt` is set and the expense has changed since, unless the update would change nothing |
+| PUT | `/expenses/{expenseId}` | same as POST (full replace), plus `updatedAt?` | `{ data: Expense }`; 409 when someone in it has left the group, or when `updatedAt` is set and the expense has changed since, unless the update would change nothing |
 | DELETE | `/expenses/{expenseId}` | | 204 (soft delete); 409 when someone in it has left the group |
 | POST | `/expenses/{expenseId}/restore` | | `{ data: Expense }`; 409 when someone in it has left the group |
 | GET | `/expenses/{expenseId}/comments` | `?limit=&offset=` | List of `{ id, expenseId, user: User, body, createdAt }`, oldest first |
@@ -260,13 +293,13 @@ People without an account follow the link, request a login code with `inviteToke
 | DELETE | `/comments/{commentId}` | | 204 (author only; 403 for someone else's comment you can see, 404 when you cannot see the expense) |
 | POST | `/payments` | `{ id?, groupId?, fromUserId, toUserId, amount, currency?, date?, notes? }` | 201 `{ data: Expense }` (kind `payment`) |
 
-A payment is always one person paying another. `PUT /expenses/{id}` on a payment takes the usual expense body but must keep that shape: one entry in `payers` paying the whole `total` and one other person in `splits` (422 otherwise). Only the people, `total`, `currency`, `date` and `notes` are used; the description stays `Payment`, the category `payment`, and payments never recur. Only payments use the `payment` category.
+A payment is always one person paying another. `PUT /expenses/{id}` on a payment takes the usual expense body but must keep that shape: one entry in `payers` paying the whole `total` and one other person in `splits` (400 otherwise). Only the people, `total`, `currency`, `date` and `notes` are used; the description stays `Payment`, the category `payment`, and payments never recur. Only payments use the `payment` category.
 
 Someone who has left a group still sees the group's expenses and payments they were part of, with their comments, but only current members may edit, delete, restore or comment on a group's expenses (404 otherwise). Outside groups, everyone in an expense may.
 
 `POST /expenses`, `PUT /expenses/{expenseId}` and `POST /payments` share a budget of 300 requests a minute per account (429 `RATE_LIMITED`), far above what a person or the app replaying its offline queue sends; a queue that reaches it waits and carries on. `POST /import` books its expenses without counting against it.
 
-People leave a group only once they are settled, so a group expense or payment that includes someone who has left can no longer be deleted or restored (409 `CONFLICT`): either would give them a balance in a group they can no longer act in.
+People leave a group only once they are settled, so a group expense or payment that includes someone who has left can no longer be changed, deleted or restored (409 `CONFLICT`): that could give them a balance in a group they can no longer act in.
 
 ### Reminders
 
@@ -274,7 +307,7 @@ People leave a group only once they are settled, so a group expense or payment t
 | ------ | ---- | ---- | -------- |
 | POST | `/reminders` | `{ userId, groupId? }` | 201 `{ data: { id, userId, groupId, balances: [Balance], emailed, sentAt } }` |
 
-Asks someone who owes you money to settle up: in one group when `groupId` is set, otherwise across everything you share. `balances` is what they owe you (positive amounts only, per currency). The reminder is emailed unless they turned the `reminders` notification off (`emailed: false`), and recorded as `reminder.sent` in both people's activity. Errors: 409 `CONFLICT` when they owe you nothing in that scope, or have no email address (people added by name only); 429 `RATE_LIMITED` when you already reminded them in the same scope in the last 24 hours, or sent them 3 reminders across all scopes in that time (enforced in the database); 422 when `groupId` is not one of your groups.
+Asks someone who owes you money to settle up: in one group when `groupId` is set, otherwise across everything you share. `balances` is what they owe you (positive amounts only, per currency). The reminder is emailed unless they turned the `reminders` notification off (`emailed: false`), and recorded as `reminder.sent` in both people's activity. Errors: 409 `CONFLICT` when they owe you nothing in that scope, or have no email address (people added by name only); 429 `RATE_LIMITED` when you already reminded them in the same scope in the last 24 hours, or sent them 3 reminders across all scopes in that time (enforced in the database); 400 when `groupId` is not one of your groups.
 
 ### Categories
 
@@ -302,12 +335,12 @@ Deleting hides a category from listings and from new expenses but never rewrites
 | ------ | ---- | ---- | -------- |
 | POST | `/receipts` | `multipart/form-data` field `file` (jpeg, png, webp, heic; max 10 MB; AI reads jpeg, png and webp only) | 201 `{ data: { id, contentType, size, createdAt } }`; 409 `CONFLICT` when you already hold 50 receipts, or 200 MB, that no expense uses; 429 `RATE_LIMITED` after 60 uploads in an hour |
 | GET | `/receipts/{receiptId}` | | the image bytes |
-| POST | `/receipts/{receiptId}/scan` | `{ currency? }` (ISO 4217 code used when the receipt shows none) | `{ data: ReceiptScan }`; 422 `VALIDATION_ERROR` on `currency` for an unknown code, or on `file` for a HEIC receipt; 503 `AI_DISABLED` when the host did not configure AI |
-| POST | `/ai/expense-draft` | `{ text?, groupId?, receiptId? }` | `{ data: ExpenseDraft }` in the group's (or your) currency, converted when the receipt is in another one; 422 `VALIDATION_ERROR` on `file` for a HEIC receipt; 503 `AI_DISABLED` when the host did not configure AI, 503 `RATES_UNAVAILABLE` when a conversion is needed but no rate is available |
+| POST | `/receipts/{receiptId}/scan` | `{ currency? }` (ISO 4217 code used when the receipt shows none) | `{ data: ReceiptScan }`; 400 `VALIDATION_ERROR` on `currency` for an unknown code, or on `file` for a HEIC receipt; 503 `AI_DISABLED` when the host did not configure AI |
+| POST | `/ai/expense-draft` | `{ text?, groupId?, receiptId? }` | `{ data: ExpenseDraft }` in the group's (or your) currency, converted when the receipt is in another one; 400 `VALIDATION_ERROR` on `file` for a HEIC receipt; 503 `AI_DISABLED` when the host did not configure AI, 503 `RATES_UNAVAILABLE` when a conversion is needed but no rate is available |
 
 A receipt that no expense uses (deleted expenses count, since they can be restored) is removed by the cleanup job a day after its upload, image and all; attach it to an expense before then.
 
-Anyone who can see an expense can read its receipt, but only the person who uploaded a receipt may put it on an expense (`receiptId`); otherwise the request answers 422 `VALIDATION_ERROR` on `receiptId`. Editing an expense that already has someone else's receipt keeps it.
+Anyone who can see an expense can read its receipt, but only the person who uploaded a receipt may put it on an expense (`receiptId`); otherwise the request answers 400 `VALIDATION_ERROR` on `receiptId`. Editing an expense that already has someone else's receipt keeps it.
 
 Every AI request is billed to the host, so `POST /receipts/{receiptId}/scan` and `POST /ai/expense-draft` share a budget per account of `AI_RATE_LIMIT` requests an hour (30 unless the host changed it), and one server runs at most 8 of them at once. Beyond either limit the request answers 429 `RATE_LIMITED` without reaching the provider.
 
@@ -328,7 +361,7 @@ Every AI request is billed to the host, so `POST /receipts/{receiptId}/scan` and
   "warnings": ["Could not match “Sam” to anyone you know."] }
 ```
 
-**How drafts work.** Split Spends runs no model itself. The server sends the user's instructions (for example "Ben had the pasta, split the rest with everyone in Lisbon trip"), the receipt photo when `receiptId` is given, and a system prompt to the provider the host configured (see [ENVIRONMENT.md](ENVIRONMENT.md#ai-optional)). The system prompt lists today's date, the user's own name, the people they can split with (each by id and display name only, numbered when two share a name; no email addresses or other details), their groups with ids, members and currencies, the categories, and the rules for filling the answer; the provider must answer in a fixed JSON schema. The server then checks the answer: ids the user cannot use are dropped (with a warning), people outside the chosen group are left out, item totals are reconciled with the receipt total (with a warning when the lines cannot reach it), a draft that is not itemized and names nobody takes the group's default split (`splits[].value` then carries its percentages or shares), `receiptId` is kept only when the user uploaded the receipt (only the uploader may attach it), and the result is a valid expense body. A draft becomes an expense only when the user saves it. `POST /receipts/{receiptId}/scan` remains for clients that only want the raw receipt lines.
+**How drafts work.** Fairshare runs no model itself. The server sends the user's instructions (for example "Ben had the pasta, split the rest with everyone in Lisbon trip"), the receipt photo when `receiptId` is given, and a system prompt to the provider the host configured (see [env.md](env.md#ai)). The system prompt lists today's date, the user's own name, the people they can split with (each by id and display name only, numbered when two share a name; no email addresses or other details), their groups with ids, members and currencies, the categories, and the rules for filling the answer; the provider must answer in a fixed JSON schema. The server then checks the answer: ids the user cannot use are dropped (with a warning), people outside the chosen group are left out, item totals are reconciled with the receipt total (with a warning when the lines cannot reach it), a draft that is not itemized and names nobody takes the group's default split (`splits[].value` then carries its percentages or shares), `receiptId` is kept only when the user uploaded the receipt (only the uploader may attach it), and the result is a valid expense body. A draft becomes an expense only when the user saves it. `POST /receipts/{receiptId}/scan` remains for clients that only want the raw receipt lines.
 
 ### Offline Clients and Import
 
@@ -351,45 +384,62 @@ Every AI request is billed to the host, so `POST /receipts/{receiptId}/scan` and
 // groups[].defaultSplit is optional; its values are keyed by local person ids
 ```
 
-Rules: runs in one transaction and sends no emails. People with an email resolve to the existing (or a newly invited) user, so their server id may differ from the local id: use the returned `people` map to rewrite local references. People without an email become placeholders that keep the local id. The caller becomes friends with everyone imported. Payments use `kind: "payment"` with one payer and one split (the recipient); an entry without `kind` is an expense, and any other value answers 422 on `expenses[i].kind`. Custom categories are created first with their device ids, so expenses can use them; deleted ones are created too and deleted once the expenses are in. A group's `defaultSplit` has its person ids remapped like `memberIds` and must match the group's members (send it only while it still applies). Two people in the bundle who resolve to the same server user (the same email, or your own email) are refused with 422 when both appear in one default split, among one expense's payers or splits, or in one item; as group members they simply join once. Validation errors name the failing item in `field`, for example `expenses[3].total` or `groups[2].memberIds[0]`, including ids that do not parse. Retrying the same import is safe.
+Rules: runs in one transaction and sends no emails. People with an email resolve to the existing (or a newly invited) user, so their server id may differ from the local id: use the returned `people` map to rewrite local references. People without an email become placeholders that keep the local id. The caller becomes friends with everyone imported. Payments use `kind: "payment"` with one payer and one split (the recipient); an entry without `kind` is an expense, and any other value answers 400 on `expenses[i].kind`. Custom categories are created first with their device ids, so expenses can use them; deleted ones are created too and deleted once the expenses are in. A group's `defaultSplit` has its person ids remapped like `memberIds` and must match the group's members (send it only while it still applies). Two people in the bundle who resolve to the same server user (the same email, or your own email) are refused with 400 when both appear in one default split, among one expense's payers or splits, or in one item; as group members they simply join once. Validation errors name the failing item in `field`, for example `expenses[3].total` or `groups[2].memberIds[0]`, including ids that do not parse. Retrying the same import is safe.
 
 Limits: one import may hold at most 1000 people, 200 custom categories, 500 groups and 20,000 expenses, and is refused with 409 when it would put someone in more than 1000 groups. Each account runs one import at a time (409 `CONFLICT` while another is running) and at most 10 an hour (429 `RATE_LIMITED`); the server runs at most two imports at once and answers 429 `RATE_LIMITED` to a third until one ends.
 
 ### Administration
 
-Roles: `user`, `manager` (approves and declines people waiting to join) and `admin` (everything below). The first account on a server is an administrator; the last active administrator cannot step down or be disabled, and nobody can disable themselves.
+Roles are `user`, `manager` (approves and declines people waiting to join) and `administrator` (everything below). None of these routes takes an access token. The last administrator cannot step down, be disabled or be deleted.
 
 Sign-up modes:
 
-| Mode | Who can create an account |
+| Mode | Who can join |
 | --- | --- |
 | `open` | Anyone |
 | `invite` | The allowed list, people a member added by email, holders of a group invite link, and people an administrator or manager approved |
-| `approval` | Anyone can ask: after proving their email with a code, `POST /auth/otp/verify` answers 403 `APPROVAL_PENDING` until an administrator or manager approves them (403 `APPROVAL_DECLINED` once declined). The allowed list and people approved earlier sign in directly. Invited people also wait |
+| `approval` | The allowed list, and anyone an administrator or manager approves. Invited people also wait |
 | `closed` | Nobody new, not even the allowed list |
 
-Existing active accounts always sign in. The allowed list holds addresses and whole domains (`@family.com`). `SIGNUP_MODE` and `SIGNUP_ALLOWED_DOMAINS` are the starting values until an administrator saves settings in the app.
+People who have joined always sign in. The allowed list holds addresses and whole domains (`@family.com`). `SIGNUP_MODE` and `SIGNUP_ALLOWED_DOMAINS` count until an administrator saves settings in the app.
 
 | Method | Path | Body | Response |
 | --- | --- | --- | --- |
-| GET | `/admin/signup` | | admin: `{ data: { mode, allowed: [], updatedAt } }` |
-| PUT | `/admin/signup` | `{ mode, allowed: [] }` | admin: the saved settings (entries lowercased, `example.com` becomes `@example.com`) |
-| GET | `/admin/requests` | `?status=pending\|approved\|declined&limit=&offset=` (pending by default) | admin or manager: list of `{ id, email, name, status, requestedAt, decidedAt }`, newest first |
-| POST | `/admin/requests/{requestId}/approve` | | admin or manager: the request; the person is emailed and can sign in. 409 while the sign-up mode is `closed` |
-| POST | `/admin/requests/{requestId}/decline` | | admin or manager: the request |
-| GET | `/admin/accounts` | `?status=active\|invited\|disabled&q=&limit=&offset=` | admin: list of `{ ...User, role, createdAt }` (everyone except people added by name only). `q` matches part of a name or address; a whole address also finds disabled and re-enabled accounts, which keep only its hash |
-| PATCH | `/admin/accounts/{userId}` | `{ role }` | admin: the account |
-| POST | `/admin/accounts/{userId}/disable` | | admin: removes sessions, API tokens and push devices, deletes the email (keeping its SHA-256 hash so the same address is recognised) and sets `status: "disabled"`. The name stays on shared expenses |
-| POST | `/admin/accounts/{userId}/enable` | | admin: the person signs in again with their old email, whatever the sign-up mode, and the email is stored again. Until then the account is listed as `status: "invited"` without an email |
+| GET | `/admin/signup` | | administrator: `{ data: { mode, allowed: [], updatedAt? } }` |
+| PUT | `/admin/signup` | `{ mode, allowed: [] }` | administrator: the saved settings (entries lowercased, `example.com` becomes `@example.com`) |
+| GET | `/admin/requests` | `?status=pending\|approved\|declined&limit=&offset=` (pending by default) | administrator or manager: list of `{ id, email, name, status, requestedAt, decidedAt }`, newest first |
+| POST | `/admin/requests/{requestId}/approve` | | administrator or manager: the request; the person is emailed. 409 while the mode is `closed` |
+| POST | `/admin/requests/{requestId}/decline` | | administrator or manager: the request |
+| GET | `/api/admin/users` | | administrator: accounts, from RSAuth |
+| PATCH | `/api/admin/users/{id}` | role, disabled or display name | administrator: changes an account. Disabling ends its sessions and tokens |
+| DELETE | `/api/admin/users/{id}` | | administrator: deletes the account and its email address. The name stays on shared expenses |
 
-Administrators and managers get an `approvals` notification (email and push, each unless they turned `approvals` off in their notification preferences) for a new request, unless another request was already waiting from less than an hour before; a burst of requests sends one notification. At most 500 requests wait at a time: beyond that, signing in as someone new answers 429 `RATE_LIMITED` until administrators decide some. A request nobody decides within 30 days is removed by the cleanup job, and the person can ask again.
-
-### Maintenance
-
-| Method | Path | Notes |
-| ------ | ---- | ----- |
-| POST | `/internal/jobs` | Outside `/api/v1`. Runs recurring expenses and cleanup once; overlapping runs are safe, each occurrence is booked once. Every job runs even when another fails, and a recurring expense that fails is skipped and tried again next run; any failure answers 500 after the rest has run. Requires `Authorization: Bearer <JOBS_SECRET>`; only mounted when `JOBS_SECRET` is set. Answers 204 when every job succeeded and 401 `UNAUTHORIZED` for a wrong or missing secret. For serverless schedulers |
+Administrators and managers get an `approvals` notification (email and push, each unless they turned it off) for a new request, unless another request was already waiting from less than an hour before. At most 500 requests wait at a time; beyond that, joining answers 429 `RATE_LIMITED`. A request nobody decides within 30 days is removed, and the person can ask again.
 
 ## MCP
 
-The MCP server speaks Streamable HTTP at `/mcp` on the same host (send the same `Authorization: Bearer <api token>` header; without it `/mcp` answers 401; each client address may send 300 requests a minute, 429 `RATE_LIMITED` beyond that, and tool calls that create or edit expenses count against the expense budget above) and stdio via the `splitspends-mcp` binary. See [MCP.md](MCP.md).
+The MCP server speaks Streamable HTTP at `/mcp` on the same host, with an access token as the bearer token; without one it answers 401. Each client address may send 300 requests a minute, and tools that change something count against the limits above. The `fairshare-mcp` program offers the same tools over standard input and output. See [MCP.md](MCP.md).
+
+## Changes From the Go Server
+
+For the client ([#34](https://github.com/host39/fairshare/issues/34)). Everything else is as it was.
+
+| Before | Now |
+| --- | --- |
+| `POST /api/v1/auth/otp/request` and `verify`, 6 digits | `POST /api/auth/email/start` and `verify`, 8 letters and digits, or the link in the email |
+| `inviteToken` when asking for a code | `invite` in `POST /api/v1/join` after signing in |
+| `APPROVAL_PENDING`, `APPROVAL_DECLINED` | `status` of `POST /api/v1/join`; other routes answer `ACCOUNT_PENDING` |
+| `ADMIN_EMAIL`, or the first to sign in, becomes administrator | `POST /api/auth/email/setup` with the setup token |
+| `/api/v1/auth/logout`, `/api/v1/me/tokens` | `/api/auth/logout`, `/api/auth/tokens`, with scopes and an expiry |
+| `/api/v1/admin/accounts` | `/api/admin/users` |
+| Role `admin` | Role `administrator` |
+| 422 `VALIDATION_ERROR` | 400 `VALIDATION_ERROR` |
+| 404 `NOT_FOUND` for an object | 404 `ENTITY_NOT_FOUND`; `NOT_FOUND` is an unknown route |
+| `INTERNAL` | `INTERNAL_ERROR` |
+| A body that is too large was a validation error | 413 `PAYLOAD_TOO_LARGE` |
+| `splits[].value` as a number or a string | A string only |
+| `""` for an id that is not set | `null`, or leave it out |
+| Loosely read query dates | `YYYY-MM-DD` only |
+| An unreadable id deep inside an imported expense was named exactly | `field` names the expense, `expenses[3]` |
+| `/health` answered `{ "ok": true }` | `{ "status": "healthy" }` |
+| `POST /internal/jobs` | Gone, the server runs its own jobs |

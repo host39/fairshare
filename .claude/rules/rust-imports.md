@@ -5,7 +5,7 @@ paths:
 
 # Rust Imports
 
-The Rust counterpart of `import-paths`: one absolute way to name every item.
+One absolute way to name every item.
 
 - **Within a crate**: absolute `crate::` paths in `use` and `pub use` (`use crate::config::AppConfig;`).
 - **Never `super::`** or bare relative module paths. The one exception is `use super::*;` as the first line of a colocated `#[cfg(test)] mod tests`. `scripts/lint-rust-imports.sh` (part of `make check`) enforces the `super::` part.

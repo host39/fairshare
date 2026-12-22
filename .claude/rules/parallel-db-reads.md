@@ -30,4 +30,4 @@ Prefetch independent reads outside the transaction. Read inside the transaction 
 
 ## Pool Size
 
-`DB_POOL_MAX` is **4** (`packages/database/src/env.rs`). Do not fan out more concurrent queries than the pool holds; for larger fan-outs, bound concurrency (for example `futures::stream::iter(...).buffer_unordered(4)`) instead of an unbounded join.
+`DB_POOL_MAX` is **10** by default (`packages/database/src/env.rs`), and sign-in gets a third of it. Do not fan out more concurrent queries than the pool holds; for larger fan-outs, bound concurrency (for example `futures::stream::iter(...).buffer_unordered(4)`) instead of an unbounded join.

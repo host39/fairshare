@@ -1,6 +1,8 @@
 # Releasing
 
-Releases are built by `.github/workflows/release.yml` when a version tag is pushed. A tag with a suffix (`v0.1.0-alpha.1`, `v1.2.0-rc.1`) becomes a pre-release; a plain tag (`v1.2.0`) becomes a normal release and also moves the `latest` container tag.
+> Do not release until [#34](https://github.com/host39/fairshare/issues/34) connects the apps to this server: the apps in a release made now could not sign in to its server.
+
+`.github/workflows/release.yml` builds a release when a version tag is pushed. A tag with a suffix (`v0.1.0-alpha.1`) becomes a pre-release. A plain one also moves the `latest` image tag.
 
 ```bash
 git checkout main && git pull
@@ -8,39 +10,24 @@ git tag v0.1.0-alpha.1
 git push origin v0.1.0-alpha.1
 ```
 
-The workflow first checks that the tag names a version and points to a commit on `main`, then runs the full CI workflow (`ci.yml`) on that commit; nothing is built or published unless both pass. Runs for the same tag queue one behind the other instead of racing.
+The workflow refuses a tag that is not a version or not on `main`, then runs the checks of a pull request on that commit. Nothing is built unless they pass. To keep others from tagging, add a tag ruleset for `v*` (Settings, Rules, Rulesets).
 
-To stop anyone tagging by mistake, add a tag ruleset for `v*` (Settings, Rules, Rulesets) that restricts creating, updating and deleting matching tags to maintainers.
+| File | Notes |
+| --- | --- |
+| `fairshare-server-<tag>-<system>.tar.gz` | The server and `fairshare-mcp` for Linux (amd64, arm64) and macOS (arm64). The Linux ones need glibc 2.35 or newer |
+| `fairshare-web-<tag>.tar.gz` | The web app, for `WEB_DIR` |
+| `fairshare-android-<tag>.apk` | Started on an emulator before it is published. See [signing](#android-signing-secrets-optional) |
+| `fairshare-ios-<tag>-unsigned.ipa` | Unsigned: install it with Xcode, AltStore or Sideloadly |
+| `ghcr.io/host39/fairshare:<tag>` | The image for linux/amd64, with the web app |
+| `SHA256SUMS` | Catches damaged downloads. It does not prove who built them |
 
-| Artifact | Built on | Notes |
-| --- | --- | --- |
-| Server and MCP binaries for Linux (amd64, arm64), macOS (amd64, arm64) and Windows (amd64) | Ubuntu | `main.version` is the tag, so `splitspends version` prints it; `THIRD_PARTY_NOTICES.txt` holds the licences of the Go modules linked in (`scripts/release/notices.sh`) |
-| Web app (`splitspends-web-<tag>.tar.gz`) | Ubuntu | Serve with `WEB_DIR` |
-| Android APK | Ubuntu | Signed with your upload key when the secrets below exist; otherwise named `-debug-signed.apk` and signed with a key the runner generates for that run. Installed and started on an Android emulator before it is uploaded. The release notes show the SHA-256 of its signing certificate (from `apksigner verify --print-certs`), so people can check a download |
-| iOS app (`-unsigned.ipa`) | macOS | Off until work on the iOS app starts (set the repository variable `IOS_BUILDS` to `true` to turn it on). Unsigned until an Apple Developer account is set up; install with Xcode, AltStore or Sideloadly |
-| Container image `ghcr.io/hostworthy/splitspends:<tag>` | Ubuntu | linux/amd64; includes the server and the web app, with the third-party notices in `/usr/share/doc/splitspends`; its `HEALTHCHECK` runs `splitspends health`, which exits 1 unless `/health` answers 200 |
-| `SHA256SUMS` | | Checksums of every file |
+Every server download and the image have `THIRD_PARTY_NOTICES.txt`, which `scripts/release/notices.sh` writes: the licence texts of every crate that goes into the programs, and of Rust's standard library. **Someone who knows licences should look at one before the first public release.** Crates that ship no licence text are listed with their licence name and source.
 
-Every file and the image also get a signed build provenance attestation, and the image carries a software bill of materials. The release notes print the image digest and the commands to check them; checksums alone only catch a damaged download, because they are published next to the files.
-
-```bash
-gh attestation verify splitspends-server-v0.1.0-linux-amd64.tar.gz -R Hostworthy/SplitSpends
-gh attestation verify oci://ghcr.io/hostworthy/splitspends:v0.1.0 -R Hostworthy/SplitSpends
-```
-
-App versions use the tag without the `v` and the suffix (`0.1.0`) and the workflow run number as the build number.
+App versions use the tag without `v` and suffix, and the run number as the build number.
 
 ## Redoing a Release
 
-If a run fails before the release is published, fix the workflow on `main`, then move the tag to the fixed commit and push it again; the workflow runs from scratch and replaces any files already attached to that release.
-
-```bash
-git checkout main && git pull
-git tag -f -a v0.1.0-alpha.1 -m "Split Spends v0.1.0-alpha.1"
-git push -f origin v0.1.0-alpha.1
-```
-
-Never move a tag once its release is published, even if nobody seems to have downloaded it yet: people and their scripts expect a version to name one build. Publish the next version (`v0.1.0-alpha.2`) instead.
+If a run fails before anything is published, fix it on `main`, move the tag and push it again. Never move the tag of a published release: publish the next version instead.
 
 ## Workflow Actions
 
@@ -63,4 +50,4 @@ Add these repository secrets to sign the APK with your upload key (see [apps/apk
 | `ANDROID_KEY_ALIAS` | Key alias, for example `upload` |
 | `ANDROID_KEY_PASSWORD` | Key password |
 
-Keep the same key for every release: Android only installs updates signed with the key of the installed app. Without these secrets the workflow still publishes the APK, as `splitspends-android-<tag>-debug-signed.apk` with a warning in the run and a line in the release notes, but every release is signed with a different debug key, so people must uninstall the previous version (losing the app's local data) before installing the next. Add the secrets before the first release people will keep using.
+Keep the same key for every release: Android only installs updates signed with the key of the installed app. Without these secrets the workflow still publishes the APK, as `fairshare-android-<tag>-debug-signed.apk` with a warning in the run and a line in the release notes, but every release is signed with a different debug key, so people must uninstall the previous version (losing the app's local data) before installing the next. Add the secrets before the first release people will keep using.

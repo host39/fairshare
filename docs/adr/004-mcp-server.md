@@ -10,21 +10,20 @@ Assistants should be able to read balances and add expenses with the same rules 
 
 ## Decision
 
-- `packages/mcp` builds an MCP server whose tools call the public HTTP API with the caller's bearer token. It imports only `packages/platform`, never core or the database.
-- The main server mounts it at `/mcp` as stateless Streamable HTTP. One MCP server, with its tool schemas, is built at startup; each tool call reads the bearer token of its own request and calls the API over loopback with it. A request without a bearer token is answered 401 before any MCP work.
-- The SDK runs tool calls on goroutines of its own, outside the HTTP recovery middleware, so every tool is registered through one helper that recovers a panic into a tool error.
-- `apps/mcp` runs the same server over stdio for local assistants, configured with `SPLITSPENDS_URL` and `SPLITSPENDS_TOKEN`.
-- Tools accept decimal amounts ("12.50") and return readable text with names and ids, because language models handle those better than minor units.
-- The `admin_` tools are registered only when the operator opts in (`MCP_ADMIN_TOOLS` for `/mcp`, `SPLITSPENDS_ADMIN_TOOLS` for stdio), because tools read text other people wrote and an administrator's token should not be talked into changing the instance. The API still checks the caller's role on every admin call.
-- `/mcp` is on by default; `MCP_ENABLED=false` removes it without changing the API.
-- DNS-rebinding protection is disabled for `/mcp` because every call needs an explicit bearer token, which a rebinding page cannot supply; this lets the server sit behind a local reverse proxy.
+- `packages/mcp` has the tools. Each calls the HTTP API with the caller's access token, so a tool can do what that token can do and no more. The crate knows the contracts, never core or the database.
+- The server offers it at `/mcp` as stateless Streamable HTTP. The calls to the API stay inside the process: they go through the same routes and guards, without a network connection. A request without a token is answered 401 before any MCP work. `MCP_ENABLED=false` removes the endpoint.
+- `apps/mcp` is the same server as a program over standard input and output, for assistants on someone's computer. It calls a Fairshare server over HTTPS and follows no redirects, so a token never goes to another host.
+- Tools take decimal amounts (`"12.50"`) and answer in readable text with names and ids, which language models handle better than minor units.
+- Text that people wrote is quoted, and the instructions tell the assistant to treat it as data. Every tool says whether it reads, adds, reaches other people or deletes, so a host can ask first.
+- **There are no administration tools.** The Go server had them behind a switch. An assistant reads text other people wrote, and it should not be possible to talk it into changing who may join. Access tokens cannot reach those routes either.
+- A panic in a tool becomes a tool error and does not end the program.
 
 ## Consequences
 
 ### Positive
 
-- One set of rules for app, scripts and assistants.
+- One set of rules for the app, scripts and assistants.
 
 ### Negative
 
-- Remote MCP uses static bearer tokens, not OAuth; clients that only support OAuth cannot connect yet.
+- `/mcp` takes access tokens, not OAuth. Clients that only support OAuth cannot connect yet.

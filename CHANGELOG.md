@@ -1,0 +1,29 @@
+# Changelog
+
+Notable changes for people who use or run Fairshare. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+
+- A server in Rust, with everything the Go server did for groups, expenses, payments, recurring expenses, imports, receipts, AI drafts, notifications and MCP ([coverage](docs/product/coverage.md)).
+- Sign-in through [RSAuth](https://github.com/atb00ker/rsauth): codes by email, and optionally passwords, passkeys or your own OpenID Connect provider. People see their sessions and can end them.
+- Access tokens have scopes and an expiry.
+- `deploy/compose.yml`, one setup with optional HTTPS and nightly backups.
+
+### Changed
+
+- The first administrator needs the setup token (`AUTH_SETUP_TOKEN`) instead of `ADMIN_EMAIL`.
+- Most settings have new names ([docs/env.md](docs/env.md)).
+- An expense can no longer be changed after someone in it left the group.
+
+### Removed
+
+- The Go server. It is on the branch `v1`.
+- AWS Lambda and Google Cloud Run, with `SERVERLESS`, `JOBS_SECRET` and `SECRETS_ARN` ([ADR-010](docs/adr/010-hosting.md)).
+- The administration tools for assistants ([ADR-004](docs/adr/004-mcp-server.md)).
+
+### Upgrade Notes
+
+- Start with an empty database. Nothing reads the Go server's data.
+- The apps cannot sign in to this server until [#34](https://github.com/host39/fairshare/issues/34).

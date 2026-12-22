@@ -1,13 +1,9 @@
-# Split Spends MCP Server (stdio)
+# Fairshare MCP Program
 
-Runs the Split Spends MCP tools over stdio for local assistants, talking to any Split Spends server with a personal API token. The same tools are served over HTTP at `/mcp` by [`apps/api`](../api).
+The [MCP tools](../../docs/MCP.md#tools) over standard input and output, for assistants on someone's computer. A server offers the same tools at `/mcp`.
 
 ```bash
-SPLITSPENDS_URL=https://split.example.com SPLITSPENDS_TOKEN=ss_... go run ./apps/mcp
+FAIRSHARE_URL=https://split.example.com FAIRSHARE_TOKEN=rsauth_pat_... cargo run -p fairshare-mcp-stdio
 ```
 
-The `admin_` tools are off unless `SPLITSPENDS_ADMIN_TOOLS=true` is set.
-
-`SPLITSPENDS_URL` is the server's address, normally `https://`; the binary checks it at startup and warns when plain `http://` would send the token unencrypted to another machine.
-
-Setup for Claude and other clients: [docs/MCP.md](../../docs/MCP.md).
+The tools are in [`packages/mcp`](../../packages/mcp). This crate holds the settings and the HTTPS client. [docs/MCP.md](../../docs/MCP.md) has the setup for assistants.

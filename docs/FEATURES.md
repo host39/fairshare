@@ -1,6 +1,6 @@
 # Splitwise Study and Feature Parity
 
-Split Spends aims to cover everything people use Splitwise for, with no paid tier: every feature below is available to every user of an instance.
+Fairshare aims to cover everything people use Splitwise for, with no paid tier: every feature below is available to every user of an instance.
 
 ## What Splitwise Does
 
@@ -17,8 +17,10 @@ Several of these sit behind Splitwise Pro today (receipt scanning, itemization, 
 
 ## Parity Matrix
 
-| Capability | Splitwise | Split Spends |
-| ---------- | --------- | ----------- |
+This is the product as the apps show it. [coverage.md](product/coverage.md) says what the Rust server does and what the apps still need to use it.
+
+| Capability | Splitwise | Fairshare |
+| ---------- | --------- | --------- |
 | Email login without passwords | Password or social | Email one-time code |
 | Add people by email before they join | Yes | Yes, they keep their history on first login |
 | Groups with types, emoji and colour | Yes | Yes, about 200 icons in categories, or any emoji you type |
@@ -47,10 +49,10 @@ Several of these sit behind Splitwise Pro today (receipt scanning, itemization, 
 | CSV export | Yes | Yes |
 | Restore deleted expenses | Yes | Yes (undo snackbar and restore) |
 | Daily expense limits or ads | Free tier | Never |
-| API for third parties | Yes | Yes, plus personal API tokens |
+| API for third parties | Yes | Yes, plus access tokens with scopes and an expiry |
 | AI assistant integration | No | MCP server (HTTP and stdio) |
 | Self-hosting | No | Yes, one container plus PostgreSQL |
-| Server administration | No | Administrators and managers: open, invite, approval or closed sign-up, an allowed list of emails and domains, approvals, roles and disabled accounts |
+| Server administration | No | Administrators and managers: open, invite, approval or closed sign-up, an allowed list, approvals, roles and disabled accounts |
 
 ## Roadmap Ideas
 

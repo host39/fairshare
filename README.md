@@ -4,9 +4,9 @@
 
 <img src="docs/brand/logo/svg/fairshare-icon.svg" width="88" height="88" alt="" />
 
-# Split Spends
+# Fairshare
 
-<a href="https://github.com/host39/fairshare/actions/workflows/ci.yml"><img src="https://github.com/host39/fairshare/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://github.com/host39/fairshare/actions/workflows/code-quality.yml"><img src="https://github.com/host39/fairshare/actions/workflows/code-quality.yml/badge.svg" alt="CI"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-0F7B6C" alt="License: PolyForm Noncommercial"></a>
 <img src="https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20Web-0F7B6C" alt="Platforms: Android, iOS, Web">
 
@@ -15,17 +15,17 @@
 **Split bills with friends, flatmates and trips. Self-hosted, private, and every feature included.**
 
 <p align="center">
-  <img src="docs/images/hero.webp" alt="Split Spends on desktop and phone: a trip's expenses and its simplified settle-up plan" width="900">
+  <img src="docs/images/hero.webp" alt="Fairshare on desktop and phone: a trip's expenses and its simplified settle-up plan" width="900">
 </p>
 
-Split Spends keeps track of who paid what and who owes whom, so shared costs never get awkward. It covers everything people use Splitwise for (groups, every kind of split, receipts, settling up) without a paid tier, ads or daily limits. Use it on your own, or run your own server so everyone in the group sees the same numbers.
+Fairshare keeps track of who paid what and who owes whom, so shared costs never get awkward. It covers everything people use Splitwise for (groups, every kind of split, receipts, settling up) without a paid tier, ads or daily limits. Use it on your own, or run your own server so everyone in the group sees the same numbers.
 
 ## How It Works
 
 1. **Start right away, no account.** Open the app on your phone or in a browser and choose *Use on this device*. Groups, expenses and balances stay on that device.
 2. **Add expenses the way they really happened.** Split equally, by exact amounts, percentages, shares or adjustments, or item by item from a receipt with tax and tip. Several people can pay for one bill.
-3. **Settle up with fewer payments.** Split Spends works out who owes whom, simplifies the debts in a group to the fewest transfers, and records payments when people pay each other back.
-4. **Connect a server when you want to share.** Point the app at a Split Spends server that you or a friend hosts, sign in with a code sent to your email (no password), and your on-device data uploads in one step. From then on your friends see the same groups, get email notifications, and you can use it on all your devices.
+3. **Settle up with fewer payments.** Fairshare works out who owes whom, simplifies the debts in a group to the fewest transfers, and records payments when people pay each other back.
+4. **Connect a server when you want to share.** Point the app at a Fairshare server that you or a friend hosts, sign in with a code sent to your email (no password), and your on-device data uploads in one step. From then on your friends see the same groups, get email notifications, and you can use it on all your devices.
 
 ## Features
 
@@ -38,21 +38,23 @@ Split Spends keeps track of who paid what and who owes whom, so shared costs nev
 - **Works offline**: on-device mode needs no network; connected mode queues changes and syncs when you are back online.
 - **Optional AI**: snap a receipt to split it line by line (receipts from abroad are converted to the group's currency), or type "dinner 60 paid by me split with Sam". Works with Claude or any OpenAI-compatible server, including local models.
 - **AI assistants**: a built-in MCP server lets assistants such as Claude check balances and add expenses for you.
-- **Small and portable**: one Go binary and PostgreSQL. Runs on a home server, a VPS, Render, Google Cloud Run or AWS Lambda.
+- **Small**: one server written in Rust, and PostgreSQL. Runs on a home server or a small VPS.
 
 ## Get Started
 
-**Just using it?** Get the Android app, the web app or the server from the [releases page](https://github.com/host39/fairshare/releases), open the app and choose *Use on this device*. You can connect to a server later.
+> **Status:** the server has just moved from Go to Rust, and the apps cannot sign in to the new one yet ([#34](https://github.com/host39/fairshare/issues/34)). They work on the device. The earlier server is on the branch [`v1`](https://github.com/host39/fairshare/tree/v1).
 
-**Hosting a server for your group?** With Docker:
+**Hosting a server.** With Docker and a domain:
 
 ```bash
 git clone https://github.com/host39/fairshare && cd fairshare
-cp deploy/.env.example deploy/.env    # set SECRET_KEY, BASE_URL, POSTGRES_PASSWORD and SMTP
-docker compose -f deploy/docker-compose.yml up -d --build
+cp deploy/.env.example deploy/.env    # then fill it in
+docker compose -f deploy/compose.yml --profile https up -d --build
 ```
 
-Open `http://localhost:8080` and sign in with your email: the first account is the administrator, and others join when you add them. In the app you can switch sign-up to open, approval or closed, keep an allowed list, approve people, add managers and disable accounts. For HTTPS, a homelab setup with automatic certificates, free cloud options and a security checklist, see the [hosting guide](docs/HOSTING.md). Every setting is in [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md).
+The [hosting guide](docs/HOSTING.md) has the rest: becoming the administrator, backups, your own proxy and a security checklist.
+
+**Developing.** `make setup`, then `make dev-api`. See [docs/DEV.md](docs/DEV.md).
 
 **Mobile apps:** [`apps/apk`](apps/apk) and [`apps/ios`](apps/ios) build the phone apps from the same code as the web app ([`packages/client`](packages/client/README.md)); `make apk` builds the Android app.
 
@@ -60,17 +62,19 @@ Open `http://localhost:8080` and sign in with your email: the first account is t
 
 | Need | Read |
 | --- | --- |
-| Hosting options, costs and security | [docs/HOSTING.md](docs/HOSTING.md) |
-| Settings | [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) |
+| Hosting, backups and security | [docs/HOSTING.md](docs/HOSTING.md) |
+| Settings | [docs/env.md](docs/env.md) |
 | MCP server for AI assistants | [docs/MCP.md](docs/MCP.md) |
 | HTTP API | [docs/API.md](docs/API.md) |
+| What Fairshare is for, and what is covered | [docs/product/](docs/product/) |
 | Feature comparison with Splitwise | [docs/FEATURES.md](docs/FEATURES.md) |
 | Development setup and code layout | [docs/DEV.md](docs/DEV.md) |
 | Architecture decisions | [docs/adr/README.md](docs/adr/README.md) |
+| What changed | [CHANGELOG.md](CHANGELOG.md) |
 
 ## License
 
-Split Spends is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+Fairshare is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE).
 
 - **Free for noncommercial use.** Use it, self-host it, change it and share it for personal, family, hobby, study and research use. Charities, schools, public research bodies and government institutions may use it too.
 - **Commercial use needs permission.** Examples: running it as a paid or ad-supported service, bundling it into a commercial product, or using it inside a business. Ask for a commercial license by opening an issue at <https://github.com/host39/fairshare/issues>.

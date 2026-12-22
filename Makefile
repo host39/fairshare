@@ -65,6 +65,8 @@ migrations:
 test:
 	cargo test --workspace
 
+# Each database test makes and drops a database of its own on this server.
+test-server: export DATABASE_URL ?= postgres://postgres:postgres@localhost:5432/postgres
 test-server:
 	$(WITH_API_ENV) cargo test --workspace -- --include-ignored
 

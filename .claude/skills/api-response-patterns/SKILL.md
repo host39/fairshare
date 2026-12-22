@@ -1,15 +1,15 @@
 ---
 name: api-response-patterns
-description: Canonical API success and error response envelopes. Use when designing or changing API routes, contract DTOs, Zod schemas, web clients, or Bruno asserts.
+description: Canonical API success and error response envelopes. Use when designing or changing API routes, contract types, clients or Bruno asserts.
 paths:
   - "packages/contracts/**"
   - "apps/api/**"
-  - "apps/web/**"
+  - "packages/client/lib/core/api/**"
 ---
 
 # API Response Patterns
 
-The contract crate is the source of truth: Rust DTOs in `packages/contracts/src/` are serialized by the API, documented in OpenAPI, exported to TypeScript, and mirrored by Zod schemas that must satisfy the generated types. Bruno asserts on envelope paths.
+The contract crate is the source of truth: Rust DTOs in `packages/contracts/src/` are serialized by the API, and documented in OpenAPI and [docs/API.md](../../../docs/API.md). Bruno asserts on envelope paths.
 
 **Do not** add `errors: []` to success responses or use snake_case JSON field names on the wire.
 
@@ -39,20 +39,20 @@ A composite details response (several named parts for one screen) is still a det
 
 ## Success Envelopes
 
-| Type | HTTP | Body | Rust | Zod |
-| --- | --- | --- | --- | --- |
-| List | 200 | `{ items: T[], total: number }` | `ListResponse<T>` | `listResponseSchema(item)` |
-| Details | 200 | `{ data: T }` | `DetailsResponse<T>` | `detailsResponseSchema(data)` |
-| Nullable details | 200 | `{ data: T \| null }` | `DetailsResponse<Option<T>>` | `detailsResponseSchema(data.nullable())` |
-| Action | 200/201 | `{ data: ActionPayload }` | `DetailsResponse<T>` | `detailsResponseSchema(data)` |
-| Delete | 204 | empty body | `StatusCode::NO_CONTENT` | none |
-| Health | 200/503 | flat `{ status }` (and `database` for readiness) | `HealthResponse`, `ReadyResponse` | `healthResponseSchema`, `readyResponseSchema` |
+| Type | HTTP | Body | Rust |
+| --- | --- | --- | --- |
+| List | 200 | `{ items: T[], total: number }` | `ListResponse<T>` |
+| Details | 200 | `{ data: T }` | `DetailsResponse<T>` |
+| Nullable details | 200 | `{ data: T \| null }` | `DetailsResponse<Option<T>>` |
+| Action | 200/201 | `{ data: ActionPayload }` | `DetailsResponse<T>` |
+| Delete | 204 | empty body | `StatusCode::NO_CONTENT` |
+| Health | 200/503 | flat `{ status }` (and `database` for readiness) | `HealthResponse`, `ReadyResponse` |
 
-Envelopes live in [`packages/contracts/src/envelopes.rs`](../../../packages/contracts/src/envelopes.rs) and [`packages/contracts/ts/index.ts`](../../../packages/contracts/ts/index.ts). Full JSON examples: [examples.md](examples.md).
+Envelopes live in [`packages/contracts/src/envelopes.rs`](../../../packages/contracts/src/envelopes.rs). Full JSON examples: [examples.md](examples.md).
 
 ## Error Envelope
 
-Every failure uses `ErrorResponse` from [`packages/contracts/src/error.rs`](../../../packages/contracts/src/error.rs) (`errorResponseSchema` in TypeScript):
+Every failure uses `ErrorResponse` from [`packages/contracts/src/error.rs`](../../../packages/contracts/src/error.rs):
 
 ```typescript
 { error: string; code?: string; field?: string; details?: Record<string, JsonValue>; requestId?: string }
@@ -66,6 +66,9 @@ Status mapping lives in [`packages/middleware/src/error_handler.rs`](../../../pa
 | `Domain` | 400 | `error`, `code`, `details` |
 | `Forbidden` | 403 | `error`, `code: FORBIDDEN`, `details` |
 | `EntityNotFound` | 404 | `error`, `code: ENTITY_NOT_FOUND`, `details.entityName`, `details.entityId` |
+| `Conflict` | 409 | `error`, `code: CONFLICT` |
+| `RateLimited` | 429 | `error`, `code: RATE_LIMITED` |
+| `Unavailable` | 503 | `error`, `code` |
 | `BusinessRule` | 422 | `error`, `code` (the rule code), `details` |
 | `Internal` | 500 | `error: "An unexpected error occurred"`, `code: INTERNAL_ERROR` |
 
@@ -80,7 +83,6 @@ Transport rejections: unknown route `404 NOT_FOUND`, wrong method `405 METHOD_NO
 - Collections: `GET /api/v1/widgets` (list), `POST /api/v1/widgets` (create)
 - Items: `GET`, `PATCH`, `DELETE /api/v1/widgets/{widgetId}`
 - Path params use `{camelCaseId}` (axum 0.8 and OpenAPI share this syntax)
-- The web app keeps its path constants in `apps/web/src/api/endpoints.ts`
 
 ## Layer Wiring
 
@@ -91,10 +93,6 @@ Ok(Json(DetailsResponse { data: to_dto(widget) }))
 Ok(Json(ListResponse { items: page.items.into_iter().map(to_dto).collect(), total: page.total }))
 Ok(StatusCode::NO_CONTENT)
 ```
-
-### Web Client
-
-Parse the envelope with the contract schema; return `.data` for details and the full `{ items, total }` for lists.
 
 ### Bruno
 
