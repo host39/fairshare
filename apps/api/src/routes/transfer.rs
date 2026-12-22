@@ -113,6 +113,7 @@ fn group(entry: ImportGroup) -> DomainResult<import::ImportGroup> {
         id: entry.id,
         patch: groups::patch(entry.group)?,
         members: entry.member_ids,
+        former: entry.former_member_ids,
     })
 }
 

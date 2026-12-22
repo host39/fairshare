@@ -51,6 +51,8 @@ pub struct ImportGroup {
     pub id: Uuid,
     pub patch: GroupPatch,
     pub members: Vec<Uuid>,
+    /// People who left. They are members until the group's expenses are in.
+    pub former: Vec<Uuid>,
 }
 
 #[derive(Clone, Debug)]
@@ -113,7 +115,7 @@ pub(crate) async fn add(work: &mut Work, actor: Uuid, bundle: Bundle) -> DomainR
             .await
             .map_err(|error| label(error, category_path(index), category_name(category)))?;
     }
-    add_groups(work, actor, &people, bundle.groups).await?;
+    let former = add_groups(work, actor, &people, bundle.groups).await?;
     for (index, item) in bundle.expenses.into_iter().enumerate() {
         let name = item.input.description.clone();
         add_expense(work, actor, &people, item)
@@ -126,6 +128,9 @@ pub(crate) async fn add(work: &mut Work, actor: Uuid, bundle: Bundle) -> DomainR
         expense::restore_comment(work, actor, comment)
             .await
             .map_err(|error| label(error, path, ""))?;
+    }
+    for (group, person) in former {
+        work.db.remove_member(group, person, work.now).await?;
     }
     retire(work, actor, &bundle.categories).await?;
     result.people = people.into_ids();
@@ -174,31 +179,47 @@ async fn add_person(work: &mut Work, me: &Person, item: &ImportPerson) -> Domain
     Ok(person.id)
 }
 
+/// Answers who has to leave which group again at the end.
 async fn add_groups(
     work: &mut Work,
     actor: Uuid,
     people: &Directory,
     groups: Vec<ImportGroup>,
-) -> DomainResult<()> {
+) -> DomainResult<Vec<(Uuid, Uuid)>> {
+    let mut leaving = Vec::new();
     if groups.is_empty() {
-        return Ok(());
+        return Ok(leaving);
     }
     let path = |index: usize| format!("groups[{index}]");
     let mut everyone = vec![actor];
     let mut inputs = Vec::with_capacity(groups.len());
     for (index, item) in groups.into_iter().enumerate() {
         let name = item.patch.name.clone().unwrap_or_default();
+        let former = former(people, &item).map_err(|error| label(error, path(index), &name))?;
         let input = new_group(people, item).map_err(|error| label(error, path(index), &name))?;
-        everyone.extend(&input.people);
-        inputs.push((name, input));
+        everyone.extend(input.people.iter().chain(&former));
+        inputs.push((name, input, former));
     }
     group::reserve(work, everyone).await?;
-    for (index, (name, input)) in inputs.into_iter().enumerate() {
-        group::create(work, actor, input)
+    for (index, (name, input, former)) in inputs.into_iter().enumerate() {
+        let group = group::create(work, actor, input)
             .await
             .map_err(|error| label(error, path(index), &name))?;
+        for person in former.into_iter().filter(|person| !group.has(*person)) {
+            work.db.add_member(group.id, person, work.now).await?;
+            leaving.push((group.id, person));
+        }
     }
-    Ok(())
+    Ok(leaving)
+}
+
+fn former(people: &Directory, item: &ImportGroup) -> DomainResult<Vec<Uuid>> {
+    if item.former.len() > MAX_PEOPLE {
+        return Err(DomainError::validation(format!(
+            "A group can name at most {MAX_PEOPLE} people who left."
+        )));
+    }
+    people.everyone(&item.former)
 }
 
 /// Members who are one person here join once. Their parts of the default split cannot be merged,

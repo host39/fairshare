@@ -36,6 +36,9 @@ pub struct ImportGroup {
     pub group: GroupPatch,
     #[serde(default)]
     pub member_ids: Vec<Uuid>,
+    /// People who left the group and are still in its expenses.
+    #[serde(default)]
+    pub former_member_ids: Vec<Uuid>,
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, ToSchema)]

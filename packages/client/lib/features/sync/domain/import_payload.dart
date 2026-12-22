@@ -76,6 +76,7 @@ JsonMap buildImportRequest({
           'color': g['color'],
           'archived': g['archived'] ?? false,
           'memberIds': g['memberIds'] ?? const [],
+          'formerMemberIds': _former(g, live),
           'defaultSplit': ?_defaultSplit(g),
         },
     ],
@@ -92,6 +93,17 @@ JsonMap buildImportRequest({
       ],
     'expenses': [for (final e in live) _expense(e)],
   };
+}
+
+/// People who left [group] and are still in its expenses.
+List<String> _former(JsonMap group, List<JsonMap> expenses) {
+  final members = ((group['memberIds'] as List?) ?? const []).cast<String>();
+  return {
+    for (final e in expenses)
+      if (e['groupId'] == group['id'])
+        for (final s in ((e['shares'] as List?) ?? const []).cast<JsonMap>())
+          s['userId'] as String,
+  }.difference(members.toSet()).toList();
 }
 
 JsonMap? _defaultSplit(JsonMap group) {
@@ -154,6 +166,7 @@ JsonMap _expense(JsonMap e) {
       'tip': e['tip'] ?? 0,
     },
     'recurrence': e['recurrence'] ?? 'none',
+    'receiptId': ?e['receiptId'],
   };
 }
 
