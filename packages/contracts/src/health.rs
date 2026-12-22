@@ -3,7 +3,6 @@ use utoipa::ToSchema;
 
 /// `GET /`: API info.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, ToSchema)]
-#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "camelCase")]
 pub struct RootResponse {
     pub status: String,
@@ -11,7 +10,6 @@ pub struct RootResponse {
 
 /// `GET /health`: liveness check.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, ToSchema)]
-#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "camelCase")]
 pub struct HealthResponse {
     pub status: String,
@@ -19,7 +17,6 @@ pub struct HealthResponse {
 
 /// `GET /health/ready`: readiness check, including database connectivity.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, ToSchema)]
-#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "camelCase")]
 pub struct ReadyResponse {
     pub status: String,

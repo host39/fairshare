@@ -6,7 +6,6 @@ use utoipa::ToSchema;
 
 /// Body of every failure response (`4xx` and `5xx`).
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize, ToSchema)]
-#[cfg_attr(test, derive(ts_rs::TS), ts(export, optional_fields))]
 #[serde(rename_all = "camelCase")]
 pub struct ErrorResponse {
     /// Human-readable message.

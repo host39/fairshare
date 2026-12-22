@@ -1,6 +1,9 @@
 //! Request extractors that fail with the shared error body instead of axum's plain text.
 
-use axum::body::Bytes;
+use std::error::Error as _;
+
+use axum::body::{Bytes, HttpBody as _};
+use axum::extract::rejection::{JsonDataError, JsonRejection};
 use axum::extract::{FromRequest, FromRequestParts, Path, Query, Request};
 use axum::http::StatusCode;
 use axum::http::request::Parts;
@@ -24,8 +27,30 @@ where
     async fn from_request(request: Request, state: &S) -> Result<Self, Self::Rejection> {
         match axum::Json::<T>::from_request(request, state).await {
             Ok(axum::Json(value)) => Ok(Self(value)),
+            Err(JsonRejection::JsonDataError(error)) => Err(mismatch(&error)),
             Err(rejection) => Err(reject(rejection.status(), rejection.body_text())),
         }
+    }
+}
+
+/// [`JsonBody`] for a body the client may leave out, which then is the default.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct OptionalJson<T>(pub T);
+
+impl<S, T> FromRequest<S> for OptionalJson<T>
+where
+    S: Send + Sync,
+    T: DeserializeOwned + Default,
+{
+    type Rejection = HttpError;
+
+    async fn from_request(request: Request, state: &S) -> Result<Self, Self::Rejection> {
+        if request.body().is_end_stream() {
+            return Ok(Self(T::default()));
+        }
+        JsonBody::from_request(request, state)
+            .await
+            .map(|JsonBody(value)| Self(value))
     }
 }
 
@@ -90,6 +115,27 @@ where
             ))),
         }
     }
+}
+
+/// Names the field that does not fit, such as `splits[0].userId`.
+fn mismatch(error: &JsonDataError) -> HttpError {
+    let mut source = error.source();
+    while let Some(cause) = source {
+        if let Some(found) = cause.downcast_ref::<serde_path_to_error::Error<serde_json::Error>>() {
+            let path = found.path().to_string();
+            let reason = found.inner().to_string();
+            let reason = reason
+                .rsplit_once(" at line ")
+                .map_or(reason.as_str(), |(reason, _)| reason);
+            return HttpError::Domain(if matches!(path.as_str(), "." | "?") {
+                DomainError::validation(format!("The request body does not fit: {reason}."))
+            } else {
+                DomainError::invalid(&*path, format!("{path} does not fit: {reason}."))
+            });
+        }
+        source = cause.source();
+    }
+    HttpError::Domain(DomainError::validation(error.body_text()))
 }
 
 fn reject(status: StatusCode, reason: String) -> HttpError {

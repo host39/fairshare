@@ -9,8 +9,13 @@
 //! | `Domain` | 400 |
 //! | `Forbidden` | 403 |
 //! | `EntityNotFound` | 404 |
+//! | `Conflict` | 409 |
 //! | `BusinessRule` | 422 |
+//! | `RateLimited` | 429 |
+//! | `Unavailable` | 503 |
 //! | `Internal` | 500 (generic message; details only in logs) |
+//!
+//! RSAuth answers its own errors with the same body.
 
 use std::error::Error as _;
 
@@ -19,6 +24,7 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use fairshare_contracts::ErrorResponse;
 use fairshare_core::DomainError;
+use rsauth::AuthError;
 
 use crate::request_id;
 
@@ -32,6 +38,8 @@ pub enum HttpError {
         /// Boxed to keep every handler's `Result` small.
         body: Box<ErrorResponse>,
     },
+    /// A sign-in failure, which RSAuth answers and logs.
+    Auth(Box<rsauth::HttpError>),
 }
 
 impl HttpError {
@@ -49,11 +57,20 @@ impl From<DomainError> for HttpError {
     }
 }
 
+impl From<AuthError> for HttpError {
+    fn from(error: AuthError) -> Self {
+        Self::Auth(Box::new(rsauth::HttpError::from(error)))
+    }
+}
+
 impl IntoResponse for HttpError {
     fn into_response(self) -> Response {
-        let (status, mut body) = match &self {
-            Self::Domain(error) => (status_code(error), format_error(error)),
-            Self::Status { status, body } => (*status, body.as_ref().clone()),
+        let (status, mut body) = match self {
+            Self::Domain(ref error) => (status_code(error), format_error(error)),
+            Self::Status { status, ref body } => (status, body.as_ref().clone()),
+            Self::Auth(error) => {
+                return error.with_request_id(request_id::current()).into_response();
+            }
         };
         body.request_id = request_id::current();
         log(&self, status, &body);
@@ -81,7 +98,10 @@ fn status_code(error: &DomainError) -> StatusCode {
         DomainError::Forbidden { .. } => StatusCode::FORBIDDEN,
         DomainError::EntityNotFound { .. } => StatusCode::NOT_FOUND,
         DomainError::Validation { .. } | DomainError::Domain { .. } => StatusCode::BAD_REQUEST,
+        DomainError::Conflict { .. } => StatusCode::CONFLICT,
         DomainError::BusinessRule { .. } => StatusCode::UNPROCESSABLE_ENTITY,
+        DomainError::RateLimited { .. } => StatusCode::TOO_MANY_REQUESTS,
+        DomainError::Unavailable { .. } => StatusCode::SERVICE_UNAVAILABLE,
         DomainError::Internal { .. } => StatusCode::INTERNAL_SERVER_ERROR,
     }
 }
@@ -115,7 +135,7 @@ fn log(error: &HttpError, status: StatusCode, body: &ErrorResponse) {
             HttpError::Domain(error) => {
                 (error.to_string(), error.source().map(ToString::to_string))
             }
-            HttpError::Status { body, .. } => (body.error.clone(), None),
+            HttpError::Status { .. } | HttpError::Auth(_) => (body.error.clone(), None),
         };
         tracing::error!(
             status = status_code,
@@ -184,14 +204,14 @@ mod tests {
 
     #[test]
     fn maps_not_found_to_404() {
-        let error = DomainError::not_found("Widget", "abc");
+        let error = DomainError::not_found("Widget");
         assert_eq!(status_code(&error), StatusCode::NOT_FOUND);
         assert_eq!(
             json_body(&error),
             json!({
-                "error": "Widget with id 'abc' not found",
+                "error": "Widget not found.",
                 "code": "ENTITY_NOT_FOUND",
-                "details": { "entityName": "Widget", "entityId": "abc" }
+                "details": { "entityName": "Widget" }
             })
         );
     }
