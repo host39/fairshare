@@ -16,7 +16,8 @@ final pushPlatformProvider = Provider<PushPlatform>(
 );
 
 bool _connected(Ref ref) =>
-    ref.watch(sessionProvider).value?.isConnected ?? false;
+    ref.watch(appModeProvider) == AppMode.connected &&
+    (ref.watch(sessionProvider).value?.isConnected ?? false);
 
 /// Devices registered on the server.
 final pushDevicesProvider = FutureProvider<List<PushDevice>>((ref) async {

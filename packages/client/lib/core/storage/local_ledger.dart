@@ -17,6 +17,8 @@ JsonMap profileRecord(Me me) => {
   'notifications': me.notifications.toJson(),
   'gravatar': me.gravatar,
   'role': me.role,
+  'accountId': me.accountId,
+  'encrypted': me.encrypted,
 };
 
 /// Shared access to the on-device ledger. Records are stored in the same
@@ -31,8 +33,12 @@ JsonMap profileRecord(Me me) => {
 /// * activity: `{ id, kind, actorId, groupId, expenseId, data, involved,
 ///   createdAt }`
 class LocalLedger {
-  LocalLedger(this._open, {DateTime Function()? clock})
+  LocalLedger(this._open, {DateTime Function()? clock, this.sealed = false})
     : _clock = clock ?? DateTime.now;
+
+  /// Whether these are the records of an encrypted account, which sync
+  /// through a server and can be shared. Otherwise they stay on the device.
+  final bool sealed;
 
   final Future<Database> Function() _open;
   final DateTime Function() _clock;
@@ -73,7 +79,7 @@ class LocalLedger {
   }) async => {
     ...categories,
     for (final c in await customCategories(client))
-      if (c['deleted'] != true) c['id'] as String,
+      if (c['deleted'] != true && c['shared'] != true) c['id'] as String,
     ?kept,
   };
 
@@ -109,7 +115,8 @@ class LocalLedger {
     'email': person['email'],
     'avatarColor': person['avatarColor'],
     'defaultCurrency': me.defaultCurrency,
-    'status': 'active',
+    // In an encrypted group, people without an account were added by name.
+    'status': sealed && person['account'] != true ? 'placeholder' : 'active',
   };
 
   /// Finds a person by email (case-insensitive) or creates one. Names are
@@ -232,9 +239,10 @@ class LocalLedger {
     String? expenseId,
     Map<String, Object?> data = const {},
     Iterable<String> involved = const [],
+    String? as,
   }) async {
     final me = await this.me(client);
-    final id = newId();
+    final id = as ?? newId();
     await Stores.activity.record(id).put(client, {
       'id': id,
       'kind': kind,
@@ -256,6 +264,9 @@ class LocalLedger {
   /// behind books at most [catchUp] occurrences, and a group series stops
   /// once someone in it has left the group. Returns how many copies were
   /// made.
+  ///
+  /// The ids of copies follow from the series' secret seed, so devices of an
+  /// encrypted group that book the same day make one copy.
   Future<int> runRecurring() async {
     final database = await db;
     var created = 0;
@@ -305,23 +316,29 @@ class LocalLedger {
           }
           for (final (i, date) in step.copyDates.indexed) {
             final last = i == step.copyDates.length - 1;
+            final seed = src['seriesSeed'] as String?;
+            final day = formatDay(date);
+            final copyId = seed == null ? newId() : _uuid.v5(seed, day);
+            if (await Stores.expenses.record(copyId).exists(txn)) continue;
             final copy = {
               ...src,
-              'id': newId(),
-              'date': formatDay(date),
+              'id': copyId,
+              'date': day,
               'recurrence': last ? src['recurrence'] : 'none',
               'nextDate': last ? formatDay(step.copyNext) : null,
               'anchorDay': last ? step.source.anchorDay : null,
               'createdAt': at,
               'updatedAt': at,
               'receiptId': null,
+              'receiptKid': null,
             };
             await Stores.expenses.record(copy['id'] as String).put(txn, copy);
             await record(
               txn,
               'expense.created',
+              as: seed == null ? null : _uuid.v5(seed, '$day activity'),
               groupId: groupId,
-              expenseId: copy['id'] as String,
+              expenseId: copyId,
               data: {
                 'description': copy['description'],
                 'amount': copy['total'],

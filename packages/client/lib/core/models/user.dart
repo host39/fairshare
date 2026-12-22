@@ -205,12 +205,18 @@ class Me extends User {
     this.notifications = const NotificationPrefs(),
     this.gravatar = false,
     this.role = 'user',
+    this.accountId,
+    this.encrypted = false,
   });
 
   factory Me.fromJson(JsonMap json) {
     final user = User.fromJson(json);
+    final account = json['accountId'] as String?;
+    final encrypted = json['encrypted'] == true && account != null;
     return Me(
-      id: user.id,
+      id: encrypted ? account : user.id,
+      accountId: account,
+      encrypted: encrypted,
       email: user.email,
       name: user.name,
       defaultCurrency: user.defaultCurrency,
@@ -235,6 +241,16 @@ class Me extends User {
   /// user, manager or admin.
   final String role;
 
+  /// The account at the server's sign-in; null on this device only.
+  final String? accountId;
+
+  /// End-to-end encryption is on. [id] is then [accountId], which is how
+  /// encrypted records name people.
+  final bool encrypted;
+
+  /// The same person with encryption on.
+  Me get sealed => _copy(id: accountId ?? id, encrypted: accountId != null);
+
   bool get isAdmin => role == 'administrator';
 
   /// Administrators and managers approve people waiting to join.
@@ -258,8 +274,34 @@ class Me extends User {
     NotificationPrefs? notifications,
     bool? gravatar,
     String? role,
+  }) => _copy(
+    name: name,
+    email: email,
+    status: status,
+    defaultCurrency: defaultCurrency,
+    avatarColor: avatarColor,
+    timezone: timezone,
+    notifications: notifications,
+    gravatar: gravatar,
+    role: role,
+  );
+
+  Me _copy({
+    String? id,
+    bool? encrypted,
+    String? name,
+    String? email,
+    String? status,
+    String? defaultCurrency,
+    String? avatarColor,
+    String? timezone,
+    NotificationPrefs? notifications,
+    bool? gravatar,
+    String? role,
   }) => Me(
-    id: id,
+    id: id ?? this.id,
+    accountId: accountId,
+    encrypted: encrypted ?? this.encrypted,
     email: email ?? this.email,
     name: name ?? this.name,
     defaultCurrency: defaultCurrency ?? this.defaultCurrency,

@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:splitspends/core/auth/session.dart';
+import 'package:splitspends/core/routes.dart';
+import 'package:splitspends/core/sealed/providers.dart';
 import 'package:splitspends/core/sync/outbox.dart';
 import 'package:splitspends/core/sync/outbox_sync.dart';
 import 'package:splitspends/core/sync/reachability.dart';
@@ -13,10 +16,15 @@ class SyncBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(appModeProvider) != AppMode.connected) {
+    final mode = ref.watch(appModeProvider);
+    if (mode != AppMode.connected && mode != AppMode.encrypted) {
       return const SizedBox.shrink();
     }
-    final waiting = ref.watch(outboxCountProvider).value ?? 0;
+    final sealed = mode == AppMode.encrypted
+        ? ref.watch(sealedSyncProvider)
+        : const SealedState();
+    final waiting =
+        sealed.waiting + (ref.watch(outboxCountProvider).value ?? 0);
     final stuck = ref.watch(outboxStuckProvider).value ?? const [];
     final online = ref.watch(reachabilityProvider);
     final sync = ref.watch(outboxSyncProvider);
@@ -46,7 +54,7 @@ class SyncBar extends ConsumerWidget {
                         ?.copyWith(color: scheme.onSecondaryContainer),
                   ),
                 ),
-                if (sync.syncing)
+                if (sync.syncing || (sealed.syncing && waiting > 0))
                   const SizedBox.square(
                     dimension: 14,
                     child: CircularProgressIndicator(strokeWidth: 2),
@@ -59,7 +67,14 @@ class SyncBar extends ConsumerWidget {
     );
 
     final Widget child;
-    if (sync.rejected.isNotEmpty) {
+    if (sealed.error != null) {
+      child = bar(
+        Icons.sync_problem_rounded,
+        'Your encrypted data is not syncing. Tap for details.',
+        color: scheme.errorContainer,
+        onTap: () => context.push(Routes.encryption),
+      );
+    } else if (sync.rejected.isNotEmpty) {
       child = bar(
         Icons.sync_problem_rounded,
         '${sync.rejected.length} change${sync.rejected.length == 1 ? '' : 's'} '
@@ -80,7 +95,9 @@ class SyncBar extends ConsumerWidget {
         online ? Icons.cloud_upload_rounded : Icons.cloud_off_rounded,
         '$waiting change${waiting == 1 ? '' : 's'} waiting to sync'
         '${online ? '' : ' · offline'}',
-        onTap: () => ref.read(outboxSyncProvider.notifier).retry(),
+        onTap: () => mode == AppMode.encrypted
+            ? ref.read(sealedSyncProvider.notifier).sync()
+            : ref.read(outboxSyncProvider.notifier).retry(),
       );
     } else if (!online) {
       child = bar(Icons.cloud_off_rounded, 'Offline · showing saved data');

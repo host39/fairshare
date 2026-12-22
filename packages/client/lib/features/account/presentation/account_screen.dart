@@ -28,7 +28,8 @@ class AccountScreen extends ConsumerWidget {
     if (me == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    final local = session?.isLocal ?? false;
+    final mode = ref.watch(appModeProvider);
+    final local = mode == AppMode.local;
     return Scaffold(
       appBar: AppBar(title: const Text('Account')),
       body: ListView(
@@ -43,8 +44,13 @@ class AccountScreen extends ConsumerWidget {
                 if (local)
                   const _LocalSection()
                 else ...[
-                  _NotificationsSection(me: me),
-                  const _DevelopersSection(),
+                  const _PrivacySection(),
+                  if (mode == AppMode.encrypted)
+                    const LocalCopyCard()
+                  else ...[
+                    _NotificationsSection(me: me),
+                    const _DevelopersSection(),
+                  ],
                   _SessionSection(server: session?.serverUrl ?? ''),
                 ],
               ],
@@ -265,6 +271,34 @@ class _LocalSection extends StatelessWidget {
           subtitle: Text(
             PushView.resolve(connected: false, serverEnabled: false).message,
           ),
+        ),
+      ],
+    );
+  }
+}
+
+/// End-to-end encryption of the account.
+class _PrivacySection extends ConsumerWidget {
+  const _PrivacySection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final on = ref.watch(appModeProvider) == AppMode.encrypted;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SectionHeader('Privacy'),
+        ListTile(
+          key: const Key('encryption'),
+          leading: Icon(on ? Icons.lock_rounded : Icons.lock_open_rounded),
+          title: const Text('End-to-end encryption'),
+          subtitle: Text(
+            on
+                ? 'On. The server cannot read your expenses.'
+                : 'Off. Whoever runs the server can read your expenses.',
+          ),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => context.push(Routes.encryption),
         ),
       ],
     );

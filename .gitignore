@@ -46,3 +46,6 @@ deploy/backups/
 # Claude Code personal overrides
 CLAUDE.local.md
 .claude/settings.local.json
+
+# Built by scripts/build-vault.sh
+apps/web/web/vault.wasm

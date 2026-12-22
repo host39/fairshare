@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:splitspends/core/auth/session.dart';
 import 'package:splitspends/features/invites/domain/invite.dart';
-import 'package:splitspends/features/invites/presentation/join_screen.dart';
+import 'package:splitspends/features/invites/presentation/join_state.dart';
 
 const _token = 'k3V9xQ2mN8pL4rT7wY1zA6bC0dE5fG8hJ2kM4nP6qR8';
 
@@ -28,6 +28,15 @@ void main() {
         );
       },
     );
+
+    test('reads whose key guards an encrypted group', () {
+      final link = JoinLink.parse(
+        'https://split.example.com/join/abcdefghijklmnopqrstuvwxyz'
+        '#from=ada&code=123',
+      )!;
+      expect((link.manager, link.code), ('ada', '123'));
+      expect(link.server, 'https://split.example.com');
+    });
 
     test('accepts plain http only on the local network', () {
       expect(JoinLink.parse('http://evil.example/join/$_token'), isNull);

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Writes the licence texts of the Rust standard library and of every crate linked into the server
-# and the MCP program. Their licences ask for these notices to travel with the binaries, so the
+# Writes the licence texts of the Rust standard library and of every crate linked into the server,
+# the MCP program and the apps. Their licences ask for these notices to travel with the binaries, so the
 # release archives and the container image include the file.
 #
 # Usage, from the repository root (TARGET picks another platform than this one):
@@ -30,7 +30,7 @@ texts() {
 
 # One line per crate: name, version, licence, repository.
 crates=$(cargo tree --locked --target "$target" -e normal --prefix none \
-	-p fairshare-api -p fairshare-mcp-stdio -f '{p}|{l}|{r}' |
+	-p fairshare-api -p fairshare-mcp-stdio -p fairshare-vault -f '{p}|{l}|{r}' |
 	sed -e 's/ (\*)$//' -e 's/ (proc-macro)//' | grep -v -e '(/' -e '^$' | sort -u)
 
 {

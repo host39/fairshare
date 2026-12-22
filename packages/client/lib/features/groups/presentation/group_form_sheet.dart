@@ -176,9 +176,13 @@ class _NewGroupSheetState extends ConsumerState<_NewGroupSheet> {
             onEditingComplete: _addPerson,
             decoration: InputDecoration(
               labelText: 'Add people by name or email',
-              helperText: ref.watch(appModeProvider) == AppMode.local
-                  ? 'Names are enough. You can add more later.'
-                  : 'People with an email get an invite. Add others by name.',
+              helperText: switch (ref.watch(appModeProvider)) {
+                AppMode.connected =>
+                  'People with an email get an invite. Add others by name.',
+                AppMode.encrypted =>
+                  'Names are enough. Invite people with a link later.',
+                _ => 'Names are enough. You can add more later.',
+              },
               suffixIcon: IconButton(
                 icon: const Icon(Icons.add_rounded),
                 onPressed: _addPerson,

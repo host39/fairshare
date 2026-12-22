@@ -175,7 +175,7 @@ class _DetailsSectionState extends ConsumerState<DetailsSection> {
                   ),
                 ),
               ),
-              if (ref.watch(appModeProvider) == AppMode.connected)
+              if (ref.watch(appModeProvider) != AppMode.local)
                 ActionChip(
                   avatar: _uploading
                       ? const SizedBox.square(

@@ -2,7 +2,7 @@
 
 Someone can encrypt their account so that only their own devices, and the people in their groups, can read their expenses. The server keeps what it cannot read. Why it works this way is in [ADR-012](adr/012-end-to-end-encryption.md), the routes are in the [API contract](API.md#encrypted-accounts).
 
-The server side is built. The app does not offer it yet.
+It is off until the person turns it on in **Account**, under **End-to-end encryption**.
 
 ## Keys
 
@@ -14,6 +14,8 @@ All cryptography and every key come from [RSAuth](https://github.com/atb00ker/rs
 | A group's key | The group's records and receipts | The devices of its members |
 
 Nobody can recover an account after its passphrase and recovery key are both lost.
+
+A phone keeps the account's key in its secret store (Android Keystore, iOS Keychain) and an encrypted copy of the records, so it also works offline. A browser has no such place: the key and the records stay in memory, and the person enters the passphrase after each reload.
 
 ## What the Server Stores
 
@@ -34,15 +36,35 @@ A **space** is a set of records that share one key: one for each encrypted accou
 
 This is refused while the person shares a current group with another account or has a balance with one: the others could no longer read it. Expenses outside groups that are settled stay readable for the other accounts in them.
 
+The people of the account's groups become names, also those who had an account. Someone who joins later can take over one of these names, with its expenses.
+
+An app that is closed in the middle leaves a vault without a switch. The account is still readable then, and the Encryption screen offers to finish or to start over.
+
 Turning it off goes the other way with `POST /encryption/off`, and the vault is deleted last. It is refused while someone else is in an encrypted group of the account.
 
 ## Groups
 
-1. A manager makes a link. The person who opens it asks to join, and the group's managers see the request.
-2. The two compare the codes of their keys. This is what stops a dishonest server from handing out a key of its own.
-3. The manager's device gives the new member the group's key. The member can then read the group's history.
+Every member manages the group, as in groups that are not encrypted.
+
+1. A member makes a link. The part after its `#`, which browsers do not send to the server, holds the code of the member's key. The app of whoever opens the link compares it with the key the server gives out, and then asks to join.
+2. The two compare the code of the new person's key, in person or on a call. This is what stops a dishonest server from handing out a key of its own.
+3. The member's device gives the new member the group's key. The member can then read the group's history.
 
 Removing someone, or their leaving, gives the group a new key. They keep what they already read, and the server refuses to give them anything else.
+
+## Syncing
+
+Each device keeps the last version it had from the server next to its own. It sends what differs, and the server refuses a record that changed in between. The device then merges the two and tries again: for a group both changes stay, for anything else the later one, and a deletion always wins. The app syncs on start, after each change and every 30 seconds.
+
+When a server says that an encrypted account is not encrypted, the app does not believe it. Turning encryption off leaves a proof for the other devices. Without it, the app asks the person and sends nothing until they answer.
+
+## Limits
+
+- Members trust each other's devices. A changed app could write a comment in another member's name, and only the server's record of who wrote it would tell.
+- Expenses of groups that the person left before turning encryption on stay with those groups.
+- Deleted expenses do not come back when encryption is turned off.
+- The account's key cannot be replaced. After losing an unlocked device, turn encryption off and on again.
+- A group's only member with an account cannot leave it, because nobody could open it any more. They can archive or delete it.
 
 ## What Is Not Available
 
@@ -50,3 +72,4 @@ Removing someone, or their leaving, gives the group a new key. They keep what th
 - Receipt reading and drafts with AI.
 - Assistants (MCP) and access tokens.
 - Sharing with people whose account is not encrypted.
+- Uploading data from on-device mode into an encrypted account.

@@ -88,7 +88,7 @@ class _RemindButtonState extends ConsumerState<RemindButton> {
 
   @override
   Widget build(BuildContext context) {
-    final local = ref.watch(appModeProvider) == AppMode.local;
+    final local = ref.watch(appModeProvider) != AppMode.connected;
     final reachable = local || widget.user.email != null;
     final String tip;
     if (!reachable) {

@@ -1,9 +1,9 @@
-.PHONY: help install setup dev dev-api dev-web run-api migrate seed migrations test test-server test-bruno audit check app-check app-e2e fmt brand build web-build apk docker clean
+.PHONY: help install setup dev dev-api dev-web run-api migrate seed migrations test test-server test-bruno audit check app-check app-e2e fmt brand build vault web-build apk docker clean
 
 .DEFAULT_GOAL := help
 
 WITH_API_ENV := bash scripts/with-env.sh apps/api/.env.local
-DART_MEMBERS := packages/ledger packages/client apps/apk apps/ios apps/web
+DART_MEMBERS := packages/ledger packages/vault packages/client apps/apk apps/ios apps/web
 
 help:
 	@echo "Server"
@@ -23,6 +23,7 @@ help:
 	@echo "  app-check    Format, analyze and test the Flutter packages"
 	@echo "  app-e2e      The app against a server it starts (needs Postgres)"
 	@echo "  dev-web      The web app against the local API"
+	@echo "  vault        Build the encryption module of the web app"
 	@echo "  web-build    Build the web app into apps/web/build/web"
 	@echo "  apk          Build the Android app into apps/apk/build"
 	@echo "Both"
@@ -48,7 +49,7 @@ dev-api:
 	pnpm db:start
 	$(MAKE) --no-print-directory run-api
 
-dev-web:
+dev-web: vault
 	cd apps/web && flutter run -d web-server --web-port 4000 --dart-define=SPLITSPENDS_URL=http://localhost:3000
 
 run-api:
@@ -94,6 +95,7 @@ app-check:
 	for member in $(DART_MEMBERS); do (cd $$member && flutter analyze) || exit 1; done
 	scripts/fonts/fallback.sh check
 	cd packages/ledger && dart test -p vm,node
+	cd packages/vault && dart test
 	cd packages/client && flutter test
 
 app-e2e:
@@ -110,8 +112,12 @@ brand:
 build:
 	cargo build --release --locked -p fairshare-api -p fairshare-mcp-stdio -p fairshare-database
 
-web-build:
+web-build: vault
 	cd apps/web && flutter build web --release --no-web-resources-cdn
+
+# The encryption module of the web app. Phones and tests build theirs by themselves.
+vault:
+	bash scripts/build-vault.sh
 
 apk:
 	cd apps/apk && flutter build apk --release

@@ -8,11 +8,11 @@ import 'package:splitspends/features/sync/data/import_service.dart';
 /// Uploads on-device data to an account.
 final importServiceProvider = Provider<ImportService>(
   (ref) => ImportService(
-    ref.watch(localLedgerProvider),
+    ref.watch(deviceLedgerProvider),
     ref.read(httpClientProvider),
   ),
 );
 
 final backupServiceProvider = Provider<BackupService>(
-  (ref) => BackupService(ref.watch(localLedgerProvider)),
+  (ref) => BackupService(ref.watch(deviceLedgerProvider)),
 );

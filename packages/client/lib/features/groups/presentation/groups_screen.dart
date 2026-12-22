@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:splitspends/core/widgets/pull_to_refresh.dart';
 import 'package:splitspends/core/widgets/layout.dart';
 import 'package:splitspends/core/widgets/states.dart';
+import 'package:splitspends/features/encryption/presentation/joining_groups.dart';
 import 'package:splitspends/features/groups/domain/group.dart';
 import 'package:splitspends/features/groups/presentation/detail/group_detail_screen.dart';
 import 'package:splitspends/features/groups/presentation/group_card.dart';
@@ -80,7 +82,7 @@ class _GroupsListState extends ConsumerState<_GroupsList> {
           ),
         ],
       ),
-      body: RefreshIndicator(
+      body: PullToRefresh(
         onRefresh: () async {
           ref.invalidate(groupsProvider);
           ref.invalidate(archivedGroupsProvider);
@@ -92,6 +94,7 @@ class _GroupsListState extends ConsumerState<_GroupsList> {
           data: (items) => items.isEmpty && !_showArchived
               ? ListView(
                   children: [
+                    const JoiningGroups(),
                     const SizedBox(height: 60),
                     EmptyState(
                       icon: Icons.groups_rounded,
@@ -121,6 +124,7 @@ class _GroupsListState extends ConsumerState<_GroupsList> {
               : ListView(
                   padding: const EdgeInsets.only(bottom: 96),
                   children: [
+                    const JoiningGroups(),
                     for (final g in items)
                       GroupListTile(
                         group: g,

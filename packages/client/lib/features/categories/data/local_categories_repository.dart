@@ -25,7 +25,7 @@ class LocalCategoriesRepository implements CategoriesRepository {
     group: (c['group'] as String?) ?? generalCategory.group,
     icon: c['icon'] as String?,
     custom: true,
-    mine: true,
+    mine: c['shared'] != true,
   );
 
   List<String> get _groups => CategoryCatalog(localConfig.categories).groups;
@@ -69,7 +69,7 @@ class LocalCategoriesRepository implements CategoriesRepository {
       final existing = await Stores.categories.record(id).get(txn);
       if (existing != null) return _view(existing);
       final live = (await _ledger.customCategories(txn))
-          .where((c) => c['deleted'] != true)
+          .where((c) => c['deleted'] != true && c['shared'] != true)
           .length;
       if (live >= maxCategories) {
         throw const ApiError.conflict(
@@ -93,7 +93,7 @@ class LocalCategoriesRepository implements CategoriesRepository {
 
   Future<JsonMap> _live(DatabaseClient txn, String id) async {
     final c = await Stores.categories.record(id).get(txn);
-    if (c == null || c['deleted'] == true) {
+    if (c == null || c['deleted'] == true || c['shared'] == true) {
       throw ApiError.notFound('Category');
     }
     return c;

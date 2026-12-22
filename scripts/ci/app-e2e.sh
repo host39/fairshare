@@ -44,4 +44,4 @@ for _ in $(seq 60); do
 done
 curl -sf "$SPLITSPENDS_E2E_URL/health/ready" >/dev/null || { cat "$work/server.log"; exit 1; }
 
-(cd packages/client && flutter test test/e2e) || { tail -50 "$work/server.log"; exit 1; }
+(cd packages/client && flutter test --concurrency=1 test/e2e) || { tail -50 "$work/server.log"; exit 1; }

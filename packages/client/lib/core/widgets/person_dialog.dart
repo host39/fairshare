@@ -78,14 +78,19 @@ class _PersonDialogState extends ConsumerState<_PersonDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final local = ref.watch(appModeProvider) == AppMode.local;
-    final hint = widget.emailOnly
-        ? (local
-              ? 'Saved on this device; used to match them if you connect to a server later.'
-              : 'We will email them an invite to join.')
-        : (local
-              ? 'Email is optional. It helps match people if you connect to a server later.'
-              : 'Add by name; add their email later to invite them.');
+    final hint = switch (ref.watch(appModeProvider)) {
+      AppMode.connected =>
+        widget.emailOnly
+            ? 'We will email them an invite to join.'
+            : 'Add by name; add their email later to invite them.',
+      AppMode.encrypted =>
+        'The email is only a note, encrypted like the rest. To let people '
+            'see a group, invite them with a link in its settings.',
+      _ =>
+        widget.emailOnly
+            ? 'Saved on this device; used to match them if you connect to a server later.'
+            : 'Email is optional. It helps match people if you connect to a server later.',
+    };
     return AlertDialog(
       title: Text(widget.title),
       content: SizedBox(

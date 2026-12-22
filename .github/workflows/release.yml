@@ -105,6 +105,9 @@ jobs:
           flutter-version: ${{ needs.version.outputs.flutter }}
           channel: stable
       - run: flutter pub get --enforce-lockfile
+      - run: scripts/build-vault.sh
+      # For everything Rust in this release, also in the apps.
+      - run: mkdir -p dist && cargo fetch --locked && scripts/release/notices.sh dist/THIRD_PARTY_NOTICES.txt
       - name: Build and package
         env:
           TAG: ${{ needs.version.outputs.tag }}
@@ -140,6 +143,7 @@ jobs:
           flutter-version: ${{ needs.version.outputs.flutter }}
           channel: stable
       - run: flutter pub get --enforce-lockfile
+      - run: rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
       - name: Build
         # Without the signing secrets the APK is signed with a debug key the
         # runner generates afresh, so it cannot update an earlier install; the
@@ -222,6 +226,7 @@ jobs:
           flutter-version: ${{ needs.version.outputs.flutter }}
           channel: stable
       - run: flutter pub get --enforce-lockfile
+      - run: rustup target add aarch64-apple-ios
       - name: Build an unsigned IPA
         # Installing needs your own signing (Xcode, AltStore, Sideloadly) until
         # the project has an Apple Developer account in CI.

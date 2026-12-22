@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:splitspends/core/auth/session.dart';
+import 'package:splitspends/core/sealed/providers.dart';
 import 'package:splitspends/core/sync/outbox_sync.dart';
 import 'package:splitspends/features/push/presentation/providers.dart';
 
@@ -10,13 +11,20 @@ import 'package:splitspends/features/push/presentation/providers.dart';
 /// server ends the session instead, push stops on this device through
 /// pushSignOutProvider.
 Future<void> signOut(BuildContext context, WidgetRef ref) async {
-  final waiting = (await ref.read(outboxProvider).pending()).length;
+  final encrypted = ref.read(appModeProvider) == AppMode.encrypted;
+  final waiting = encrypted
+      ? await ref.read(sealedAccountProvider).waiting()
+      : (await ref.read(outboxProvider).pending()).length;
   if (!context.mounted) return;
   if (waiting > 0 && !await _confirm(context, waiting)) return;
+  final session = ref.read(sessionProvider.notifier);
   // This device should stop getting the account's notifications; the
   // server is told while the session still works.
   await ref.read(pushActionsProvider).forget();
-  await ref.read(sessionProvider.notifier).signOut();
+  if (encrypted) {
+    await ref.read(sealedAccountProvider).forget(encrypted: true);
+  }
+  await session.signOut();
 }
 
 Future<bool> _confirm(BuildContext context, int waiting) async {
