@@ -14,6 +14,7 @@ pub mod groups;
 pub mod health;
 pub mod invites;
 pub mod join;
+pub mod mcp;
 pub mod push;
 pub mod query;
 pub mod receipts;

@@ -1,0 +1,29 @@
+[package]
+name = "fairshare-mcp"
+description = "The MCP tools: they call Fairshare's HTTP API with the caller's own token."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+async-trait = { workspace = true }
+fairshare-contracts = { workspace = true }
+# Only `shared::money`: the currencies and exact amounts.
+fairshare-core = { workspace = true }
+futures-util = { workspace = true }
+http = { workspace = true }
+rmcp = { workspace = true, features = ["schemars", "server"] }
+schemars = { workspace = true, features = ["derive", "std", "uuid1"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true, features = ["serde"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt"] }
+
+[lints]
+workspace = true

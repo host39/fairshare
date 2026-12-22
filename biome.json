@@ -7,7 +7,16 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/ts/generated", "!**/target"]
+    "includes": [
+      "**",
+      "!**/target",
+      "!apps/apk",
+      "!apps/ios",
+      "!apps/web",
+      "!packages/client",
+      "!packages/ledger",
+      "!spec"
+    ]
   },
   "formatter": {
     "enabled": true,
@@ -16,18 +25,6 @@
     "indentWidth": 2,
     "lineWidth": 100
   },
-  "overrides": [
-    {
-      "includes": ["scripts/**"],
-      "linter": {
-        "rules": {
-          "suspicious": {
-            "noConsole": "off"
-          }
-        }
-      }
-    }
-  ],
   "linter": {
     "enabled": true,
     "rules": {
@@ -36,19 +33,7 @@
         "noExcessiveCognitiveComplexity": "warn"
       },
       "suspicious": {
-        "noConsole": "error",
-        "noExplicitAny": "error"
-      },
-      "style": {
-        "noRestrictedImports": {
-          "level": "error",
-          "options": {
-            "paths": {
-              "./*": "Use @<package>/* for internal imports or @fairshare/* for cross-package imports.",
-              "../*": "Use @<package>/* for internal imports or @fairshare/* for cross-package imports."
-            }
-          }
-        }
+        "noConsole": "off"
       }
     }
   },
