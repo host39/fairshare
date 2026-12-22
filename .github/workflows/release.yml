@@ -212,9 +212,11 @@ jobs:
           name: release-android
           path: dist/*
 
+  # Off until work on the iOS app starts: set the repository variable `IOS_BUILDS` to `true` to turn it on.
   ios:
     name: ios (unsigned)
     needs: [version, ci]
+    if: vars.IOS_BUILDS == 'true'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -302,6 +304,8 @@ jobs:
   release:
     name: publish
     needs: [version, ci, server, web, android, ios, docker]
+    # Publish when the iOS job is skipped, but not when any job failed.
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -338,6 +342,7 @@ jobs:
             -e "s|{{APK}}|${apk}|g" -e "s|{{APK_NOTE}}|${apk_note}|g" \
             -e "s|{{IMAGE}}|${name}:${TAG}|g" -e "s|{{IMAGE_DIGEST}}|${name}@${DIGEST}|g" \
             .github/release-notes.md > notes.md
+          [ -e "dist/splitspends-ios-${TAG}-unsigned.ipa" ] || sed -i '/-unsigned\.ipa/d' notes.md
       # A signed attestation that this workflow built every file; checksums
       # alone cannot show that, since they are published next to the files.
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2

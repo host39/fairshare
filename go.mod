@@ -1,6 +1,6 @@
 module github.com/Hostworthy/SplitSpends
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/SherClockHolmes/webpush-go v1.4.0
@@ -11,7 +11,7 @@ require (
 	github.com/modelcontextprotocol/go-sdk v1.8.0
 	github.com/pressly/goose/v3 v3.30.1
 	github.com/wneessen/go-mail v0.8.2
-	golang.org/x/net v0.62.0
+	golang.org/x/net v0.64.0
 )
 
 require (
@@ -55,7 +55,7 @@ require (
 	go.uber.org/multierr v1.11.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	go.yaml.in/yaml/v4 v4.0.0-rc.2 // indirect
-	golang.org/x/crypto v0.59.0 // indirect
+	golang.org/x/crypto v0.60.0 // indirect
 	golang.org/x/oauth2 v0.35.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
