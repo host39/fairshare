@@ -9,6 +9,12 @@ updates:
     groups:
       rust-dependencies:
         patterns: ["*"]
+    ignore:
+      # RSAuth and utoipa support only jiff 0.2.
+      - dependency-name: jiff
+        update-types: [version-update:semver-major]
+      - dependency-name: jiff-sqlx
+        update-types: [version-update:semver-major]
 
   # One entry for the whole pub workspace: pubspec.lock lives at the root.
   - package-ecosystem: pub

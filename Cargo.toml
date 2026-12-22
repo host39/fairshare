@@ -46,7 +46,7 @@ async-trait = "0.1.89"
 # Web Push encryption and signatures, from the library rustls already uses.
 aws-lc-rs = "1.20.0"
 axum = "0.8.9"
-base64 = "0.22.1"
+base64 = "0.23.1"
 futures-util = { version = "0.3.34", default-features = false, features = ["std", "async-await"] }
 getrandom = { version = "0.4.3", features = ["std"] }
 http = "1.6.0"
