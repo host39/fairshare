@@ -376,7 +376,8 @@ Every AI request is billed to the host, so `POST /receipts/{receiptId}/scan` and
   "people": [{ "id": "uuid", "name": "Sam", "email": "sam@x.com" /* optional */ }],
   "groups": [{ "id": "uuid", "name": "Camping", "kind": "trip", "defaultCurrency": "EUR",
                "simplifyDebts": true, "emoji": "⛺", "color": "#00897B", "archived": false,
-               "memberIds": ["uuid"] }],
+               "memberIds": ["uuid"],
+               "formerMemberIds": ["uuid"] /* optional: people who left and are in its expenses */ }],
   "categories": [{ "id": "custom.<uuid>", "name": "Climbing", "icon": "fitness_center",
                    "group": "Entertainment", "deleted": false }],     // optional
   "expenses": [{ "id": "uuid", "kind": "expense" | "payment", ...ExpenseInput }] }

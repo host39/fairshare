@@ -12,15 +12,17 @@ use crate::support::{ALL, TestResult, World, even, filter, named};
 
 /// A device with a group Trip shared with Dan, and one dinner in a category of its own.
 fn bundle() -> Bundle {
-    let (me, dan, trip) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
+    let [me, dan, eve, trip] = [(); 4].map(|()| Uuid::new_v4());
     let plants = format!("custom.{}", Uuid::new_v4());
     Bundle {
         me,
-        people: vec![ImportPerson {
-            id: dan,
-            name: "Dan".to_owned(),
-            email: String::new(),
-        }],
+        people: [(dan, "Dan"), (eve, "Eve")]
+            .map(|(id, name)| ImportPerson {
+                id,
+                name: name.to_owned(),
+                email: String::new(),
+            })
+            .to_vec(),
         categories: vec![ImportCategory {
             input: CategoryInput {
                 id: Some(plants.clone()),
@@ -33,13 +35,14 @@ fn bundle() -> Bundle {
             id: trip,
             patch: named("Trip"),
             members: vec![me, dan],
+            former: vec![eve],
         }],
         expenses: vec![ImportExpense {
             kind: Kind::Expense,
             input: ExpenseInput {
                 id: Some(Uuid::new_v4()),
                 category: plants,
-                ..even(Some(trip), me, &[me, dan])
+                ..even(Some(trip), me, &[me, dan, eve])
             },
         }],
         comments: Vec::new(),
@@ -59,8 +62,9 @@ async fn a_device_brings_its_history(pool: PgPool) -> TestResult {
     }
     assert!(world.outbox.take().is_empty());
     let list = world.expenses.list(&filter(cara)).await?;
-    assert_eq!((list.total, list.items[0].shares[0].owed), (1, 5000));
-    assert_eq!(world.groups.list(cara, false, ALL).await?.total, 1);
+    assert_eq!((list.total, list.items[0].shares.len()), (1, 3));
+    let groups = world.groups.list(cara, false, ALL).await?;
+    assert_eq!((groups.total, groups.items[0].people.len()), (1, 2));
     let categories = world.categories.list(cara, ALL).await?.items;
     assert!(categories.iter().all(|category| category.owner.is_none()));
     Ok(())
