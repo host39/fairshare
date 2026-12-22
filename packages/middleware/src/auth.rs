@@ -1,0 +1,244 @@
+//! The RSAuth adapter: who is calling, and the accounts behind people.
+//!
+//! RSAuth serves sign-in, sessions, tokens and account administration at `/api/auth`. The routes at
+//! `/api/v1` sit behind [`authenticate`], which takes a session or a personal access token and puts
+//! a [`Caller`] into the request. Apart from the composition root, nothing else names RSAuth.
+
+use std::collections::HashSet;
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use axum::extract::{FromRequestParts, Request, State};
+use axum::http::Method;
+use axum::http::header::AUTHORIZATION;
+use axum::http::request::Parts;
+use axum::middleware::Next;
+use axum::response::Response;
+use fairshare_core::domains::person::{Account, PersonService};
+use fairshare_core::domains::signup::{SignupService, Staff};
+use fairshare_core::ports::accounts::Accounts;
+use fairshare_core::{DomainError, DomainResult};
+use rsauth::{
+    ACCESS_TOKEN_PREFIX, AuthError, Principal, Role, RsAuth, Scope, User, UserId, bearer,
+};
+use uuid::Uuid;
+
+use crate::error_handler::HttpError;
+
+/// The person making a request. Read from the database every time, so a disabled account, an ended
+/// session or a revoked token loses access at once.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Caller {
+    pub person: Uuid,
+    pub account: Uuid,
+    /// Missing for a personal access token.
+    pub session: Option<Uuid>,
+    role: Role,
+}
+
+impl Caller {
+    pub fn staff(&self) -> Staff {
+        Staff {
+            person: self.person,
+            is_administrator: self.role == Role::Administrator,
+            is_manager: self.role == Role::Manager,
+        }
+    }
+
+    pub fn role(&self) -> &'static str {
+        self.role.as_str()
+    }
+}
+
+impl<S: Send + Sync> FromRequestParts<S> for Caller {
+    type Rejection = HttpError;
+
+    async fn from_request_parts(parts: &mut Parts, _: &S) -> Result<Self, Self::Rejection> {
+        parts.extensions.get::<Self>().copied().ok_or_else(|| {
+            DomainError::internal("middleware.auth.missing", "no caller on this route").into()
+        })
+    }
+}
+
+/// What the guards need.
+#[derive(Clone)]
+pub struct Gate {
+    pub auth: RsAuth,
+    pub accounts: Arc<AuthAccounts>,
+    pub people: PersonService,
+    pub signup: SignupService,
+}
+
+impl Gate {
+    async fn principal(&self, request: &Request) -> Result<Principal, AuthError> {
+        let token = request
+            .headers()
+            .get(AUTHORIZATION)
+            .and_then(|value| value.to_str().ok())
+            .and_then(bearer)
+            .ok_or(AuthError::Unauthorized)?;
+        if token.starts_with(ACCESS_TOKEN_PREFIX) {
+            let scope = match *request.method() {
+                Method::GET | Method::HEAD => Scope::Read,
+                _ => Scope::Write,
+            };
+            let tokens = self.auth.access_tokens().ok_or(AuthError::Unauthorized)?;
+            return tokens.verify(token, scope).await;
+        }
+        self.auth.service().identify(token).await
+    }
+
+    async fn caller(&self, request: &Request) -> Result<Caller, HttpError> {
+        let principal = self.principal(request).await?;
+        if principal.pending {
+            return Err(AuthError::AccountPending.into());
+        }
+        let account = principal.user_id.as_uuid();
+        let person = match self.people.by_account(account).await? {
+            Some(person) => person,
+            None => {
+                let account = self.accounts.account(account).await?;
+                self.signup.enroll(&account).await?
+            }
+        };
+        Ok(Caller {
+            person: person.id,
+            account,
+            session: principal.session_id.map(|id| id.as_uuid()),
+            role: principal.role,
+        })
+    }
+}
+
+/// Lets a signed-in person through, with a session or a personal access token.
+pub async fn authenticate(
+    State(gate): State<Gate>,
+    mut request: Request,
+    next: Next,
+) -> Result<Response, HttpError> {
+    let caller = gate.caller(&request).await?;
+    request.extensions_mut().insert(caller);
+    Ok(next.run(request).await)
+}
+
+/// Keeps personal access tokens out of a route behind [`authenticate`]: a token never manages the
+/// host or registers devices.
+pub async fn sessions_only(
+    caller: Caller,
+    request: Request,
+    next: Next,
+) -> Result<Response, HttpError> {
+    if caller.session.is_none() {
+        return Err(
+            DomainError::forbidden("Access tokens cannot do this. Sign in instead.").into(),
+        );
+    }
+    Ok(next.run(request).await)
+}
+
+/// Lets a signed-in account through that may still wait for approval, and hands its id on as
+/// [`Applicant`].
+pub async fn admit(
+    State(gate): State<Gate>,
+    mut request: Request,
+    next: Next,
+) -> Result<Response, HttpError> {
+    let principal = gate.principal(&request).await?;
+    if principal.access.is_some() {
+        return Err(AuthError::Unauthorized.into());
+    }
+    request.extensions_mut().insert(Applicant {
+        account: principal.user_id.as_uuid(),
+        is_pending: principal.pending,
+        role: principal.role.as_str(),
+    });
+    Ok(next.run(request).await)
+}
+
+/// An account that may still wait for approval.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Applicant {
+    pub account: Uuid,
+    pub is_pending: bool,
+    pub role: &'static str,
+}
+
+impl<S: Send + Sync> FromRequestParts<S> for Applicant {
+    type Rejection = HttpError;
+
+    async fn from_request_parts(parts: &mut Parts, _: &S) -> Result<Self, Self::Rejection> {
+        parts.extensions.get::<Self>().copied().ok_or_else(|| {
+            DomainError::internal("middleware.auth.missing", "no applicant on this route").into()
+        })
+    }
+}
+
+/// RSAuth's accounts, as the domain sees them.
+#[derive(Clone)]
+pub struct AuthAccounts(RsAuth);
+
+impl AuthAccounts {
+    pub fn new(auth: RsAuth) -> Self {
+        Self(auth)
+    }
+
+    pub async fn account(&self, id: Uuid) -> DomainResult<Account> {
+        let user = self
+            .0
+            .service()
+            .user(UserId::from(id))
+            .await
+            .map_err(broken)?
+            .ok_or_else(|| DomainError::not_found("Account"))?;
+        Ok(Account {
+            id,
+            email: user.verified_email().map(ToString::to_string),
+            name: user.display_name.to_string(),
+        })
+    }
+
+    async fn matching(
+        &self,
+        accounts: &[Uuid],
+        wanted: impl Fn(&User) -> bool,
+    ) -> DomainResult<HashSet<Uuid>> {
+        let ids: Vec<UserId> = accounts.iter().copied().map(UserId::from).collect();
+        let users = self.0.service().users(&ids).await.map_err(broken)?;
+        Ok(users
+            .iter()
+            .filter(|user| wanted(user))
+            .map(|user| user.id.as_uuid())
+            .collect())
+    }
+}
+
+fn broken(error: AuthError) -> DomainError {
+    DomainError::internal("middleware.accounts.failed", error)
+}
+
+#[async_trait]
+impl Accounts for AuthAccounts {
+    async fn active(&self, accounts: &[Uuid]) -> DomainResult<HashSet<Uuid>> {
+        self.matching(accounts, User::is_active).await
+    }
+
+    async fn approve(&self, account: Uuid) -> DomainResult<()> {
+        match self.0.service().approve(UserId::from(account)).await {
+            Ok(_) => Ok(()),
+            Err(AuthError::NotFound { .. }) => Err(DomainError::not_found("Account")),
+            Err(error) => Err(broken(error)),
+        }
+    }
+
+    async fn reject(&self, account: Uuid) -> DomainResult<()> {
+        match self.0.service().reject(UserId::from(account)).await {
+            Ok(()) | Err(AuthError::NotFound { .. }) => Ok(()),
+            Err(error) => Err(broken(error)),
+        }
+    }
+
+    async fn staff(&self, accounts: &[Uuid]) -> DomainResult<HashSet<Uuid>> {
+        self.matching(accounts, |user| user.is_active() && user.role > Role::User)
+            .await
+    }
+}

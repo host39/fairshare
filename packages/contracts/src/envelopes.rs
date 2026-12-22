@@ -5,7 +5,6 @@ use utoipa::ToSchema;
 
 /// `200` list response: `{ items, total }`.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, ToSchema)]
-#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "camelCase")]
 pub struct ListResponse<T> {
     pub items: Vec<T>,
@@ -15,7 +14,6 @@ pub struct ListResponse<T> {
 /// `200`/`201` details or action response: `{ data }`. Use `DetailsResponse<Option<T>>` when
 /// absence is valid; it serializes as `{ data: null }`.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, ToSchema)]
-#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "camelCase")]
 pub struct DetailsResponse<T> {
     pub data: T,

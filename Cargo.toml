@@ -1,12 +1,23 @@
 [workspace]
 resolver = "3"
 # Listed one by one: `packages/client` and `packages/ledger` are Dart packages (`pubspec.yaml`).
-members = ["packages/core", "packages/database", "packages/logger"]
+members = [
+  #"apps/api",
+  #"apps/mcp",
+  "packages/contracts",
+  "packages/core",
+  "packages/database",
+  "packages/logger",
+  "packages/middleware",
+  #"packages/notifications",
+  #"packages/providers",
+  #"packages/storage",
+]
 
 [workspace.package]
 version = "0.0.0"
 edition = "2024"
-rust-version = "1.94"
+rust-version = "1.94.1"
 publish = false
 license = "PolyForm-Noncommercial-1.0.0"
 
@@ -24,7 +35,7 @@ fairshare-storage = { path = "packages/storage" }
 
 # Authentication (https://github.com/atb00ker/rsauth): pinned to a commit until the first release
 # tag. Each member enables only the features it uses.
-rsauth = { git = "https://github.com/atb00ker/rsauth", rev = "18da2f3a9290149bc6ba28bb440f22dfb9b6c815", default-features = false }
+rsauth = { git = "https://github.com/atb00ker/rsauth", rev = "2cf12dc00de6491a731037f6212d16d6ee1523e8", default-features = false }
 
 # External crates
 async-trait = "0.1.89"
@@ -42,6 +53,7 @@ jiff-sqlx = { version = "0.2.2", features = ["postgres"] }
 rustls = { version = "0.23.46", default-features = false }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.145"
+serde_path_to_error = "0.1.20"
 sha2 = "0.11.3"
 sqlx = { version = "0.9.1", default-features = false }
 thiserror = "2.0.17"
