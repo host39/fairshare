@@ -207,9 +207,11 @@ jobs:
           name: release-android
           path: dist/*
 
+  # Off until work on the iOS app starts: set the repository variable `IOS_BUILDS` to `true` to turn it on.
   ios:
     name: ios (unsigned)
     needs: [version, ci]
+    if: vars.IOS_BUILDS == 'true'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -283,6 +285,8 @@ jobs:
   release:
     name: publish
     needs: [version, ci, server, web, android, ios, docker]
+    # Publish when the iOS job is skipped, but not when any job failed.
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -316,6 +320,7 @@ jobs:
             -e "s|{{APK}}|${apk}|g" -e "s|{{APK_NOTE}}|${apk_note}|g" \
             -e "s|{{IMAGE_DIGEST}}|${name}@${DIGEST}|g" \
             .github/release-notes.md > notes.md
+          [ -e "dist/fairshare-ios-${TAG}-unsigned.ipa" ] || sed -i '/-unsigned\.ipa/d' notes.md
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
