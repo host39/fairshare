@@ -789,7 +789,7 @@ dependencies = [
  "http-body-util",
  "hyper",
  "hyper-util",
- "jiff 0.2.46",
+ "jiff 1.1.1",
  "rmcp",
  "rsauth",
  "rustls",
@@ -822,10 +822,10 @@ name = "fairshare-core"
 version = "0.0.0"
 dependencies = [
  "async-trait",
- "base64 0.22.1",
+ "base64 0.23.1",
  "futures-util",
- "getrandom 0.4.3",
- "jiff 0.2.46",
+ "getrandom 0.4.4",
+ "jiff 1.1.1",
  "serde_json",
  "sha2 0.11.3",
  "thiserror",
@@ -842,8 +842,8 @@ dependencies = [
  "fairshare-core",
  "fairshare-logger",
  "futures-util",
- "jiff 0.2.46",
- "jiff-sqlx",
+ "jiff 1.1.1",
+ "jiff-sqlx 1.0.0",
  "rsauth",
  "rustls",
  "serde",
@@ -927,10 +927,10 @@ dependencies = [
  "async-trait",
  "aws-lc-rs",
  "axum",
- "base64 0.22.1",
+ "base64 0.23.1",
  "fairshare-core",
  "futures-util",
- "jiff 0.2.46",
+ "jiff 1.1.1",
  "lettre",
  "reqwest",
  "rustls",
@@ -949,9 +949,9 @@ dependencies = [
  "anthropic",
  "async-trait",
  "axum",
- "base64 0.22.1",
+ "base64 0.23.1",
  "fairshare-core",
- "jiff 0.2.46",
+ "jiff 1.1.1",
  "reqwest",
  "rustls",
  "serde",
@@ -981,7 +981,7 @@ dependencies = [
 name = "fairshare-vault"
 version = "0.0.0"
 dependencies = [
- "getrandom 0.4.3",
+ "getrandom 0.4.4",
  "rsauth",
  "serde",
  "serde_json",
@@ -1182,9 +1182,9 @@ dependencies = [
 
 [[package]]
 name = "getrandom"
-version = "0.4.3"
+version = "0.4.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099"
+checksum = "5f75376cdd048a779756122d303fbc591883b726d51683b0d6f681990d188f3f"
 dependencies = [
  "cfg-if",
  "js-sys",
@@ -1571,7 +1571,6 @@ checksum = "175dc66334db3b9ab9985bf8b61cfed50dc16d20964bb47f9e479adcae984a7f"
 dependencies = [
  "jiff-core 0.1.8",
  "jiff-static 0.2.46",
- "jiff-tzdb",
  "log",
  "portable-atomic",
  "portable-atomic-util",
@@ -1586,6 +1585,7 @@ checksum = "9d5393684dfd5427b4d4082e58d89fcbf1d7ed781ccb099fa4abd2274a77c2ec"
 dependencies = [
  "jiff-core 1.1.1",
  "jiff-static 1.1.1",
+ "jiff-tzdb",
  "log",
  "portable-atomic",
  "portable-atomic-util",
@@ -1621,6 +1621,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "jiff-sqlx"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a4996ad290ff7f7081becdda47e28556fbebb81618c599eac5d09182b5a60e38"
+dependencies = [
+ "jiff 1.1.1",
+ "sqlx",
+]
+
+[[package]]
 name = "jiff-static"
 version = "0.2.46"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1646,9 +1656,9 @@ dependencies = [
 
 [[package]]
 name = "jiff-tzdb"
-version = "0.1.10"
+version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0980fca2cc272465bd60e82397607ba9f33add9e48defd77923301bbd03808f2"
+checksum = "12e71a1b68a875a44a33bb7a1dd84392cb77145a3367a552a3cfe6a4f5cf3afc"
 
 [[package]]
 name = "jni"
@@ -1704,7 +1714,7 @@ version = "0.1.36"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a1cd2b3c7d559deea925c21c9ec750b70fccb124d77d9d66bdaad54796a61be2"
 dependencies = [
- "getrandom 0.4.3",
+ "getrandom 0.4.4",
  "libc",
 ]
 
@@ -2149,9 +2159,9 @@ checksum = "478e0585659a122aa407eb7e3c0e1fa51b1d8a870038bd29f0cf4a8551eea972"
 
 [[package]]
 name = "r-efi"
-version = "6.0.0"
+version = "7.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
+checksum = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"
 
 [[package]]
 name = "rand"
@@ -2169,7 +2179,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c3c39e495a89562f371647a166266ac5e2e5e1734a9961edbf41222eab2697d7"
 dependencies = [
  "chacha20",
- "getrandom 0.4.3",
+ "getrandom 0.4.4",
  "rand_core 0.10.1",
 ]
 
@@ -2405,7 +2415,7 @@ source = "git+https://github.com/atb00ker/rsauth?rev=d78d451cf807796c44a1da7caab
 dependencies = [
  "base64 0.23.1",
  "chacha20poly1305",
- "getrandom 0.4.3",
+ "getrandom 0.4.4",
  "hmac 0.13.0",
  "rsauth-core",
  "sha1",
@@ -2466,7 +2476,7 @@ source = "git+https://github.com/atb00ker/rsauth?rev=d78d451cf807796c44a1da7caab
 dependencies = [
  "async-trait",
  "jiff 0.2.46",
- "jiff-sqlx",
+ "jiff-sqlx 0.2.2",
  "rsauth-core",
  "sqlx",
  "tokio",
@@ -2495,7 +2505,7 @@ dependencies = [
  "chacha20poly1305",
  "data-encoding",
  "ed25519-dalek",
- "getrandom 0.4.3",
+ "getrandom 0.4.4",
  "hkdf 0.13.0",
  "hmac 0.13.0",
  "serde",
@@ -3646,7 +3656,7 @@ version = "1.29.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3c14b15dffa2f4bd712103e857140aa04a4f2ff6e955c77d7eb8e53ee02a3b64"
 dependencies = [
- "getrandom 0.4.3",
+ "getrandom 0.4.4",
  "js-sys",
  "serde_core",
  "wasm-bindgen",
@@ -4075,7 +4085,7 @@ dependencies = [
  "constant_time_eq",
  "crc32fast",
  "flate2",
- "getrandom 0.4.3",
+ "getrandom 0.4.4",
  "indexmap",
  "libc",
  "memchr",

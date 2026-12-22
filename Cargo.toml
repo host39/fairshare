@@ -46,7 +46,7 @@ async-trait = "0.1.89"
 # Web Push encryption and signatures, from the library rustls already uses.
 aws-lc-rs = "1.20.0"
 axum = "0.8.9"
-base64 = "0.22.1"
+base64 = "0.23.1"
 futures-util = { version = "0.3.34", default-features = false, features = ["std", "async-await"] }
 getrandom = { version = "0.4.3", features = ["std"] }
 http = "1.6.0"
@@ -54,8 +54,8 @@ http-body-util = "0.1.3"
 # The server's own accept loop (`apps/api` `helpers::serve`), for deadlines `axum::serve` does not set.
 hyper = "1.13.0"
 hyper-util = "0.1.21"
-jiff = { version = "0.2.46", default-features = false, features = ["std", "serde"] }
-jiff-sqlx = { version = "0.2.2", features = ["postgres"] }
+jiff = { version = "1.1.1", default-features = false, features = ["std", "serde"] }
+jiff-sqlx = { version = "1.0.0", features = ["postgres"] }
 lettre = { version = "0.11.26", default-features = false, features = ["aws-lc-rs", "builder", "hostname", "pool", "smtp-transport", "tokio1-rustls", "webpki-roots"] }
 # TLS comes from the rustls provider the server installs at start-up.
 reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls-no-provider", "system-proxy"] }
