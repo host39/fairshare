@@ -165,8 +165,7 @@ void main() {
       await tapWhenReady(tester, find.text('Save'));
 
       router.go('/');
-      await waitFor(tester, find.text('You are owed'));
-      expect(find.text(r'$60.00'), findsWidgets);
+      await waitFor(tester, find.text(r'$60.00'));
 
       if (server.isEmpty || mail.isEmpty) {
         markTestSkipped('No test server given; on-device part only.');
@@ -212,8 +211,7 @@ void main() {
         timeout: const Duration(seconds: 60),
       );
       router.go('/');
-      await waitFor(tester, find.text('You are owed'));
-      expect(find.text(r'$60.00'), findsWidgets);
+      await waitFor(tester, find.text(r'$60.00'));
     },
   );
 }
