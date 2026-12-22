@@ -20,9 +20,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:splitspends/app/app.dart';
 import 'package:splitspends/features/groups/data/providers.dart';
 import 'package:splitspends/app/router.dart';
+import 'package:splitspends/core/auth/local_store.dart';
+import 'package:splitspends/core/sealed/keyring.dart';
 import 'package:splitspends/core/widgets/amount_field.dart';
 import 'package:splitspends/features/groups/domain/group.dart';
 import 'package:splitspends/main.dart' as client;
+import 'package:splitspends_vault/vault.dart';
 
 const server = String.fromEnvironment('SPLITSPENDS_TEST_SERVER');
 const mail = String.fromEnvironment('SPLITSPENDS_TEST_MAIL');
@@ -88,6 +91,30 @@ Future<String> _code() async {
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('keeps a key in the secret store and seals with it', (_) async {
+    final watch = Stopwatch()..start();
+    final made = await askVault('createVault', {
+      'passphrase': 'correct horse battery',
+      'start': 1,
+    });
+    step('the vault took ${watch.elapsedMilliseconds} ms');
+    final keys = (made.value! as Map<String, Object?>)['keys']! as String;
+    await KeyRing(DeviceLocalStore()).write('device-test', Kept(keys: keys));
+    final kept = await KeyRing(DeviceLocalStore()).read('device-test');
+
+    final holder = {'keys': kept!.keys};
+    final records = [
+      {'id': '0b51c1ba-9f6c-4f0b-8f43-5a6f5d2f3a01', 'value': 'Café ☕'},
+    ];
+    final sealed = askVaultNow('seal', {'holder': holder, 'records': records});
+    final opened = askVaultNow('open', {
+      'holder': holder,
+      'records': sealed.value,
+    });
+    expect(opened.value, records);
+    await KeyRing(DeviceLocalStore()).write('device-test', null);
+  });
 
   testWidgets(
     'on this device, then connect and upload',
