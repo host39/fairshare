@@ -26,7 +26,7 @@ jobs:
       prerelease: ${{ steps.v.outputs.prerelease }}
       flutter: ${{ steps.v.outputs.flutter }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           # Full history, so the tagged commit can be checked against main.
@@ -55,46 +55,41 @@ jobs:
   ci:
     name: ci
     needs: version
-    uses: ./.github/workflows/ci.yml
+    uses: ./.github/workflows/code-quality.yml
 
   server:
-    name: server ${{ matrix.goos }}-${{ matrix.goarch }}
+    name: server ${{ matrix.name }}
     needs: [version, ci]
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     strategy:
       matrix:
         include:
-          - { goos: linux, goarch: amd64 }
-          - { goos: linux, goarch: arm64 }
-          - { goos: darwin, goarch: amd64 }
-          - { goos: darwin, goarch: arm64 }
-          - { goos: windows, goarch: amd64 }
+          # The oldest supported Ubuntu, so the binaries run on systems with its glibc or a newer one.
+          - { name: linux-amd64, runner: ubuntu-22.04 }
+          - { name: linux-arm64, runner: ubuntu-22.04-arm }
+          - { name: macos-arm64, runner: macos-latest }
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
-        with:
-          go-version-file: go.mod
-      - name: Build and package
-        env:
-          GOOS: ${{ matrix.goos }}
-          GOARCH: ${{ matrix.goarch }}
-          CGO_ENABLED: "0"
-          TAG: ${{ needs.version.outputs.tag }}
+      # rustup ships with the runner and installs the toolchain rust-toolchain.toml names.
+      - name: Build
         run: |
-          name="splitspends-server-${TAG}-${GOOS}-${GOARCH}"
-          mkdir -p "dist/$name"
-          make build VERSION="$TAG" BIN="dist/$name"
-          scripts/release/notices.sh "dist/$name/THIRD_PARTY_NOTICES.txt"
-          cp LICENSE README.md "dist/$name/"
-          cp apps/api/.env.example "dist/$name/env.example"
-          cd dist
-          if [ "$GOOS" = windows ]; then zip -qr "$name.zip" "$name"; else tar -czf "$name.tar.gz" "$name"; fi
-          rm -rf "$name"
+          cargo build --release --locked -p fairshare-api --no-default-features --features methods \
+            -p fairshare-mcp-stdio --bin server --bin fairshare-mcp
+      - name: Package
+        env:
+          NAME: fairshare-server-${{ needs.version.outputs.tag }}-${{ matrix.name }}
+        run: |
+          mkdir -p "dist/$NAME"
+          cp target/release/server target/release/fairshare-mcp LICENSE README.md "dist/$NAME/"
+          cp apps/api/.env.sample "dist/$NAME/env.sample"
+          scripts/release/notices.sh "dist/$NAME/THIRD_PARTY_NOTICES.txt"
+          tar -C dist -czf "dist/$NAME.tar.gz" "$NAME"
+          rm -r "dist/$NAME"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: release-server-${{ matrix.goos }}-${{ matrix.goarch }}
+          name: release-server-${{ matrix.name }}
           path: dist/*
 
   web:
@@ -102,7 +97,7 @@ jobs:
     needs: [version, ci]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -120,7 +115,7 @@ jobs:
           flutter build web --release --no-web-resources-cdn \
             --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER"
           mkdir -p ../../dist
-          tar -C build -czf "../../dist/splitspends-web-${TAG}.tar.gz" web
+          tar -C build -czf "../../dist/fairshare-web-${TAG}.tar.gz" web
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: release-web
@@ -133,7 +128,7 @@ jobs:
     outputs:
       cert: ${{ steps.cert.outputs.sha256 }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
@@ -161,13 +156,13 @@ jobs:
         working-directory: apps/apk
         run: |
           trap 'rm -f android/upload-keystore.jks android/key.properties' EXIT
-          apk="splitspends-android-${TAG}.apk"
+          apk="fairshare-android-${TAG}.apk"
           if [ -n "$KEYSTORE" ]; then
             echo "$KEYSTORE" | base64 -d > android/upload-keystore.jks
             printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
               "$PWD/android/upload-keystore.jks" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
           else
-            apk="splitspends-android-${TAG}-debug-signed.apk"
+            apk="fairshare-android-${TAG}-debug-signed.apk"
             echo "::warning::No Android signing secrets: the APK is signed with a new debug key and cannot update an earlier install. See docs/RELEASING.md."
           fi
           flutter build apk --release \
@@ -212,14 +207,12 @@ jobs:
           name: release-android
           path: dist/*
 
-  # Off until work on the iOS app starts: set the repository variable `IOS_BUILDS` to `true` to turn it on.
   ios:
     name: ios (unsigned)
     needs: [version, ci]
-    if: vars.IOS_BUILDS == 'true'
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -240,7 +233,7 @@ jobs:
             --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER"
           mkdir -p Payload ../../dist
           cp -R build/ios/iphoneos/Runner.app Payload/
-          zip -qr "../../dist/splitspends-ios-${TAG}-unsigned.ipa" Payload
+          zip -qr "../../dist/fairshare-ios-${TAG}-unsigned.ipa" Payload
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: release-ios
@@ -253,13 +246,10 @@ jobs:
     permissions:
       contents: read
       packages: write
-      # Signing and storing the provenance attestation.
-      id-token: write
-      attestations: write
     outputs:
       digest: ${{ steps.build.outputs.digest }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - id: image
@@ -279,47 +269,31 @@ jobs:
           context: .
           push: true
           platforms: linux/amd64
-          # Full build provenance and a software bill of materials, stored
-          # with the image in the registry.
-          provenance: mode=max
-          sbom: true
-          build-args: VERSION=${{ needs.version.outputs.tag }}
+          file: apps/api/Dockerfile
+          provenance: false
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.version=${{ needs.version.outputs.tag }}
-            org.opencontainers.image.title=Split Spends
+            org.opencontainers.image.title=Fairshare
             org.opencontainers.image.licenses=PolyForm-Noncommercial-1.0.0
           tags: |
             ${{ steps.image.outputs.name }}:${{ needs.version.outputs.tag }}
             ${{ needs.version.outputs.prerelease == 'false' && format('{0}:latest', steps.image.outputs.name) || '' }}
-      # A signed attestation that this workflow built the pushed digest, which
-      # `gh attestation verify oci://<image>` checks.
-      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        with:
-          subject-name: ${{ steps.image.outputs.name }}
-          subject-digest: ${{ steps.build.outputs.digest }}
-          push-to-registry: true
-          create-storage-record: false
 
   release:
     name: publish
     needs: [version, ci, server, web, android, ios, docker]
-    # Publish when the iOS job is skipped, but not when any job failed.
-    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      id-token: write
-      attestations: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: dist
-          # Only this workflow's files: the Docker job also stores a build
-          # record artifact (*.dockerbuild) that download-artifact cannot fetch.
+          # Not the APK and logs of other jobs.
           pattern: release-*
           merge-multiple: true
       - name: Checksums and notes
@@ -331,26 +305,20 @@ jobs:
           [ -n "$DIGEST" ] || { echo "::error::The docker job reported no image digest."; exit 1; }
           cd dist && sha256sum * > SHA256SUMS && cd ..
           name="ghcr.io/${GITHUB_REPOSITORY,,}"
-          apk="splitspends-android-${TAG}.apk"; apk_note=""
-          if [ -e "dist/splitspends-android-${TAG}-debug-signed.apk" ]; then
-            apk="splitspends-android-${TAG}-debug-signed.apk"
+          apk="fairshare-android-${TAG}.apk"; apk_note=""
+          if [ -e "dist/fairshare-android-${TAG}-debug-signed.apk" ]; then
+            apk="fairshare-android-${TAG}-debug-signed.apk"
             apk_note=" **Signed with a temporary key**: it cannot update an earlier install, so uninstall the old app first, which removes its local data."
           fi
           [ -n "$CERT" ] || { echo "::error::The android job reported no signing certificate digest."; exit 1; }
           apk_note="${apk_note} Signing certificate SHA-256: \`${CERT}\`."
           sed -e "s|{{TAG}}|${TAG}|g" -e "s|{{REPO}}|${GITHUB_REPOSITORY}|g" \
             -e "s|{{APK}}|${apk}|g" -e "s|{{APK_NOTE}}|${apk_note}|g" \
-            -e "s|{{IMAGE}}|${name}:${TAG}|g" -e "s|{{IMAGE_DIGEST}}|${name}@${DIGEST}|g" \
+            -e "s|{{IMAGE_DIGEST}}|${name}@${DIGEST}|g" \
             .github/release-notes.md > notes.md
-          [ -e "dist/splitspends-ios-${TAG}-unsigned.ipa" ] || sed -i '/-unsigned\.ipa/d' notes.md
-      # A signed attestation that this workflow built every file; checksums
-      # alone cannot show that, since they are published next to the files.
-      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        with:
-          subject-path: dist/*
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
-          name: Split Spends ${{ needs.version.outputs.tag }}
+          name: Fairshare ${{ needs.version.outputs.tag }}
           prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
           body_path: notes.md
           generate_release_notes: true

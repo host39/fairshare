@@ -1,0 +1,22 @@
+meta {
+  name: 02-02 Sign-In Required
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/groups
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 401
+  res.body.error: isDefined
+}
+
+docs {
+  **Endpoint:** `GET /api/v1/groups`
+
+  **This test verifies:** nothing is readable without signing in.
+}

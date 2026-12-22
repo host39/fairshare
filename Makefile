@@ -1,97 +1,108 @@
-.PHONY: help setup dev api web check test test-integration lint vuln fmt hooks brand build docker web-build apk lambda
+.PHONY: help install setup dev dev-api dev-web run-api migrate seed migrations test test-server test-bruno audit check app-check fmt brand build web-build apk docker clean
 
 .DEFAULT_GOAL := help
-TEST_DATABASE_URL ?= postgres://splitspends:splitspends@localhost:5432/splitspends_test?sslmode=disable
+
+WITH_API_ENV := bash scripts/with-env.sh apps/api/.env.local
 DART_MEMBERS := packages/ledger packages/client apps/apk apps/ios apps/web
-# `go run pkg@version` picks the toolchain from the tool's own go.mod, and a
-# tool built with an older Go refuses this module, so pin go.mod's version.
-# CI builds the same golangci-lint version (.github/workflows/ci.yml).
-GO_VERSION := $(shell sed -n 's/^go //p' go.mod)
-# Stamped into the binaries (`splitspends version`, the MCP server info).
-# The release workflow passes the tag; the Dockerfile uses the same flags.
-VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
-LDFLAGS = -s -w -X main.version=$(VERSION)
-# Output directory and executable suffix (.exe when GOOS=windows).
-BIN ?= bin
-EXE ?= $(shell go env GOEXE)
-GOLANGCI ?= GOTOOLCHAIN=go$(GO_VERSION) go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.5.0
-GOVULNCHECK ?= GOTOOLCHAIN=go$(GO_VERSION) go run golang.org/x/vuln/cmd/govulncheck@v1.10.0
-# Shell scripts that shellcheck covers in `make lint` and CI.
-SHELL_SCRIPTS := $(wildcard scripts/*/*.sh) scripts/hooks/pre-commit
 
 help:
-	@echo "Targets:"
-	@echo "  setup             Copy env files, start Postgres, fetch Go and Dart dependencies"
-	@echo "  dev               Run the API (:8080) and the web app (:5173)"
-	@echo "  api               Run only the API (apps/api)"
-	@echo "  web               Run only the web app (apps/web) against the local API"
-	@echo "  check             lint, vuln and test"
-	@echo "  lint              gofmt, go vet, golangci-lint, dart format, flutter analyze, fonts, shellcheck"
-	@echo "  vuln              Known vulnerabilities in Go code and the standard library"
-	@echo "  fmt               Format Go and Dart and apply Dart fixes"
-	@echo "  hooks             Run quick format checks before every commit"
-	@echo "  brand             Render icons, splash images and banners"
-	@echo "  test-integration  Database tests (needs TEST_DATABASE_URL)"
-	@echo "  build             Build the API and MCP binaries into bin/"
-	@echo "  web-build         Build the web app into apps/web/build/web"
-	@echo "  apk               Build the Android app into apps/apk/build"
-	@echo "  docker            Build the production image"
-	@echo "  lambda            Build the arm64 Lambda bundle for deploy/aws"
+	@echo "Server"
+	@echo "  setup        Install tools, copy the env file, start Postgres and Mailpit, migrate, seed"
+	@echo "  dev          Start Postgres and Mailpit, then the API (:3000) and the web app (:4000)"
+	@echo "  dev-api      The API only"
+	@echo "  migrate      Apply migrations + readonly grants"
+	@echo "  seed         Apply local SQL seed files"
+	@echo "  migrations   Scaffold a migration pair (name=<name>)"
+	@echo "  check        Format, lint, unit tests, and dependency boundaries"
+	@echo "  test         Unit tests"
+	@echo "  test-server  Every test, with Postgres (creates and drops its own databases)"
+	@echo "  test-bruno   Requests against a running server"
+	@echo "  audit        Dependency advisories, licenses, and sources (needs cargo-deny and the network)"
+	@echo "  build        Release binaries of the server and the MCP program"
+	@echo "Apps (need Flutter)"
+	@echo "  app-check    Format, analyze and test the Flutter packages"
+	@echo "  dev-web      The web app against the local API"
+	@echo "  web-build    Build the web app into apps/web/build/web"
+	@echo "  apk          Build the Android app into apps/apk/build"
+	@echo "Both"
+	@echo "  docker       Build the image"
+	@echo "  brand        Render icons, splash images and banners"
+	@echo "  clean        Delete build output, tools, and the database volume"
 
-setup:
-	test -f apps/api/.env || sed "s/^SECRET_KEY=$$/SECRET_KEY=$$(openssl rand -hex 32)/" apps/api/.env.example > apps/api/.env
-	docker compose up -d --wait
-	docker compose exec -T postgres psql -U splitspends -tc "SELECT 1 FROM pg_database WHERE datname='splitspends_test'" | grep -q 1 \
-		|| docker compose exec -T postgres createdb -U splitspends splitspends_test
-	go mod download
-	flutter pub get
+install:
+	pnpm install
+	cargo fetch
 
-api:
-	set -a && . apps/api/.env && set +a && go run ./apps/api
-
-web:
-	cd apps/web && flutter run -d web-server --web-port 5173 --dart-define=SPLITSPENDS_URL=http://localhost:8080
+setup: install
+	cp -n apps/api/.env.sample apps/api/.env.local 2>/dev/null || true
+	pnpm db:start
+	$(MAKE) --no-print-directory migrate
+	$(MAKE) --no-print-directory seed
 
 dev:
-	$(MAKE) -j2 api web
+	pnpm db:start
+	$(MAKE) --no-print-directory -j 2 run-api dev-web
+
+dev-api:
+	pnpm db:start
+	$(MAKE) --no-print-directory run-api
+
+dev-web:
+	cd apps/web && flutter run -d web-server --web-port 4000 --dart-define=SPLITSPENDS_URL=http://localhost:3000
+
+run-api:
+	bash scripts/dev-api.sh
+
+migrate:
+	$(WITH_API_ENV) cargo run -q -p fairshare-database --bin migrate
+
+seed:
+	$(WITH_API_ENV) cargo run -q -p fairshare-database --bin seed
+
+migrations:
+	bash packages/database/scripts/generate-migration.sh $(name)
+
+test:
+	cargo test --workspace
+
+test-server:
+	$(WITH_API_ENV) cargo test --workspace -- --include-ignored
+
+test-bruno:
+	bash scripts/test-bruno.sh
+
+check:
+	cargo fmt --all
+	pnpm check:fix:all
+	pnpm check:markdown:fix
+	cargo clippy --workspace --all-targets --all-features -- -D warnings
+	cargo clippy -p fairshare-api --all-targets --no-default-features --features methods -- -D warnings
+	bash scripts/lint-rust-imports.sh
+	$(MAKE) --no-print-directory test
+	pnpm boundaries
+
+# The Security workflow runs the same check; `deny.toml` holds the rules.
+audit:
+	@command -v cargo-deny >/dev/null || (echo "Install cargo-deny first: cargo install --locked cargo-deny" && false)
+	cargo deny --all-features check
+
+app-check:
+	dart format --output=none --set-exit-if-changed $(DART_MEMBERS)
+	for member in $(DART_MEMBERS); do (cd $$member && flutter analyze) || exit 1; done
+	scripts/fonts/fallback.sh check
+	cd packages/ledger && dart test -p vm,node
+	cd packages/client && flutter test
 
 fmt:
-	gofmt -w apps packages
-	for d in $(DART_MEMBERS); do (cd $$d && dart fix --apply >/dev/null) || exit 1; done
+	cargo fmt --all
+	for member in $(DART_MEMBERS); do (cd $$member && dart fix --apply >/dev/null) || exit 1; done
 	dart format $(DART_MEMBERS)
-
-hooks:
-	git config core.hooksPath scripts/hooks
-	@echo "Pre-commit checks enabled. Disable with: git config --unset core.hooksPath"
 
 brand:
 	python3 scripts/brand/render.py
 
-lint:
-	@test -z "$$(gofmt -l apps packages)" || (echo "gofmt needed:"; gofmt -l apps packages; exit 1)
-	go vet ./...
-	$(GOLANGCI) run ./...
-	dart format --output=none --set-exit-if-changed $(DART_MEMBERS)
-	for d in $(DART_MEMBERS); do (cd $$d && flutter analyze) || exit 1; done
-	scripts/fonts/fallback.sh check
-	shellcheck $(SHELL_SCRIPTS)
-
-vuln:
-	$(GOVULNCHECK) ./...
-
-test:
-	go test -count=1 ./...
-	cd packages/ledger && dart test -p vm,node
-	cd packages/client && flutter test
-
-test-integration:
-	TEST_DATABASE_URL="$(TEST_DATABASE_URL)" go test -count=1 ./...
-
-check: lint vuln test
-
 build:
-	CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o "$(BIN)/splitspends$(EXE)" ./apps/api
-	CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o "$(BIN)/splitspends-mcp$(EXE)" ./apps/mcp
+	cargo build --release --locked -p fairshare-api -p fairshare-mcp-stdio -p fairshare-database
 
 web-build:
 	cd apps/web && flutter build web --release --no-web-resources-cdn
@@ -100,10 +111,9 @@ apk:
 	cd apps/apk && flutter build apk --release
 
 docker:
-	docker build --build-arg VERSION="$(VERSION)" -t splitspends:latest .
+	docker build -f apps/api/Dockerfile -t fairshare:local .
 
-lambda:
-	mkdir -p deploy/aws/build/lambda
-	GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o deploy/aws/build/lambda/splitspends ./apps/api
-	printf '#!/bin/sh\nexec ./splitspends\n' > deploy/aws/build/lambda/run.sh
-	chmod +x deploy/aws/build/lambda/run.sh
+clean:
+	docker compose down -v
+	cargo clean
+	rm -rf node_modules

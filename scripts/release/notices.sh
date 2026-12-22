@@ -1,44 +1,66 @@
 #!/bin/sh
-# Writes the licence texts of the Go standard library and of every module
-# linked into the server and MCP binaries. Their MIT, BSD and Apache licences
-# ask for these notices to travel with the binaries, so the release archives
-# and the container image include the file.
+# Writes the licence texts of the Rust standard library and of every crate linked into the server
+# and the MCP program. Their licences ask for these notices to travel with the binaries, so the
+# release archives and the container image include the file.
 #
-# Usage, from the repository root (GOOS and GOARCH select the platform):
+# Usage, from the repository root (TARGET picks another platform than this one):
 #   scripts/release/notices.sh dist/THIRD_PARTY_NOTICES.txt
 set -eu
 
 out=${1:?usage: scripts/release/notices.sh OUTPUT}
+target=${TARGET:-$(rustc -vV | sed -n 's/^host: //p')}
+home=${CARGO_HOME:-$HOME/.cargo}
+line="================================================================"
 
-# Prints every licence, notice and patent file at the top of a module.
-section() {
-	files=$(find "$3" -maxdepth 1 -type f \( -iname 'licen[cs]e*' -o -iname 'copying*' \
-		-o -iname 'notice*' -o -iname 'patents*' \) | sort)
-	if [ -z "$files" ]; then
-		echo "notices: no licence file for $1 $2 in $3" >&2
-		return 1
-	fi
-	printf '%s\n%s %s\n%s\n' "================================================================" "$1" "$2" \
-		"================================================================"
-	while read -r f; do
-		printf '\n%s\n\n' "--- $(basename "$f") ---"
-		cat "$f"
-	done <<FILES
-$files
-FILES
-	printf '\n'
+title() {
+	printf '%s\n%s\n%s\n\n' "$line" "$1" "$line"
 }
 
-modules=$(go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}' \
-	./apps/api ./apps/mcp | sort -u)
+# Prints every licence, notice and copyright file at the top of a folder. Fails without one.
+texts() {
+	files=$(find "$1" -maxdepth 1 -type f \( -iname 'licen[cs]e*' -o -iname 'copying*' \
+		-o -iname 'copyright*' -o -iname 'notice*' -o -iname 'unlicense*' \) ! -iname '*.html' | sort)
+	[ -n "$files" ] || return 1
+	printf '%s\n' "$files" | while read -r file; do
+		printf -- '--- %s ---\n\n' "$(basename "$file")"
+		cat "$file"
+		printf '\n\n'
+	done
+}
+
+# One line per crate: name, version, licence, repository.
+crates=$(cargo tree --locked --target "$target" -e normal --prefix none \
+	-p fairshare-api -p fairshare-mcp-stdio -f '{p}|{l}|{r}' |
+	sed -e 's/ (\*)$//' -e 's/ (proc-macro)//' | grep -v -e '(/' -e '^$' | sort -u)
 
 {
-	printf 'Split Spends includes the Go standard library and the modules below.\n'
-	printf 'Each is distributed under its own licence, reproduced here.\n\n'
-	section "Go standard library" "$(go env GOVERSION)" "$(go env GOROOT)"
-	while read -r path version dir; do
-		section "$path" "$version" "$dir"
-	done <<MODULES
-$modules
-MODULES
+	printf 'Fairshare includes the Rust standard library and the crates below.\n'
+	printf 'Each is distributed under its own licence.\n\n'
+	title "Rust standard library, $(rustc --version)"
+	printf 'Licence: MIT OR Apache-2.0\nhttps://github.com/rust-lang/rust\n\n'
+	for name in MIT Apache-2.0; do
+		cat "$(rustc --print sysroot)/share/doc/rust/licenses/$name.txt"
+		printf '\n\n'
+	done
+	printf '%s\n' "$crates" | while IFS='|' read -r crate licence repository; do
+		name=${crate%% *}
+		version=${crate#* v}
+		version=${version%% *}
+		title "$name $version"
+		printf 'Licence: %s\n%s\n\n' "$licence" "$repository"
+		case $crate in
+		*"(http"*)
+			# A crate from a Git repository carries the repository's licence.
+			commit=${crate##*#}
+			dir=$(find "$home/git/checkouts" -mindepth 2 -maxdepth 2 -type d \
+				-name "$(printf '%.7s' "${commit%)}")" | head -n 1)
+			;;
+		*) dir=$(find "$home/registry/src" -mindepth 2 -maxdepth 2 -type d -name "$name-$version" | head -n 1) ;;
+		esac
+		[ -n "$dir" ] || {
+			echo "notices: the source of $name $version is not here; run cargo fetch" >&2
+			exit 1
+		}
+		texts "$dir" || printf 'The package contains no licence file.\n\n'
+	done
 } >"$out"
