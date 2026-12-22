@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: DDD layer boundaries and dependency direction for this workspace. Use when adding crates or packages, wiring dependencies across layers, reviewing architecture, or unsure where code belongs (core vs database vs contracts vs middleware vs apps).
+description: DDD layer boundaries and dependency direction for this workspace. Use when adding crates or packages, wiring dependencies across layers, reviewing architecture, or unsure where code belongs (core, an adapter, contracts, middleware or an app).
 paths:
   - "packages/**"
   - "apps/**"
@@ -18,15 +18,19 @@ Dependencies point inward: adapters depend on the domain, never the reverse. See
 
 ## Layers
 
-| Crate / package | Contains | Must NOT depend on |
+| Crate | Contains | Must NOT depend on |
 | --- | --- | --- |
-| `packages/core` (`fairshare-core`) | Entities, services, repository traits (ports), `DomainError`, shared types | `axum`, `sqlx`, `utoipa`, `tower*`, `hyper`, database, contracts, middleware, logger, apps |
-| `packages/database` (`fairshare-database`) | Postgres pool, env parsing, migrations, seed, sqlx repositories | apps, middleware, `axum`, `utoipa` |
-| `packages/contracts` (`fairshare-contracts` + `@fairshare/contracts`) | Request/response DTOs, OpenAPI schemas, TS bindings, Zod schemas | database, apps, `axum`, `sqlx` |
-| `packages/middleware` (`fairshare-middleware`) | CORS, auth guard, error handler, request id, request logger, `JsonBody` | database, `sqlx` |
-| `packages/logger` (`fairshare-logger`) | tracing subscriber setup | database, `sqlx` |
-| `apps/api` (`fairshare-api`) | Composition root, OpenAPI routes, entrypoints | (may use every crate above) |
-| `apps/web` (`@fairshare/web`) | API clients, pages, components | Server internals. Use HTTP and `@fairshare/contracts` for product DTOs. See [ADR-005](../../../docs/adr/005-authentication-with-rsauth.md) for provider DTOs. |
+| `packages/core` (`fairshare-core`) | Domains, services, ports, `DomainError`, money and split rules | Anything that does IO, contracts, adapters, RSAuth, apps |
+| `packages/contracts` (`fairshare-contracts`) | Request and response shapes, OpenAPI schemas | Core, adapters, `axum`, `sqlx`, apps |
+| `packages/database` (`fairshare-database`) | PostgreSQL: migrations, repositories, seed | `axum`, contracts, middleware, other adapters, apps |
+| `packages/notifications`, `packages/providers`, `packages/storage` | Email and push, AI and rates, receipts | `sqlx`, `axum`, RSAuth, each other, apps |
+| `packages/middleware` (`fairshare-middleware`) | Sign-in guard, error mapping, limits, extractors | Database, `sqlx`, apps |
+| `packages/mcp` (`fairshare-mcp`) | MCP tools, a client of the HTTP API | Core, database, middleware, `axum` |
+| `packages/logger` (`fairshare-logger`) | `tracing` subscriber setup | Database, `sqlx` |
+| `apps/api` (`fairshare-api`) | Composition root, routes, jobs, entrypoints | (may use every crate above) |
+| `apps/mcp` (`fairshare-mcp-stdio`) | The MCP program for someone's computer | Core, database, middleware |
+
+`packages/ledger` and `packages/client` are Dart. The ledger repeats the split and balance rules of core, and `spec/vectors.json` holds both to the same cases.
 
 `boundaries.config.mjs` encodes these rules; `pnpm boundaries` checks them against `cargo metadata`. Read each rule's `comment` when unsure.
 
@@ -48,7 +52,7 @@ Infrastructure failures use `DomainError::internal("<dotted.key>", error)` and b
 
 ## Composition Root
 
-`apps/api/src/helpers/bootstrap.rs` (`ApiContext::create`) parses config, installs the logger, creates the pool, and calls `create_app`. Services and repositories are built there or in `create_app`, stored in `AppState`, and read by handlers via `State<AppState>`. Route handlers never construct repositories or pools.
+`apps/api/src/helpers/bootstrap.rs` (`ApiContext::create`) parses config, installs the logger, creates the pool, and calls `create_app`. Services and repositories are built there, stored in `AppState`, and read by handlers via `State<AppState>`. Route handlers never construct repositories or pools.
 
 ## Verification
 

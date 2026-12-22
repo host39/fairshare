@@ -69,7 +69,6 @@ Use `code`, `field`, and `with_context` for machines, not dotted prose in the me
 | Source path | Prefix |
 | --- | --- |
 | `apps/api/` | `api` |
-| `apps/web/` | `web` |
 | `packages/database/` | `database` |
 | `packages/middleware/` | `middleware` |
 | `packages/logger/` | `logger` |

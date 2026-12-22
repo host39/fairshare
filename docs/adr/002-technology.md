@@ -1,31 +1,29 @@
-# ADR-002: Go, PostgreSQL and Flutter
+# ADR-002: Rust, PostgreSQL and Flutter
 
 ## Status
 
-Accepted
+Accepted. Replaces the Go server, which is on the branch `v1`.
 
 ## Context
 
-The service is self-hosted, often on a small VPS or home server, so the backend should be light. The client must feel native on iOS, Android and the web, and one team should be able to maintain it.
+The service is self-hosted, often on a small machine, so the server should be light. The sibling projects run on Rust with one shared template and one sign-in library. Keeping a Go server beside them means a second set of rules, checks and security fixes for the same problems.
 
 ## Decision
 
-- **Backend: Go.** A single static binary (about 25 MB), around 20 MB of memory at idle, fast startup, a strong standard library (`net/http` routing, `log/slog`), and quick compile times. Rust was the alternative; Go wins on iteration speed for a CRUD-heavy domain while staying in the same footprint class.
-- **Database: PostgreSQL** through `pgx`, with SQL migrations embedded in the binary and applied on start (`goose`). Money is stored as `bigint` minor units.
-- **Client: Flutter** for iOS, Android and web from one codebase with Material 3, adaptive layouts and Skia/Impeller rendering for smooth animation. The Go server serves the compiled web app, so one container is the whole product.
-- **Email: SMTP** through `go-mail`, so any provider works (Gmail, Microsoft 365, SES, Postmark, a local relay).
+- **Server: Rust**, laid out like [the shared template](https://github.com/atb00ker/template-rust-init): axum, sqlx, OpenAPI from the code, one static binary.
+- **Database: PostgreSQL**, with migrations in the binary. Amounts are `bigint` minor units.
+- **Client: Flutter** for Android, iOS and the web. It works, so it stays. The server serves the built web app, so one container is the whole product.
+- **Where it leaves the template.** The client is not TypeScript, so the contracts have no TypeScript bindings, and pnpm holds development tools only. There are no Tauri apps.
+- **No data moves over.** Nothing is released yet, so the schema starts fresh and nothing reads the Go server's database.
 
 ## Consequences
 
 ### Positive
 
-- One container plus PostgreSQL is a complete deployment.
-- The same API powers web, mobile and MCP.
+- Fixes and checks move between the projects as they are.
+- Sign-in is reviewed once, in RSAuth.
 
 ### Negative
 
-- Flutter web downloads a larger first bundle than a hand-written web app; caching headers mitigate repeat visits.
-
-### Neutral
-
-- A desktop app is out of scope; the web app works on desktop browsers.
+- Until [#34](https://github.com/host39/fairshare/issues/34) connects it, the client cannot sign in to this server. It works on the device alone.
+- Rust builds take longer than Go builds.

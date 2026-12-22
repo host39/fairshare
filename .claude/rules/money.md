@@ -1,13 +1,15 @@
 ---
 paths:
-  - "apps/**/*.go"
-  - "packages/**/*.go"
-  - "packages/**/*.dart"
+  - "packages/core/**/*.rs"
+  - "packages/contracts/**/*.rs"
+  - "packages/ledger/**/*.dart"
+  - "packages/client/**/*.dart"
 ---
+
 # Money
 
-- Amounts are integers in minor units (`int64` in Go, `int` in Dart) together with a currency code.
-- Never parse, store or compute money with `float64` or `double`. Convert user input with exact decimal parsing (`expense.ParseDecimal`, `big.Rat`, or integer string handling in Dart).
-- Split values (percentages, shares, exact amounts as typed) travel as decimal strings in responses; clients keep them as text and never decode them into a float.
-- Use `money.Allocate` / `money.Even` whenever a total is divided; they guarantee the parts sum to the total.
-- Balances are per currency. Do not add amounts of different currencies.
+- Amounts are whole minor units (`i64` in Rust, `int` in Dart) together with a currency code.
+- Never parse, store or compute money with floats. Convert what people type with exact decimal parsing (`fairshare_core::shared::money`).
+- Split values (percentages, shares, exact amounts as typed) travel as decimal text. Clients keep them as text.
+- Divide a total with the allocation helpers in `shared/money`, which make the parts add up to it.
+- Balances are per currency. Never add amounts of different currencies.

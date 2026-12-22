@@ -128,8 +128,13 @@ async fn former_members_only_read_their_own(pool: PgPool) -> TestResult {
     ] {
         assert_eq!(answer, NOT_FOUND);
     }
-    // It would leave someone who can no longer settle with a debt.
+    // Either would leave someone who can no longer settle with a debt.
     assert_eq!(code(&world.expenses.delete(ada, rent.id).await), CONFLICT);
+    let without_ben = even(Some(flat), ada, &[ada]);
+    assert_eq!(
+        code(&world.expenses.update(ada, rent.id, without_ben).await),
+        CONFLICT
+    );
     let sheet = world.groups.balances(ada, flat).await?;
     assert!(sheet.debts.is_empty());
 

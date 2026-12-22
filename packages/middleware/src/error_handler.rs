@@ -146,10 +146,11 @@ fn log(error: &HttpError, status: StatusCode, body: &ErrorResponse) {
             "middleware.error.internal"
         );
     } else {
+        // Not the message: it can quote what someone wrote.
         tracing::warn!(
             status = status_code,
             code,
-            reason = body.error,
+            field = body.field,
             request_id,
             "middleware.error.client"
         );

@@ -155,6 +155,8 @@ jobs:
         run: cargo test --workspace --locked
 
       - name: Run database tests
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
         run: bash scripts/with-env.sh apps/api/.env.local cargo test --workspace -- --ignored
 
       - name: Build API

@@ -60,7 +60,7 @@ impl ExpenseService {
         input: ExpenseInput,
     ) -> DomainResult<Expense> {
         let mut work = self.runtime.begin().await?;
-        let Seen { mut expense, .. } = access::load_for_change(&mut work, actor, id).await?;
+        let Seen { mut expense, group } = access::load_for_change(&mut work, actor, id).await?;
         if expense.deleted_at.is_some() {
             return Err(DomainError::conflict(
                 "Restore the expense before editing it.",
@@ -81,6 +81,7 @@ impl ExpenseService {
             };
         }
         let content = content?;
+        keep_settled(&expense, group.as_ref(), "changed")?;
         let kept = Some(expense.category.as_str());
         authorize_category(&mut work, actor, &content.category, kept).await?;
         authorize_receipt(&mut work, actor, content.receipt, expense.receipt).await?;
@@ -116,16 +117,8 @@ impl ExpenseService {
         if expense.deleted_at.is_some() == deleted {
             return Ok(expense);
         }
-        // Leaving takes a settled balance, so this would give someone who left a balance in a
-        // group they can no longer act in.
-        if let Some(group) = &group
-            && !access::all_members(group, &expense.shares)
-        {
-            let verb = if deleted { "deleted" } else { "restored" };
-            return Err(DomainError::conflict(format!(
-                "Someone in this expense has left the group, so it cannot be {verb}."
-            )));
-        }
+        let verb = if deleted { "deleted" } else { "restored" };
+        keep_settled(&expense, group.as_ref(), verb)?;
         expense.deleted_at = deleted.then_some(work.now);
         expense.updated_by = actor;
         expense.updated_at = work.now;
@@ -146,6 +139,17 @@ impl ExpenseService {
         .await?;
         work.commit().await?;
         Ok(expense)
+    }
+}
+
+/// Refuses to touch an expense of someone who left the group. Leaving takes a settled balance, so
+/// a change could give them a debt in a group they can no longer act in.
+fn keep_settled(expense: &Expense, group: Option<&Group>, verb: &str) -> DomainResult<()> {
+    match group {
+        Some(group) if !access::all_members(group, &expense.shares) => Err(DomainError::conflict(
+            format!("Someone in this expense has left the group, so it cannot be {verb}."),
+        )),
+        _ => Ok(()),
     }
 }
 

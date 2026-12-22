@@ -18,11 +18,11 @@ One version covers the whole repository. Change all of these together, in one co
 | `Cargo.toml` | `[workspace.package] version` (every workspace crate inherits it) |
 | `Cargo.lock` | Refreshed by `cargo check --workspace` after the change above; commit it |
 | `package.json` | `"version"` of the root workspace package |
-| `packages/contracts/package.json`, `apps/web/package.json` | `"version"`, only for packages the project publishes or ships; private workspace packages may stay at `0.0.0` |
+| `apps/apk/pubspec.yaml`, `apps/ios/pubspec.yaml`, `apps/web/pubspec.yaml` | `version`. A release overrides it with the tag |
 | `CHANGELOG.md` | Rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` and add a fresh empty `## [Unreleased]` above it; update the compare links at the bottom if the file has them |
 | `README.md`, `docs/`, `deploy/` | Any place that names the current version, such as an example image tag |
 
-Projects created from this template add their own rows (desktop or mobile app manifests, crates outside the workspace, release scripts) when they add those files. Do not change versions inside released changelog entries, migrations, or examples that only illustrate a procedure.
+Do not change versions inside released changelog entries, migrations, or examples that only illustrate a procedure.
 
 At `1.0.0`, enable the migration hook in the same change. Add a `PreToolUse` entry in `.claude/settings.json` matching `Write|Edit|MultiEdit|NotebookEdit|Bash`, with the command `python3 "$CLAUDE_PROJECT_DIR"/.claude/hooks/deny-migration-edits.py`. Update the [SQLx migration rule](../../rules/migrations.md) to reflect the active hook and immutable migration history. Verify the hook allows new migrations and rejects edits to committed ones.
 

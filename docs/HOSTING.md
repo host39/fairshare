@@ -1,116 +1,93 @@
 # Hosting Your Own Server
 
+> The Rust server in this repository is new, and the apps cannot sign in to it until [#34](https://github.com/host39/fairshare/issues/34) connects them. Until then, use the apps on the device, and the server through its [API](API.md) or [MCP](MCP.md).
+
 ## Do You Need a Server?
 
-No. The Split Spends app works on its own: choose **Use on this device** and everything stays on your phone or in your browser. Nothing is sent anywhere.
+No. The app works on its own: choose **Use on this device** and everything stays on your phone or in your browser. A server is only needed to use the same data on several devices, share groups with other people, send emails and invites, read receipts with AI, or connect an assistant.
 
-A server is only needed to:
+Fairshare has no central service. You, a friend or a club run one server, and everyone who shares expenses connects to it with its address and their email address. There is no password. Whoever runs the server can read the expenses on it ([why](adr/012-end-to-end-encryption.md)).
 
-- use the same data on several devices (phone and laptop),
-- share groups and balances with other people, so they see the same numbers,
-- send email notifications and invites,
-- use AI receipt scanning,
-- connect an AI assistant through MCP.
+## With Docker
 
-When you connect a server later, the app offers to upload what you already recorded on the device.
-
-## What a Server Is
-
-Split Spends is self-hosted: there is no central Split Spends service. You (or a friend, a family member, a club) run one server, and everyone who shares expenses connects to it. Signing in needs three things:
-
-1. **The server URL**, for example `https://split.example.com`. The person who runs the server gives it to you.
-2. **Your email address.** You get a 6-digit sign-in code by email. There is no password to remember.
-3. **An invite, usually.** Most servers only let in people an existing member has added as a friend or to a group. If no code arrives within a few minutes, ask whoever runs it to add you.
-
-## Choosing Where to Run It
-
-| Option | Monthly cost | Effort | Good for |
-| ------ | ------------ | ------ | -------- |
-| [Homelab with Docker](#homelab-with-docker) | Free (your hardware) | Low | You already run a home server or a NAS |
-| [Any VPS with Docker](#any-vps-with-docker) | About 4 to 6 USD | Low | Simple, always on, full control |
-| [Render (one click)](#render-one-click) | Free, sleeps when idle | Lowest | Trying it out |
-| [Google Cloud Run](#google-cloud-run) | Free tier, plus database | Medium | Low traffic, scales to zero |
-| [AWS Lambda](#aws-lambda) | Free tier, plus database | Medium | You already use AWS |
-
-Free PostgreSQL databases that work with every option: [Neon](https://neon.tech) (free tier, does not expire) and [Supabase](https://supabase.com) (free tier, pauses after a week without traffic). Use the direct connection string (on Neon the host without `-pooler`; on Supabase the session connection, not port 6543) with `sslmode=require`.
-
-Every option needs an email account that can send mail over SMTP (for example Gmail with an app password). See [ENVIRONMENT.md](ENVIRONMENT.md#email).
-
-### Homelab with Docker
-
-Requires Docker, a domain name pointing at your home IP, and ports 80 and 443 forwarded to the machine.
+You need a machine that is always on (1 CPU and 1 GB of memory is plenty), Docker with Compose 2, a domain that points at it, ports 80 and 443 open, and a mailbox that can send over SMTP. The first build downloads Flutter and compiles the server, which takes a while and several gigabytes of disk. A small machine is better off with the image of a [release](https://github.com/host39/fairshare/releases), set as `FAIRSHARE_IMAGE`.
 
 ```bash
-git clone https://github.com/Hostworthy/SplitSpends && cd SplitSpends/deploy/docker
-cp ../.env.example .env          # set DOMAIN, BASE_URL=https://DOMAIN, POSTGRES_PASSWORD, SECRET_KEY, ADMIN_EMAIL, SMTP
-docker compose up -d --build
+git clone https://github.com/host39/fairshare && cd fairshare
+cp deploy/.env.example deploy/.env    # then fill it in, the file says how
+docker compose -f deploy/compose.yml --profile https up -d --build
 ```
 
-This runs PostgreSQL, Split Spends, [Caddy](https://caddyserver.com) for automatic HTTPS, and a nightly backup into `deploy/docker/backups/`: a `pg_dump` of the database (`splitspends-<date>-<time>.dump`) and an archive of the receipts kept in the `data` volume (`receipts-<date>-<time>.tar.gz`). Backups older than `BACKUP_KEEP_DAYS` (14 by default) are deleted, dumps after each successful dump and receipt archives after each successful archive, so a run that fails never removes the last good copy. A failed run leaves no file and logs `backup.dump.failed` or `backup.receipts.failed` (`docker compose logs backup`). Your `.env` and Caddy's certificates are not in the backup; keep a copy of `.env` somewhere safe.
+This starts PostgreSQL, the server, [Caddy](https://caddyserver.com) with a certificate for your domain, and the backups. Keep a copy of `deploy/.env` somewhere safe: without `AUTH_ENCRYPTION_KEY` a restored database cannot show people's names.
 
-The backups hold every account's email address and all expenses, readable only by root on the host. Copy them off the machine regularly (with `sudo`), and encrypt the copies.
-
-#### Restore
-
-Run these in `deploy/docker`, with the file names of the backup you want:
+**Become the administrator.** Sign in with your email address, then enter the `AUTH_SETUP_TOKEN` from `deploy/.env`. Until the apps can do that, with the API:
 
 ```bash
-docker compose stop app backup
-# Recreate the database from the dump, in one transaction.
-docker compose run --rm --no-deps backup 'set -e
-  dropdb -h db -U splitspends --force splitspends
-  createdb -h db -U splitspends splitspends
-  pg_restore -h db -U splitspends -d splitspends --single-transaction /backups/splitspends-2026-01-31-0300.dump'
-# Replace the receipts. The volume is named <folder>_data; `docker volume ls` shows it.
-docker run --rm -v docker_data:/data -v "$PWD/backups:/backups:ro" postgres:16-alpine \
-  sh -c 'find /data -mindepth 1 -delete && tar -xzf /backups/receipts-2026-01-31-0300.tar.gz -C /data'
-docker compose up -d
+server=https://split.example.com
+json='Content-Type: application/json'
+curl -s $server/api/auth/email/start -H "$json" -d '{"email":"you@example.com"}'
+curl -s $server/api/auth/email/verify -H "$json" -d '{"email":"you@example.com","code":"ABCD-EFGH"}'
+curl -s $server/api/auth/email/setup -H "$json" -H "Authorization: Bearer <token>" -d '{"setupToken":"..."}'
 ```
 
-Keep the app stopped until the restore has finished without errors: it runs migrations when it starts, and they must not run against a half-restored database. If `pg_restore` fails, the database is left empty; fix the cause and run the restore again before starting the app. On a new machine, start only the database first (`docker compose up -d db`) and use the same `.env` as before.
+**Behind your own proxy, or on a private network.** Leave out `--profile https`. The server listens on `127.0.0.1:3000` (`PUBLISH_PORT`), and your proxy passes requests on. It should wait at least 200 seconds for an answer, for receipts read by AI. `BASE_URL` has to be `https://`, because sign-in links and the phones' browsers need it. On a VPN, Tailscale can provide the certificate.
 
-LAN or VPN only (no public domain): skip Caddy and use `deploy/docker-compose.yml`, then reach the server at `http://<machine-ip>:8080` over your LAN or a VPN such as Tailscale or WireGuard. Browsers and phones treat plain HTTP as insecure, so prefer a VPN with HTTPS (for example Tailscale's built-in certificates) over exposing port 8080.
+**Update.** Pull, then run the same `up -d --build` again. The server applies database changes when it starts. Before 1.0.0 a release may need a new database; [CHANGELOG.md](../CHANGELOG.md) says so.
 
-### Any VPS with Docker
+## Backups
 
-The same as the homelab, on a small Linux VPS from any provider (1 vCPU and 1 GB RAM is plenty). Point your domain at the VPS and follow the homelab steps.
+The `backup` service writes to `deploy/backups/` at the start and then once a day: the database (`database-<date>-<time>.dump`) and the receipts (`receipts-<date>-<time>.tar.gz`). A file gets its name only when it is complete. Files older than `BACKUP_KEEP_DAYS` (14) go after a good backup of the same kind, so failing backups never delete the last good one. `docker compose -f deploy/compose.yml logs backup` shows `backup.database.failed` or `backup.receipts.failed`.
 
-### Render (One Click)
+They hold every email address and expense and only root can read them. Copy them to another machine regularly, encrypted. They do not include `deploy/.env`.
 
-[Deploy to Render](https://render.com/deploy?repo=https://github.com/Hostworthy/SplitSpends) uses [`render.yaml`](../render.yaml): a free web service and a free database. Render asks for `ADMIN_EMAIL` (your own address, so nobody else can claim the new server) while it sets up. After it deploys, set `BASE_URL` to the service URL and fill in the SMTP variables in the Render dashboard.
+### Restore
 
-Limits: free services sleep after 15 minutes without traffic (the first request takes about a minute), and Render's free database is deleted after 30 days. For anything beyond a trial, replace it with a Neon database: remove the database from the blueprint and set `DATABASE_URL`.
+With the names of the files you want:
 
-### Google Cloud Run
+```bash
+compose="docker compose -f deploy/compose.yml"
+$compose stop server
+$compose exec backup pg_restore --clean --if-exists --exit-on-error \
+  -h postgres -U fairshare -d fairshare /backups/database-2026-12-31-0300.dump
+$compose run --rm --no-deps --volume fairshare_data:/restore --entrypoint sh backup -c \
+  'find /restore -mindepth 1 -delete && tar -xzf /backups/receipts-2026-12-31-0300.tar.gz -C /restore'
+$compose up -d
+```
 
-Terraform in [`deploy/gcp`](../deploy/gcp/README.md). Cloud Run's free tier covers personal use; the container scales to zero when idle. Pair it with a free Neon database, or set `create_database = true` for Cloud SQL (about 10 USD a month). Secrets live in Secret Manager; receipts are stored in PostgreSQL.
+Keep the server stopped until both finish without an error. On a new machine, put back `deploy/.env` first and start the stack once, so that the database and the volumes exist.
 
-### AWS Lambda
+## When No Administrator Can Sign In
 
-Terraform in [`deploy/aws`](../deploy/aws/README.md): Lambda (arm64) running the same server through the AWS Lambda Web Adapter, API Gateway, CloudFront for HTTPS and the web app, private S3 buckets for the web app and receipts, EventBridge for scheduled jobs, and Secrets Manager for the server's secrets. Use a Neon or Supabase database (Lambda outside a VPC cannot reach a private RDS instance without a NAT gateway, which costs about 32 USD a month).
+Someone else who has an account can become one:
+
+```bash
+docker compose -f deploy/compose.yml exec postgres psql -U fairshare -d fairshare \
+  -c "UPDATE auth.users SET role = 'administrator' WHERE email = 'you@example.com'"
+```
+
+## On Render
+
+[`render.yaml`](../render.yaml) sets up a free web service and a free database, to [try it out](https://render.com/deploy?repo=https://github.com/host39/fairshare). The file has not been tried with this server yet. Render asks for `BASE_URL`, `AUTH_ENCRYPTION_KEY` and the mail server; the comments in the file say how to make the key. It generates `AUTH_SETUP_TOKEN`, which the dashboard shows. Free services sleep after 15 minutes without a request, and Render deletes the free database after 30 days.
 
 ## Push Notifications
 
-Push works out of the box, with nothing to configure and no Google or Apple account:
+Push needs no setup and no Google or Apple account:
 
 - **Web app:** open Account and tap **Enable push notifications**, then allow notifications when the browser asks. The app must be served over HTTPS (or `localhost`). On iPhone and iPad, add the web app to the Home Screen first and enable push from there.
 - **Android app:** install a UnifiedPush distributor, for example [ntfy](https://ntfy.sh) from F-Droid or Google Play, and open it once. Then tap **Enable push notifications** in Account and pick the distributor. [Other distributors](https://unifiedpush.org/users/distributors/) work too, including one that relays through Google's push service if you prefer.
 - **iPhone app:** not available yet.
 
-The server creates its push key on first start and keeps it in the database. If you run your own ntfy server on the local network, set `PUSH_ALLOW_PRIVATE=true`. Details are in [ENVIRONMENT.md](ENVIRONMENT.md#push-notifications).
+The server makes its push key on the first start and keeps it in the database. For an ntfy server on your own network, set `PUSH_ALLOW_PRIVATE=true` ([settings](env.md#push-notifications)).
 
 ## Security Checklist
 
-- Always serve over HTTPS. Every option above does, except plain LAN setups. When `BASE_URL` starts with `https://`, the server sends `Strict-Transport-Security` itself, so browsers keep using HTTPS behind any proxy.
-- The server sends a `Content-Security-Policy` with every response. API responses and receipts may load nothing; the web app may run scripts only from your server, and may connect to any HTTPS server (so it can sign in to a server you type in and show Gravatar pictures), and to plain HTTP servers too when `BASE_URL` is plain HTTP. If you change `apps/web/web/index.html`, keep scripts in files: inline scripts are blocked.
-- The server gives each request 2 minutes to arrive, body included, and 6 minutes to finish its response, so slow clients cannot hold connections open. Give a reverse proxy in front of it at least as long, or long receipt scans and job runs are cut off.
-- Set a long random `SECRET_KEY` (`openssl rand -hex 32`) and keep it secret.
-- Set `ADMIN_EMAIL` to your own email address before the server is reachable. The first account to sign in becomes the administrator, and new HTTPS names are found by scanners within minutes. With `ADMIN_EMAIL` set, only you can create that first account. Without it, sign in yourself right after the first start; until then the server logs `auth.bootstrap.open`.
-- Keep `SIGNUP_MODE=invite` unless you really want strangers to sign up. `approval` lets anyone ask while you decide who gets in, and `closed` stops new accounts. You can change this later in the app (Account, Administration).
-- Behind a proxy or CDN, set `TRUST_PROXY` to the number of proxies in front of the server (`1` for a single reverse proxy; the shipped Docker, Cloud Run, Render and AWS setups already set it) so rate limits see real client addresses; leave it `false` when the server is directly exposed. See [Client Addresses](ENVIRONMENT.md#client-addresses).
-- Rate limits on sign-in and invite links are counted in each server instance's memory. Cloud Run and Lambda run several instances and start empty after idling, so there the limits apply per instance and are looser. Each sign-in code still stops working after a few wrong attempts.
-- Back up the database, and the receipts if they are not in it: they live in `DATA_DIR`, S3 or the database, depending on `BLOB_STORE`. The homelab stack backs up both (see [Restore](#restore)). The other setups back up nothing themselves: use your database provider's backups, and back up `DATA_DIR` or the S3 bucket when receipts live there.
-- Update regularly: pull the latest code and rebuild. Migrations run automatically on start and only go forward, so back up the database before updating; going back to an older release means restoring that backup.
-- If you enable AI, receipt images and expense text are sent to that provider. Choose one you trust, or run a local model through an OpenAI-compatible server.
-- The web app makes no third-party requests. Its engine, its Latin font and the Noto fallback fonts for emoji and other scripts are all in the repository and served by your own server (see [apps/web/README.md](../apps/web/README.md)).
-- Terraform state contains your secrets. Keep it in an encrypted, private backend: `deploy/aws` and `deploy/gcp` ship a `backend.tf.example` for an S3 or Cloud Storage bucket, and their READMEs set it up before the first apply.
+- Serve it over HTTPS. The server then tells browsers to stay on it.
+- Make the secrets in `deploy/.env` with the commands in that file. The server refuses the ones from the repository.
+- Keep `AUTH_SETUP_TOKEN` to yourself. It stops working once there is an administrator.
+- Keep `SIGNUP_MODE=invite` unless you want strangers to ask (`approval`) or join (`open`).
+- Behind another proxy, name it in `AUTH_TRUSTED_PROXIES` ([client addresses](env.md#client-addresses)). `deploy/compose.yml` already trusts its own network, so never publish the server's port to other machines: anyone who reaches it directly could pretend to be any address.
+- Encrypt the machine's disk, and the copies of the backups.
+- Your proxy's access log can hold invite links (`/join/<token>`), which let someone into a group for 14 days. The server's own log leaves the tokens out.
+- With AI on, receipt pictures and what people type go to that provider.
+- The web app loads nothing from other hosts, except Gravatar pictures for people who opted in.
+- The server sends a content security policy that blocks inline scripts. If you change `apps/web/web/index.html`, keep scripts in files.

@@ -25,6 +25,6 @@ Many people want to split costs without creating an account or running a server.
 
 ### Negative
 
-- Split and balance rules exist in Go and Dart; shared test vectors keep them aligned.
+- Split and balance rules exist in Rust and Dart; shared test vectors keep them aligned.
 - Conflict handling is simple: the server wins, and offline edits are replayed in order. An edit names the `updatedAt` of the version it started from, so one made on a version someone else has changed since is refused (409 `CONFLICT`) and listed as not saved, instead of replacing the newer change. An edit replayed after it was saved (the answer was lost) is not refused, because it would change nothing. Edits queued on top of the device's own queued writes, and edits started on a copy shown from the queue, follow the versions those writes produce as they replay.
 - The outbox belongs to one account on one server. Writes of another account stay on the device, unsent, until that account signs in again. A sign-out the user asks for discards the account's writes after a warning; a session the server ends (401) keeps them. Only the API's own verdicts (validation, conflict, not found, forbidden) drop a write; proxy answers, 408, 429 and outages keep it, and a write the server keeps failing on is set aside for Retry or Discard so later writes still sync.
