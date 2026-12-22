@@ -3,7 +3,7 @@
 
 # Base images are pinned by digest; Dependabot (docker ecosystem) proposes
 # new digests, so the pins are refreshed through review instead of going stale.
-FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS web
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS web
 # The official Flutter release named in .flutter-version, which CI also uses.
 # FLUTTER_SHA256 is that archive's "sha256" in Flutter's releases_linux.json;
 # update both together.
@@ -36,7 +36,7 @@ WORKDIR /src/apps/web
 RUN flutter build web --release --no-web-resources-cdn
 
 # The Go release go.mod names, so the image and the release binaries match.
-FROM golang:1.26.12-alpine@sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe AS api
+FROM golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS api
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
