@@ -14,7 +14,8 @@ use fairshare_core::Environment;
 use crate::operations::readonly::READONLY_ROLE;
 use crate::types::{DbConfig, DbSsl, ReadonlyConfig};
 
-pub const DB_POOL_MAX: u32 = 4;
+/// Connections the server opens at most, unless `DB_POOL_MAX` says otherwise.
+pub const DB_POOL_MAX: u32 = 10;
 pub const DB_CONNECTION_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// A snapshot of environment variables. Blank values count as unset.
@@ -32,6 +33,11 @@ impl Env {
             .get(name)
             .map(|value| value.trim())
             .filter(|value| !value.is_empty())
+    }
+
+    /// Every variable, for libraries that parse their own.
+    pub fn vars(&self) -> &HashMap<String, String> {
+        &self.0
     }
 }
 
@@ -122,6 +128,20 @@ impl<'a> EnvParser<'a> {
         }
     }
 
+    /// An on/off switch: `true`, `yes`, `on` or `1`, and `false`, `no`, `off` or `0`. Anything
+    /// else is refused, so a typo never turns a safeguard off.
+    pub fn flag(&mut self, name: &'static str, default: bool) -> bool {
+        match self.env.get(name).map(str::to_ascii_lowercase).as_deref() {
+            None => default,
+            Some("true" | "yes" | "on" | "1") => true,
+            Some("false" | "no" | "off" | "0") => false,
+            Some(_) => {
+                self.reject(name);
+                default
+            }
+        }
+    }
+
     /// Records a variable as invalid for a rule checked by the caller.
     pub fn reject(&mut self, name: &'static str) {
         if !self.invalid.contains(&name) {
@@ -144,7 +164,8 @@ impl<'a> EnvParser<'a> {
 
 impl DbConfig {
     /// Parses `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_SSL`,
-    /// `DB_SSL_ROOT_CERT`, and `ENVIRONMENT`.
+    /// `DB_SSL_ROOT_CERT`, `DB_POOL_MAX`, and `ENVIRONMENT`. SSL is off for `local` and on
+    /// everywhere else, unless `DB_SSL` says otherwise.
     pub fn parse(env: &Env) -> Result<Self, EnvError> {
         let mut parser = EnvParser::new(env);
         let host = parser.required("DB_HOST");
@@ -153,10 +174,15 @@ impl DbConfig {
         let username = parser.required("DB_USER");
         let password = parser.required("DB_PASSWORD");
         let environment = parser.parse::<Environment>("ENVIRONMENT");
-        let ssl = parser.optional_parse::<bool>("DB_SSL");
+        let ssl = parser.flag("DB_SSL", !environment.is_local());
         let root_cert = parser.optional("DB_SSL_ROOT_CERT").map(PathBuf::from);
+        let pool_max = parser.parse_or("DB_POOL_MAX", DB_POOL_MAX);
         if port == 0 {
             parser.reject("DB_PORT");
+        }
+        // RSAuth and the application each need connections of their own.
+        if pool_max < 4 {
+            parser.reject("DB_POOL_MAX");
         }
         parser.finish("database.env.invalid")?;
 
@@ -166,8 +192,12 @@ impl DbConfig {
             database,
             username,
             password,
-            ssl: ssl_mode(environment, ssl, root_cert),
-            pool_max: DB_POOL_MAX,
+            ssl: if ssl {
+                DbSsl::Enabled { root_cert }
+            } else {
+                DbSsl::Disabled
+            },
+            pool_max,
             connection_timeout: DB_CONNECTION_TIMEOUT,
         })
     }
@@ -196,16 +226,6 @@ impl ReadonlyConfig {
                 Ok(None)
             }
         }
-    }
-}
-
-/// SSL is off for `local` and on everywhere else, unless `DB_SSL` says otherwise.
-fn ssl_mode(environment: Environment, ssl: Option<bool>, root_cert: Option<PathBuf>) -> DbSsl {
-    let enabled = ssl.unwrap_or(!environment.is_local());
-    if enabled {
-        DbSsl::Enabled { root_cert }
-    } else {
-        DbSsl::Disabled
     }
 }
 

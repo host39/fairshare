@@ -195,7 +195,7 @@ fn expense_date(text: &str, today: Date) -> DomainResult<Date> {
 }
 
 /// A date written as `YYYY-MM-DD` and in no other way.
-pub(crate) fn parse_date(text: &str) -> Option<Date> {
+pub fn parse_date(text: &str) -> Option<Date> {
     text.parse::<Date>()
         .ok()
         .filter(|date| date.to_string() == text)

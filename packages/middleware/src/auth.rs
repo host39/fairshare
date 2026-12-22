@@ -9,9 +9,9 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use axum::extract::{FromRequestParts, Request, State};
-use axum::http::Method;
 use axum::http::header::AUTHORIZATION;
 use axum::http::request::Parts;
+use axum::http::{HeaderMap, Method};
 use axum::middleware::Next;
 use axum::response::Response;
 use fairshare_core::domains::person::{Account, PersonService};
@@ -70,15 +70,18 @@ pub struct Gate {
 }
 
 impl Gate {
-    async fn principal(&self, request: &Request) -> Result<Principal, AuthError> {
-        let token = request
-            .headers()
+    async fn principal(
+        &self,
+        headers: &HeaderMap,
+        method: &Method,
+    ) -> Result<Principal, AuthError> {
+        let token = headers
             .get(AUTHORIZATION)
             .and_then(|value| value.to_str().ok())
             .and_then(bearer)
             .ok_or(AuthError::Unauthorized)?;
         if token.starts_with(ACCESS_TOKEN_PREFIX) {
-            let scope = match *request.method() {
+            let scope = match *method {
                 Method::GET | Method::HEAD => Scope::Read,
                 _ => Scope::Write,
             };
@@ -88,8 +91,8 @@ impl Gate {
         self.auth.service().identify(token).await
     }
 
-    async fn caller(&self, request: &Request) -> Result<Caller, HttpError> {
-        let principal = self.principal(request).await?;
+    async fn caller(&self, headers: &HeaderMap, method: &Method) -> Result<Caller, HttpError> {
+        let principal = self.principal(headers, method).await?;
         if principal.pending {
             return Err(AuthError::AccountPending.into());
         }
@@ -116,7 +119,7 @@ pub async fn authenticate(
     mut request: Request,
     next: Next,
 ) -> Result<Response, HttpError> {
-    let caller = gate.caller(&request).await?;
+    let caller = gate.caller(request.headers(), request.method()).await?;
     request.extensions_mut().insert(caller);
     Ok(next.run(request).await)
 }
@@ -143,7 +146,7 @@ pub async fn admit(
     mut request: Request,
     next: Next,
 ) -> Result<Response, HttpError> {
-    let principal = gate.principal(&request).await?;
+    let principal = gate.principal(request.headers(), request.method()).await?;
     if principal.access.is_some() {
         return Err(AuthError::Unauthorized.into());
     }
@@ -192,7 +195,7 @@ impl AuthAccounts {
             .ok_or_else(|| DomainError::not_found("Account"))?;
         Ok(Account {
             id,
-            email: user.verified_email().map(ToString::to_string),
+            email: user.verified_email().map(|email| email.as_str().to_owned()),
             name: user.display_name.to_string(),
         })
     }

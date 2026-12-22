@@ -34,6 +34,7 @@ pub struct ImportGroup {
     pub id: Uuid,
     #[serde(flatten)]
     pub group: GroupPatch,
+    #[serde(default)]
     pub member_ids: Vec<Uuid>,
 }
 
@@ -56,7 +57,9 @@ pub struct ImportInput {
     pub people: Vec<ImportPerson>,
     #[serde(default)]
     pub categories: Vec<ImportCategory>,
+    #[serde(default)]
     pub groups: Vec<ImportGroup>,
+    #[serde(default)]
     pub expenses: Vec<ImportExpense>,
 }
 
