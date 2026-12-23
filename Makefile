@@ -3,7 +3,7 @@
 .DEFAULT_GOAL := help
 
 WITH_API_ENV := bash scripts/with-env.sh apps/api/.env.local
-DART_MEMBERS := packages/ledger packages/vault packages/client apps/apk apps/ios apps/web
+DART_MEMBERS := packages/ledger packages/vault packages/client apps/apk apps/web
 
 help:
 	@echo "Server"

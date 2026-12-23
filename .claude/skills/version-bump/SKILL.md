@@ -18,7 +18,7 @@ One version covers the whole repository. Change all of these together, in one co
 | `Cargo.toml` | `[workspace.package] version` (every workspace crate inherits it) |
 | `Cargo.lock` | Refreshed by `cargo check --workspace` after the change above; commit it |
 | `package.json` | `"version"` of the root workspace package |
-| `apps/apk/pubspec.yaml`, `apps/ios/pubspec.yaml`, `apps/web/pubspec.yaml` | `version`. A release overrides it with the tag |
+| `apps/apk/pubspec.yaml`, `apps/web/pubspec.yaml` | `version`. A release overrides it with the tag |
 | `CHANGELOG.md` | Rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` and add a fresh empty `## [Unreleased]` above it; update the compare links at the bottom if the file has them |
 | `README.md`, `docs/`, `deploy/` | Any place that names the current version, such as an example image tag |
 

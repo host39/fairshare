@@ -8,7 +8,7 @@
 
 <a href="https://github.com/host39/fairshare/actions/workflows/code-quality.yml"><img src="https://github.com/host39/fairshare/actions/workflows/code-quality.yml/badge.svg" alt="CI"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-0F7B6C" alt="License: PolyForm Noncommercial"></a>
-<img src="https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20Web-0F7B6C" alt="Platforms: Android, iOS, Web">
+<img src="https://img.shields.io/badge/platforms-Android%20%7C%20Web-0F7B6C" alt="Platforms: Android, Web">
 
 </div>
 
@@ -56,7 +56,7 @@ The [hosting guide](docs/HOSTING.md) has the rest: becoming the administrator, b
 
 **Developing.** `make setup`, then `make dev-api`. See [docs/DEV.md](docs/DEV.md).
 
-**Mobile apps:** [`apps/apk`](apps/apk) and [`apps/ios`](apps/ios) build the phone apps from the same code as the web app ([`packages/client`](packages/client/README.md)); `make apk` builds the Android app.
+**Android app:** [`apps/apk`](apps/apk) builds it from the same code as the web app ([`packages/client`](packages/client/README.md)) with `make apk`.
 
 ## Documentation
 

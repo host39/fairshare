@@ -18,7 +18,7 @@ The web app needs push as well, and browsers already have a standard for it.
 - **VAPID keys** come from `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`, or are generated on first start and stored in the database, so restarts and multiple instances share them without setup.
 - **Delivery** is a second channel behind the notifier port: services say once what happened, and `packages/notifications` sends email and push according to each person's preferences. Push has its own bounded queue. A notification goes to a few of someone's devices at once and each send has a short limit, so a device that never answers does not hold up other people.
 - The domain (`packages/core/src/domains/push`) owns the rules: subscriptions are unique per endpoint, a 404 or 410 from the push service removes the device, other failures (timeouts included) are counted and a device is removed after 25 in a row (registering it again with the same keys keeps the count), and each user has at most 25 devices, a cap the repository checks and writes atomically.
-- **iOS** is out of scope for now: native push on iPhone requires APNs keys from a paid Apple developer account. The web app works on iPhone when added to the Home Screen (iOS 16.4 and later).
+- **iOS** is out of scope: there is no iPhone app. The web app can push on an iPhone when added to the Home Screen (iOS 16.4 and later).
 
 ## Consequences
 

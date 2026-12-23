@@ -5,7 +5,7 @@
 - [Rust](https://rustup.rs). `rust-toolchain.toml` picks the version
 - Node.js 22 and [pnpm](https://pnpm.io) 10, for the tools in `package.json`
 - Docker with Compose, for PostgreSQL and a mail catcher
-- For the apps: Flutter as in `.flutter-version`, Android Studio for Android, Xcode for iOS
+- For the apps: Flutter as in `.flutter-version`, Android Studio for Android
 
 ## First Run
 
@@ -26,7 +26,7 @@ Sign-in codes arrive at [http://localhost:8025](http://localhost:8025), where Ma
 apps/                 Things that run
   api/                The server: routes, wiring, jobs, Dockerfile, HTTP and Bruno tests
   mcp/                The MCP program for someone's computer
-  apk/ ios/ web/      Flutter shells around packages/client
+  apk/ web/           Flutter shells around packages/client
 packages/
   core/               Domains, services and ports (no IO)
   contracts/          Request and response shapes, OpenAPI schemas

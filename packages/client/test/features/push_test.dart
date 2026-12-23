@@ -165,12 +165,11 @@ void main() {
       final v = PushView.resolve(
         connected: true,
         serverEnabled: true,
-        unsupportedReason:
-            'Push notifications on iPhone are not available yet.',
+        unsupportedReason: 'This browser cannot receive push notifications.',
         devices: [_device('d1', 'https://push.example.com/other')],
       );
       expect(v.state, PushState.unsupported);
-      expect(v.message, 'Push notifications on iPhone are not available yet.');
+      expect(v.message, 'This browser cannot receive push notifications.');
       expect(v.canEnable, isFalse);
       expect(v.canTest, isTrue, reason: 'other devices can still be tested');
     });
@@ -561,13 +560,13 @@ void main() {
     expect(repo.devices, hasLength(1));
   });
 
-  testWidgets('iPhone shows that push is not available yet', (tester) async {
+  testWidgets('shows why push is not available', (tester) async {
     final platform = _FakePlatform(
-      reason: 'Push notifications on iPhone are not available yet.',
+      reason: 'This browser cannot receive push notifications.',
     );
     await _pump(tester, platform, _FakeRepository());
     expect(
-      find.text('Push notifications on iPhone are not available yet.'),
+      find.text('This browser cannot receive push notifications.'),
       findsOneWidget,
     );
     expect(find.text('Enable push notifications'), findsNothing);

@@ -26,6 +26,7 @@ Notable changes for people who use or run Fairshare. The format follows [Keep a 
 
 ### Changed
 
+- There is no iPhone app, and none is planned: releases no longer have an unsigned `.ipa`. Apple makes it too hard to install an app without a paid developer account. The web app still works in a browser on an iPhone.
 - The apps are called Fairshare and have the flat Two Coins icon. The Android app has a new identifier (`dev.fairshare.app`), so it installs beside an earlier build. Backups made by an earlier build cannot be restored.
 - A newer RSAuth changed the sign-in tables, so a database made by an earlier build of the Rust server must be created again.
 - The first administrator needs the setup token (`AUTH_SETUP_TOKEN`) instead of `ADMIN_EMAIL`.
