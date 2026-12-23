@@ -60,14 +60,13 @@ jobs:
   server:
     name: server ${{ matrix.name }}
     needs: [version, ci]
-    runs-on: ${{ matrix.runner }}
+    # The oldest supported Ubuntu, so the binaries run on systems with its glibc or a newer one.
+    runs-on: >-
+      ${{ fromJSON('{"linux-amd64": "ubuntu-22.04", "linux-arm64": "ubuntu-22.04-arm", "macos-arm64": "macos-latest"}')[matrix.name] }}
     strategy:
       matrix:
-        include:
-          # The oldest supported Ubuntu, so the binaries run on systems with its glibc or a newer one.
-          - { name: linux-amd64, runner: ubuntu-22.04 }
-          - { name: linux-arm64, runner: ubuntu-22.04-arm }
-          - { name: macos-arm64, runner: macos-latest }
+        # macOS only while the repository variable WINDOWS_AND_MACOS is `true`.
+        name: ${{ fromJSON(vars.WINDOWS_AND_MACOS == 'true' && '["linux-amd64", "linux-arm64", "macos-arm64"]' || '["linux-amd64", "linux-arm64"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -284,7 +283,9 @@ jobs:
           fi
           [ -n "$CERT" ] || { echo "::error::The android job reported no signing certificate digest."; exit 1; }
           apk_note="${apk_note} Signing certificate SHA-256: \`${CERT}\`."
-          sed -e "s|{{TAG}}|${TAG}|g" -e "s|{{REPO}}|${GITHUB_REPOSITORY}|g" \
+          systems="and \`linux-arm64\`"
+          [ ! -e "dist/fairshare-server-${TAG}-macos-arm64.tar.gz" ] || systems="and \`linux-arm64\`, \`macos-arm64\`"
+          sed -e "s|{{SYSTEMS}}|${systems}|g" -e "s|{{TAG}}|${TAG}|g" -e "s|{{REPO}}|${GITHUB_REPOSITORY}|g" \
             -e "s|{{APK}}|${apk}|g" -e "s|{{APK_NOTE}}|${apk_note}|g" \
             -e "s|{{IMAGE_DIGEST}}|${name}@${DIGEST}|g" \
             .github/release-notes.md > notes.md
