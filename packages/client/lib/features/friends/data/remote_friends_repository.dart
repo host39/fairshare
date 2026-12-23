@@ -1,6 +1,6 @@
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/features/friends/domain/friends_repository.dart';
-import 'package:splitspends/features/friends/domain/friend.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/features/friends/domain/friends_repository.dart';
+import 'package:fairshare/features/friends/domain/friend.dart';
 
 /// HTTP implementation used in connected mode.
 class RemoteFriendsRepository implements FriendsRepository {

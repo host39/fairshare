@@ -1,4 +1,4 @@
-import 'package:splitspends/core/models/user.dart';
+import 'package:fairshare/core/models/user.dart';
 
 /// Someone who proved their email address and joined.
 class LoginResult {

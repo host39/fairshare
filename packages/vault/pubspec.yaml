@@ -1,5 +1,5 @@
-name: splitspends_vault
-description: RSAuth's key vault and record encryption for the SplitSpends client. The cryptography is Rust, linked into the phone apps and loaded as WebAssembly in the browser.
+name: fairshare_vault
+description: RSAuth's key vault and record encryption for the Fairshare client. The cryptography is Rust, linked into the phone apps and loaded as WebAssembly in the browser.
 publish_to: none
 resolution: workspace
 

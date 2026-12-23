@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/config/app_config.dart';
-import 'package:splitspends/core/config/local_config.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/config/app_config.dart';
+import 'package:fairshare/core/config/local_config.dart';
 
 /// Server config in connected mode (or while connecting); the bundled
 /// catalog on this device otherwise.

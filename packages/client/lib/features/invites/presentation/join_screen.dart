@@ -3,20 +3,20 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:splitspends/core/ledger.dart';
-import 'package:splitspends/features/invites/data/providers.dart';
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/core/theme/theme.dart';
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/auth/presentation/auth_layout.dart';
-import 'package:splitspends/features/auth/presentation/welcome_screen.dart';
-import 'package:splitspends/features/encryption/presentation/encrypted_join.dart';
-import 'package:splitspends/features/invites/domain/invite.dart';
-import 'package:splitspends/features/invites/presentation/join_state.dart';
-import 'package:splitspends/features/invites/presentation/providers.dart';
+import 'package:fairshare/core/ledger.dart';
+import 'package:fairshare/features/invites/data/providers.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/core/theme/theme.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/auth/presentation/auth_layout.dart';
+import 'package:fairshare/features/auth/presentation/welcome_screen.dart';
+import 'package:fairshare/features/encryption/presentation/encrypted_join.dart';
+import 'package:fairshare/features/invites/domain/invite.dart';
+import 'package:fairshare/features/invites/presentation/join_state.dart';
+import 'package:fairshare/features/invites/presentation/providers.dart';
 
 /// Opens an invite link (`/join/<token>`): shows the group, then joins it,
 /// sending people without a session through sign-in first.
@@ -123,7 +123,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
       context,
       title: current.isEmpty ? 'Use this server?' : 'Switch servers?',
       message:
-          'This invite is for $server. Split Spends will use that server '
+          'This invite is for $server. Fairshare will use that server '
           '${current.isEmpty ? 'from now on' : 'instead of $current'} and '
           'send your sign-in code to it. Continue only if you trust whoever '
           'sent you the link.',
@@ -140,7 +140,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
         showBack: true,
         title: 'This link is not safe to open',
         subtitle:
-            'It points to a server Split Spends will not use. Invite links '
+            'It points to a server Fairshare will not use. Invite links '
             'start with https:// (plain http:// only works on your local '
             'network). Ask for a new link.',
         children: const [],
@@ -214,7 +214,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
           ),
         TextButton(
           onPressed: () => context.go(Routes.home),
-          child: const Text('Open Split Spends'),
+          child: const Text('Open Fairshare'),
         ),
       ],
     );
@@ -262,7 +262,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
         'This invite is for $host, but you are signed in to $signedIn. '
             'Sign out first to join with an account on $host.',
       JoinState.onDevice =>
-        'Invite links need a Split Spends server. You are using Split Spends '
+        'Invite links need a Fairshare server. You are using Fairshare '
             'on this device only. Connect to the server to join, or set up '
             'your own.',
       JoinState.signIn =>
@@ -297,7 +297,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
           JoinState.otherServer => [
             OutlinedButton(
               onPressed: () => context.go(Routes.home),
-              child: const Text('Open Split Spends'),
+              child: const Text('Open Fairshare'),
             ),
           ],
           JoinState.onDevice => [

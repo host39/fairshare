@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/widgets/states.dart';
+import 'package:fairshare/core/widgets/states.dart';
 
 /// Counts changes to the ledger (expenses, payments, memberships). Every
 /// provider that shows ledger data watches it where it is defined, so one

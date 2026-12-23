@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/sync/outbox_sync.dart';
+import 'package:fairshare/core/sync/outbox_sync.dart';
 
 /// Tells people signing in that changes from an earlier session are still
 /// on this device (its session ended before they synced), and lets them

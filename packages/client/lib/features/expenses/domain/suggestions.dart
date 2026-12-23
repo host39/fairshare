@@ -1,5 +1,5 @@
-import 'package:splitspends/core/models/balance.dart';
-import 'package:splitspends/features/friends/domain/friend.dart';
+import 'package:fairshare/core/models/balance.dart';
+import 'package:fairshare/features/friends/domain/friend.dart';
 
 /// Payments that would settle up the signed-in user [meId]: the group
 /// [debts] they take part in, then one per currency they share with each of

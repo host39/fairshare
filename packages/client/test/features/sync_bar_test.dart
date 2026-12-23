@@ -7,16 +7,16 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/app/app.dart';
-import 'package:splitspends/core/auth/local_store.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/sync/outbox.dart';
-import 'package:splitspends/core/widgets/sync_bar.dart';
+import 'package:fairshare/app/app.dart';
+import 'package:fairshare/core/auth/local_store.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/sync/outbox.dart';
+import 'package:fairshare/core/widgets/sync_bar.dart';
 
 import '../helpers.dart';
 
-const _server = 'http://splitspends.test';
+const _server = 'http://fairshare.test';
 
 /// Starts the signed-in app with one stuck write and opens its dialog;
 /// returns the writes the server receives.
@@ -39,7 +39,7 @@ Future<List<String>> _openStuck(WidgetTester tester) async {
     final Object body = path.endsWith('/config')
         ? {
             'data': {
-              'appName': 'SplitSpends',
+              'appName': 'Fairshare',
               'currencies': <Object>[],
               'categories': <Object>[],
             },
@@ -72,11 +72,11 @@ Future<List<String>> _openStuck(WidgetTester tester) async {
         memoryDatabase(),
         httpClientProvider.overrideWithValue(api),
       ],
-      child: const SplitSpendsApp(),
+      child: const FairshareApp(),
     ),
   );
   final container = ProviderScope.containerOf(
-    tester.element(find.byType(SplitSpendsApp)),
+    tester.element(find.byType(FairshareApp)),
   );
   final db = await pumpFuture(tester, container.read(databaseProvider.future));
   await pumpFuture(

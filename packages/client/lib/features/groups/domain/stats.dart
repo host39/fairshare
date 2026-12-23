@@ -1,4 +1,4 @@
-import 'package:splitspends/core/models/json.dart';
+import 'package:fairshare/core/models/json.dart';
 
 class CategoryAmount {
   const CategoryAmount(this.category, this.amount);

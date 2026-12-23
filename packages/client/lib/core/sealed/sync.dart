@@ -4,14 +4,14 @@ import 'dart:typed_data';
 
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/log.dart';
-import 'package:splitspends/core/sealed/records.dart';
-import 'package:splitspends/core/sealed/sharing.dart';
-import 'package:splitspends/core/sealed/vault_error.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/local_ledger.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/log.dart';
+import 'package:fairshare/core/sealed/records.dart';
+import 'package:fairshare/core/sealed/sharing.dart';
+import 'package:fairshare/core/sealed/vault_error.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_ledger.dart';
 
 /// A group this account asked to join and cannot read yet. [manager] gave it
 /// the key, but their code was never compared.

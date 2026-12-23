@@ -2,13 +2,13 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/config/app_config.dart';
-import 'package:splitspends/core/models/balance.dart';
-import 'package:splitspends/features/activity/domain/activity.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/friends/domain/friend.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/config/app_config.dart';
+import 'package:fairshare/core/models/balance.dart';
+import 'package:fairshare/features/activity/domain/activity.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/friends/domain/friend.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
 
 const _user = {
   'id': 'u1',
@@ -191,7 +191,7 @@ void main() {
 
   test('Config, friends, activity and scans parse', () {
     final config = AppConfig.fromJson({
-      'appName': 'SplitSpends',
+      'appName': 'Fairshare',
       'aiEnabled': true,
       'signupMode': 'invite',
       'currencies': [

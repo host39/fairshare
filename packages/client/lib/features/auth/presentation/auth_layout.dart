@@ -1,9 +1,9 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/routes.dart';
+import 'package:fairshare/core/routes.dart';
 
-import 'package:splitspends/core/widgets/logo.dart';
+import 'package:fairshare/core/widgets/logo.dart';
 
 /// Centered, narrow layout shared by the login steps.
 class AuthLayout extends StatelessWidget {

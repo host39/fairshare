@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/features/invites/data/providers.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/utils/dates.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/invites/domain/invite.dart';
-import 'package:splitspends/features/invites/presentation/link_card.dart';
-import 'package:splitspends/features/invites/presentation/providers.dart';
+import 'package:fairshare/features/invites/data/providers.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/utils/dates.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/invites/domain/invite.dart';
+import 'package:fairshare/features/invites/presentation/link_card.dart';
+import 'package:fairshare/features/invites/presentation/providers.dart';
 
 /// "Invite with a link" in group settings: create a link with a QR code,
 /// copy or share it, and revoke active links.

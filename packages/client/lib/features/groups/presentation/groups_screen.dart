@@ -1,16 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/widgets/pull_to_refresh.dart';
-import 'package:splitspends/core/widgets/layout.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/encryption/presentation/joining_groups.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/groups/presentation/detail/group_detail_screen.dart';
-import 'package:splitspends/features/groups/presentation/group_card.dart';
-import 'package:splitspends/features/groups/presentation/group_form_sheet.dart';
-import 'package:splitspends/features/groups/presentation/providers.dart';
-import 'package:splitspends/features/invites/presentation/join_link_dialog.dart';
+import 'package:fairshare/core/widgets/pull_to_refresh.dart';
+import 'package:fairshare/core/widgets/layout.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/encryption/presentation/joining_groups.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/groups/presentation/detail/group_detail_screen.dart';
+import 'package:fairshare/features/groups/presentation/group_card.dart';
+import 'package:fairshare/features/groups/presentation/group_form_sheet.dart';
+import 'package:fairshare/features/groups/presentation/providers.dart';
+import 'package:fairshare/features/invites/presentation/join_link_dialog.dart';
 
 /// Groups list; on wide screens also shows the selected group beside it.
 class GroupsScreen extends ConsumerWidget {

@@ -6,14 +6,14 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sembast/sembast_memory.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/local_store.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/sealed/keyring.dart';
-import 'package:splitspends/core/sealed/providers.dart';
-import 'package:splitspends/core/storage/local_db.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/local_store.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/sealed/keyring.dart';
+import 'package:fairshare/core/sealed/providers.dart';
+import 'package:fairshare/core/storage/local_db.dart';
 
 JsonMap _profile({
   required bool encrypted,

@@ -4,15 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/features/auth/data/providers.dart';
-import 'package:splitspends/features/sync/data/providers.dart';
-import 'package:splitspends/features/auth/domain/auth_repository.dart';
-import 'package:splitspends/features/auth/presentation/auth_layout.dart';
-import 'package:splitspends/features/auth/presentation/otp_input.dart';
-import 'package:splitspends/features/invites/presentation/providers.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/features/auth/data/providers.dart';
+import 'package:fairshare/features/sync/data/providers.dart';
+import 'package:fairshare/features/auth/domain/auth_repository.dart';
+import 'package:fairshare/features/auth/presentation/auth_layout.dart';
+import 'package:fairshare/features/auth/presentation/otp_input.dart';
+import 'package:fairshare/features/invites/presentation/providers.dart';
 
 /// Where someone is between their email address and the app.
 enum _Step { code, link, setup, joining, waiting, declined, refused, name }

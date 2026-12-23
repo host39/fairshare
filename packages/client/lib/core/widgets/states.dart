@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/widgets/skeleton.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/widgets/skeleton.dart';
 
 /// Friendly empty placeholder.
 class EmptyState extends StatelessWidget {

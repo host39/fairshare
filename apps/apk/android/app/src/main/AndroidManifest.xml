@@ -10,7 +10,7 @@
          is encrypted with an Android Keystore key, which is not backed up,
          so a restored app cannot read it and asks to sign in again. -->
     <application
-        android:label="Split Spends"
+        android:label="Fairshare"
         android:name="${applicationName}"
         android:allowBackup="true"
         android:networkSecurityConfig="@xml/network_security_config"

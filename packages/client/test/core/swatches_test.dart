@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/theme/theme.dart';
-import 'package:splitspends/core/widgets/swatches.dart';
+import 'package:fairshare/core/theme/theme.dart';
+import 'package:fairshare/core/widgets/swatches.dart';
 
 void main() {
   testWidgets('each swatch is a named button that says whether it is chosen', (

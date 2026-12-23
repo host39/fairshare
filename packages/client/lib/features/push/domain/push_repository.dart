@@ -1,4 +1,4 @@
-import 'package:splitspends/features/push/domain/push_device.dart';
+import 'package:fairshare/features/push/domain/push_device.dart';
 
 /// Devices registered for push on the server (connected mode only).
 abstract interface class PushRepository {

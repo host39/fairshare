@@ -1,8 +1,8 @@
 import 'package:http/http.dart' as http;
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/features/auth/domain/auth_repository.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/features/auth/domain/auth_repository.dart';
 
 class RemoteAuthRepository implements AuthRepository {
   RemoteAuthRepository(this._http);

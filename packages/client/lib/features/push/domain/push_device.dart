@@ -1,4 +1,4 @@
-import 'package:splitspends/core/models/json.dart';
+import 'package:fairshare/core/models/json.dart';
 
 /// A device registered on the server for push notifications.
 class PushDevice {

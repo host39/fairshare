@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/sealed/providers.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/local_ledger.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/sealed/providers.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_ledger.dart';
 
 /// Picks the repository implementation for the current mode. Each feature
 /// declares its repository providers with this in its data/providers.dart,

@@ -2,22 +2,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/widgets/pull_to_refresh.dart';
-import 'package:splitspends/core/ledger.dart';
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/config/config_provider.dart';
-import 'package:splitspends/core/widgets/avatar.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/dashboard/presentation/providers.dart';
-import 'package:splitspends/features/activity/presentation/activity_tile.dart';
-import 'package:splitspends/features/activity/presentation/providers.dart';
-import 'package:splitspends/features/dashboard/presentation/summary_card.dart';
-import 'package:splitspends/features/friends/presentation/add_friend_dialog.dart';
-import 'package:splitspends/features/groups/presentation/group_card.dart';
-import 'package:splitspends/features/groups/presentation/group_form_sheet.dart';
-import 'package:splitspends/features/groups/presentation/providers.dart';
-import 'package:splitspends/features/receipts/presentation/ai_quick_add_sheet.dart';
+import 'package:fairshare/core/widgets/pull_to_refresh.dart';
+import 'package:fairshare/core/ledger.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/config/config_provider.dart';
+import 'package:fairshare/core/widgets/avatar.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/dashboard/presentation/providers.dart';
+import 'package:fairshare/features/activity/presentation/activity_tile.dart';
+import 'package:fairshare/features/activity/presentation/providers.dart';
+import 'package:fairshare/features/dashboard/presentation/summary_card.dart';
+import 'package:fairshare/features/friends/presentation/add_friend_dialog.dart';
+import 'package:fairshare/features/groups/presentation/group_card.dart';
+import 'package:fairshare/features/groups/presentation/group_form_sheet.dart';
+import 'package:fairshare/features/groups/presentation/providers.dart';
+import 'package:fairshare/features/receipts/presentation/ai_quick_add_sheet.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -70,7 +70,7 @@ class DashboardScreen extends ConsumerWidget {
                                     ),
                                   ),
                                   Text(
-                                    me?.firstName ?? 'Split Spends',
+                                    me?.firstName ?? 'Fairshare',
                                     style: text.headlineMedium,
                                   ),
                                 ],

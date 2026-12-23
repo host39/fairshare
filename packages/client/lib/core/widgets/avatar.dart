@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/theme/theme.dart';
-import 'package:splitspends/core/models/user.dart';
+import 'package:fairshare/core/theme/theme.dart';
+import 'package:fairshare/core/models/user.dart';
 
 /// Circular avatar with initials on the user's color.
 class UserAvatar extends StatelessWidget {

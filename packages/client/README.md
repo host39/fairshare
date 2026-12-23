@@ -103,7 +103,7 @@ Features: `auth` (welcome, on-device setup, server sign-in), `sync` (import to a
 
 ### Modes and Sync
 
-- **On-device**: every repository has a `local_*` implementation over sembast. Records use the API's shapes; balances, debts, stats and recurring expenses are computed with `packages/ledger` (`splitspends_ledger`), so results match the server exactly. Comments, receipts, AI and API tokens need a server and say so.
+- **On-device**: every repository has a `local_*` implementation over sembast. Records use the API's shapes; balances, debts, stats and recurring expenses are computed with `packages/ledger` (`fairshare_ledger`), so results match the server exactly. Comments, receipts, AI and API tokens need a server and say so.
 - **Connecting later**: signing in from on-device mode offers to upload everything (`POST /api/v1/import`), then rewrites local ids with the server's people map. The local copy stays until removed in Account.
 - **Connected and offline**: GET responses are cached for offline reading. Creating, editing and deleting expenses, recording payments and creating groups queue in a persisted outbox with client ids and replay in order; the server wins when it rejects a change. A bar shows "N changes waiting to sync".
 

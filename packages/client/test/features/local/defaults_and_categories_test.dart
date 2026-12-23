@@ -1,17 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sembast/sembast_memory.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/local_ledger.dart';
-import 'package:splitspends/features/categories/data/local_categories_repository.dart';
-import 'package:splitspends/features/categories/domain/categories_repository.dart';
-import 'package:splitspends/features/expenses/data/local_expenses_repository.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/groups/data/local_groups_repository.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/sync/domain/import_payload.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_ledger.dart';
+import 'package:fairshare/features/categories/data/local_categories_repository.dart';
+import 'package:fairshare/features/categories/domain/categories_repository.dart';
+import 'package:fairshare/features/expenses/data/local_expenses_repository.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/groups/data/local_groups_repository.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/sync/domain/import_payload.dart';
 
 void main() {
   late LocalLedger ledger;

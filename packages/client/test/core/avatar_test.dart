@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/theme/theme.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/widgets/avatar.dart';
+import 'package:fairshare/core/theme/theme.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/widgets/avatar.dart';
 
 void main() {
   test('initials take whole characters', () {

@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/features/push/data/providers.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/config/config_provider.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/features/push/domain/push_device.dart';
-import 'package:splitspends/features/push/domain/push_repository.dart';
-import 'package:splitspends/features/push/platform/push_platform.dart';
-import 'package:splitspends/features/push/presentation/push_view.dart';
+import 'package:fairshare/features/push/data/providers.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/config/config_provider.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/features/push/domain/push_device.dart';
+import 'package:fairshare/features/push/domain/push_repository.dart';
+import 'package:fairshare/features/push/platform/push_platform.dart';
+import 'package:fairshare/features/push/presentation/push_view.dart';
 
 /// How this device receives push; overridable in tests.
 final pushPlatformProvider = Provider<PushPlatform>(

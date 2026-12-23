@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 
-import 'package:splitspends/core/utils/share_stub.dart'
-    if (dart.library.js_interop) 'package:splitspends/core/utils/share_web.dart'
+import 'package:fairshare/core/utils/share_stub.dart'
+    if (dart.library.js_interop) 'package:fairshare/core/utils/share_web.dart'
     as impl;
 
 /// How [shareText] delivered the text.

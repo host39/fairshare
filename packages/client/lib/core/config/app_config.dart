@@ -1,5 +1,5 @@
-import 'package:splitspends/core/config/local_config.dart';
-import 'package:splitspends/core/models/json.dart';
+import 'package:fairshare/core/config/local_config.dart';
+import 'package:fairshare/core/models/json.dart';
 
 class CurrencyInfo {
   const CurrencyInfo({
@@ -56,7 +56,7 @@ class Category {
 /// Public server configuration from `GET /config`.
 class AppConfig {
   const AppConfig({
-    this.appName = 'Split Spends',
+    this.appName = 'Fairshare',
     this.aiEnabled = false,
     this.signupMode = 'open',
     this.currencies = const [],
@@ -67,7 +67,7 @@ class AppConfig {
   });
 
   factory AppConfig.fromJson(JsonMap json) => AppConfig(
-    appName: (json['appName'] as String?) ?? 'Split Spends',
+    appName: (json['appName'] as String?) ?? 'Fairshare',
     aiEnabled: (json['aiEnabled'] as bool?) ?? false,
     signupMode: (json['signupMode'] as String?) ?? 'open',
     pushEnabled: (json['pushEnabled'] as bool?) ?? false,

@@ -2,15 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/app/app.dart';
-import 'package:splitspends/core/ledger.dart';
-import 'package:splitspends/features/friends/data/providers.dart';
-import 'package:splitspends/features/groups/data/providers.dart';
-import 'package:splitspends/app/router.dart';
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/core/auth/local_store.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
+import 'package:fairshare/app/app.dart';
+import 'package:fairshare/core/ledger.dart';
+import 'package:fairshare/features/friends/data/providers.dart';
+import 'package:fairshare/features/groups/data/providers.dart';
+import 'package:fairshare/app/router.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/core/auth/local_store.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
 
 import '../helpers.dart';
 
@@ -33,7 +33,7 @@ void main() {
           localStoreProvider.overrideWithValue(MemoryLocalStore()),
           memoryDatabase(),
         ],
-        child: const SplitSpendsApp(),
+        child: const FairshareApp(),
       ),
     );
     await settle(tester);
@@ -42,9 +42,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('local-name')), 'Ada');
     await tester.tap(find.byKey(const Key('local-start')));
     await settle(tester);
-    return ProviderScope.containerOf(
-      tester.element(find.byType(SplitSpendsApp)),
-    );
+    return ProviderScope.containerOf(tester.element(find.byType(FairshareApp)));
   }
 
   for (final (action, size, layout) in [

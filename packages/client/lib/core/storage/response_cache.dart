@@ -1,7 +1,7 @@
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/storage/local_db.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/storage/local_db.dart';
 
 /// Keeps the last successful GET responses in sembast for offline reads.
 ///

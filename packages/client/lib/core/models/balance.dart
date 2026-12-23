@@ -1,4 +1,4 @@
-import 'package:splitspends/core/models/json.dart';
+import 'package:fairshare/core/models/json.dart';
 
 /// An amount in one currency. Positive means you are owed.
 class Balance {

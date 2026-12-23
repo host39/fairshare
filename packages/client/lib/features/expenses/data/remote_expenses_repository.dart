@@ -1,6 +1,6 @@
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/features/expenses/domain/expenses_repository.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/features/expenses/domain/expenses_repository.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
 
 /// HTTP implementation used in connected mode.
 class RemoteExpensesRepository implements ExpensesRepository {

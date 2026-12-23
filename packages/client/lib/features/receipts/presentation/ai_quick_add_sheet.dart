@@ -4,12 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/features/expenses/presentation/route_args.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/groups/presentation/providers.dart';
-import 'package:splitspends/features/receipts/data/providers.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/features/expenses/presentation/route_args.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/groups/presentation/providers.dart';
+import 'package:fairshare/features/receipts/data/providers.dart';
 
 /// "Dinner 60 paid by me split with Sam" → draft → editor.
 Future<void> showAiQuickAddSheet(BuildContext context, {String? groupId}) =>

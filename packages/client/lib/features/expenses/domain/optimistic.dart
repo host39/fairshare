@@ -1,5 +1,5 @@
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/expenses/domain/normalized.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/expenses/domain/normalized.dart';
 
 /// Builds the expense the server will create from [input], with the same
 /// rules, so offline writes can show a correct result right away. The

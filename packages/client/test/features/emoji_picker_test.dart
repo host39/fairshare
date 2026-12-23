@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/features/groups/presentation/emoji_picker.dart';
+import 'package:fairshare/features/groups/presentation/emoji_picker.dart';
 
 void main() {
   test('the catalog is large and has no duplicates within a category', () {

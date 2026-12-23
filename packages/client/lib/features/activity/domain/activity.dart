@@ -1,5 +1,5 @@
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/core/models/user.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/core/models/user.dart';
 
 class Activity {
   const Activity({

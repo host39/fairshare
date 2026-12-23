@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:splitspends/core/utils/dates.dart';
+import 'package:fairshare/core/utils/dates.dart';
 
 void main() {
   group('latest', () {

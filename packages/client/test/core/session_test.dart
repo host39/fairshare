@@ -7,15 +7,15 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sembast/sembast_memory.dart';
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/local_store.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/sync/outbox.dart';
-import 'package:splitspends/core/sync/outbox_sync.dart';
-import 'package:splitspends/core/sync/reachability.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/local_store.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/sync/outbox.dart';
+import 'package:fairshare/core/sync/outbox_sync.dart';
+import 'package:fairshare/core/sync/reachability.dart';
 
 const _server = 'http://server.test';
 const _ada = Me(id: 'ada', name: 'Ada');

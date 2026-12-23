@@ -1,5 +1,5 @@
-import 'package:splitspends/core/paging/page_result.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
+import 'package:fairshare/core/paging/page_result.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
 
 /// Filters for listing expenses.
 class ExpenseQuery {

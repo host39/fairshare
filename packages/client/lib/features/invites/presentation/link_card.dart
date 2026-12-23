@@ -2,9 +2,9 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-import 'package:splitspends/core/utils/dates.dart';
-import 'package:splitspends/core/utils/share.dart';
-import 'package:splitspends/core/widgets/states.dart';
+import 'package:fairshare/core/utils/dates.dart';
+import 'package:fairshare/core/utils/share.dart';
+import 'package:fairshare/core/widgets/states.dart';
 
 /// An invite link with its QR code, to copy or share.
 class LinkCard extends StatelessWidget {
@@ -28,7 +28,7 @@ class LinkCard extends StatelessWidget {
 
   Future<void> _share(BuildContext context) async {
     final how = await shareText(
-      'Join “$group” on Split Spends to share expenses: $url',
+      'Join “$group” on Fairshare to share expenses: $url',
       title: 'Join $group',
     );
     if (context.mounted && how == Shared.clipboard) {

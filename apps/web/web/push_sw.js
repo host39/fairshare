@@ -1,4 +1,4 @@
-// Push notifications for the SplitSpends web app.
+// Push notifications for the Fairshare web app.
 //
 // The app registers this worker with the scope "push/" when you tap
 // "Enable push notifications" in Account, so it never controls pages and
@@ -18,7 +18,7 @@ self.addEventListener('push', (event) => {
   } catch (_) {
     message = { body: event.data ? event.data.text() : '' };
   }
-  const title = message.title || 'Split Spends';
+  const title = message.title || 'Fairshare';
   event.waitUntil(
     self.registration.showNotification(title, {
       body: message.body || '',

@@ -6,16 +6,16 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/sealed/providers.dart';
-import 'package:splitspends/features/categories/data/providers.dart';
-import 'package:splitspends/features/categories/domain/categories_repository.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/expenses/domain/expenses_repository.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/invites/domain/invite.dart';
-import 'package:splitspends/features/receipts/data/providers.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/sealed/providers.dart';
+import 'package:fairshare/features/categories/data/providers.dart';
+import 'package:fairshare/features/categories/domain/categories_repository.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/expenses/domain/expenses_repository.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/invites/domain/invite.dart';
+import 'package:fairshare/features/receipts/data/providers.dart';
 
 import 'device.dart';
 import 'mailbox.dart';
@@ -31,8 +31,8 @@ Matcher _refused(String code) =>
     throwsA(isA<ApiError>().having((e) => e.code, 'code', code));
 
 void main() {
-  final url = Platform.environment['SPLITSPENDS_E2E_URL'];
-  final smtp = Platform.environment['SPLITSPENDS_E2E_SMTP'];
+  final url = Platform.environment['FAIRSHARE_E2E_URL'];
+  final smtp = Platform.environment['FAIRSHARE_E2E_SMTP'];
   final skip = url == null || smtp == null
       ? 'Run it with scripts/ci/app-e2e.sh'
       : false;

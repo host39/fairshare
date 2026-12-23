@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/features/friends/domain/friend.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/friends/presentation/providers.dart';
-import 'package:splitspends/features/groups/presentation/providers.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/features/friends/domain/friend.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/friends/presentation/providers.dart';
+import 'package:fairshare/features/groups/presentation/providers.dart';
 
 /// Everyone the signed-in user knows (friends, group members, self), by id.
 final peopleProvider = Provider<Map<String, User>>((ref) {

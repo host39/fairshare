@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/mode.dart';
-import 'package:splitspends/features/invites/data/remote_invites_repository.dart';
-import 'package:splitspends/features/invites/domain/invite.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/mode.dart';
+import 'package:fairshare/features/invites/data/remote_invites_repository.dart';
+import 'package:fairshare/features/invites/domain/invite.dart';
 
 /// Invite links exist only on a server.
 final invitesRepositoryProvider = Provider<InvitesRepository>(

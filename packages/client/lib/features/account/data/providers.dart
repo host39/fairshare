@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:splitspends/core/mode.dart';
-import 'package:splitspends/features/account/data/local_account_repository.dart';
-import 'package:splitspends/features/account/data/remote_account_repository.dart';
-import 'package:splitspends/features/account/domain/account_repository.dart';
+import 'package:fairshare/core/mode.dart';
+import 'package:fairshare/features/account/data/local_account_repository.dart';
+import 'package:fairshare/features/account/data/remote_account_repository.dart';
+import 'package:fairshare/features/account/domain/account_repository.dart';
 
 final accountRepositoryProvider = Provider<AccountRepository>(
   (ref) => byMode(

@@ -3,12 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/core/widgets/logo.dart';
-import 'package:splitspends/features/auth/presentation/waiting_changes.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/core/widgets/logo.dart';
+import 'package:fairshare/features/auth/presentation/waiting_changes.dart';
 
 final hostingGuide = Uri.parse(
-  'https://github.com/Hostworthy/SplitSpends/blob/main/docs/HOSTING.md',
+  'https://github.com/host39/fairshare/blob/main/docs/HOSTING.md',
 );
 
 /// First screen: use the app on this device, or connect to a server.
@@ -40,7 +40,7 @@ class WelcomeScreen extends ConsumerWidget {
       title: 'Connect to a server',
       points: const [
         'An account is only needed to sync between devices and share with others.',
-        'You need the address of a Split Spends server that you or a friend hosts.',
+        'You need the address of a Fairshare server that you or a friend hosts.',
         'We email you a sign-in code. No password.',
       ],
       action: 'Connect',

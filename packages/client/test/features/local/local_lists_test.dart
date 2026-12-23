@@ -1,15 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sembast/sembast_memory.dart';
 
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/local_ledger.dart';
-import 'package:splitspends/features/expenses/data/local_expenses_repository.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/friends/data/local_friends_repository.dart';
-import 'package:splitspends/features/groups/data/local_groups_repository.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_ledger.dart';
+import 'package:fairshare/features/expenses/data/local_expenses_repository.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/friends/data/local_friends_repository.dart';
+import 'package:fairshare/features/groups/data/local_groups_repository.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
 
 /// Counts reads of the stores that grow with use.
 class _CountingLedger extends LocalLedger {

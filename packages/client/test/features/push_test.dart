@@ -7,21 +7,21 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sembast/sembast_memory.dart';
 
-import 'package:splitspends/app/app.dart';
-import 'package:splitspends/features/push/data/providers.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/local_store.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/config/app_config.dart';
-import 'package:splitspends/core/config/config_provider.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/features/push/domain/push_device.dart';
-import 'package:splitspends/features/push/domain/push_repository.dart';
-import 'package:splitspends/features/push/platform/push_platform.dart';
-import 'package:splitspends/features/push/presentation/providers.dart';
-import 'package:splitspends/features/push/presentation/push_section.dart';
-import 'package:splitspends/features/push/presentation/push_view.dart';
+import 'package:fairshare/app/app.dart';
+import 'package:fairshare/features/push/data/providers.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/local_store.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/config/app_config.dart';
+import 'package:fairshare/core/config/config_provider.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/features/push/domain/push_device.dart';
+import 'package:fairshare/features/push/domain/push_repository.dart';
+import 'package:fairshare/features/push/platform/push_platform.dart';
+import 'package:fairshare/features/push/presentation/providers.dart';
+import 'package:fairshare/features/push/presentation/push_section.dart';
+import 'package:fairshare/features/push/presentation/push_view.dart';
 
 import '../helpers.dart';
 
@@ -481,7 +481,7 @@ void main() {
     addTearDown(tester.view.reset);
     final platform = _FakePlatform(subscribed: _keys);
     final store = MemoryLocalStore(
-      serverUrl: 'http://splitspends.test',
+      serverUrl: 'http://fairshare.test',
       token: 'tok',
       appMode: AppMode.connected.name,
     );
@@ -504,7 +504,7 @@ void main() {
       final Object body = path.endsWith('/config')
           ? {
               'data': {
-                'appName': 'SplitSpends',
+                'appName': 'Fairshare',
                 'currencies': <Object>[],
                 'categories': <Object>[],
               },
@@ -521,7 +521,7 @@ void main() {
           httpClientProvider.overrideWithValue(api),
           pushPlatformProvider.overrideWithValue(platform),
         ],
-        child: const SplitSpendsApp(),
+        child: const FairshareApp(),
       ),
     );
     await settle(tester);

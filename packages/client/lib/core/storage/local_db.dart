@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/storage/db_factory.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/storage/db_factory.dart';
 
 /// Store layout of the on-device database.
 ///
@@ -72,5 +72,5 @@ Future<void> migrate(Database db, int from, int to) async {
 
 /// Opens the database once; tests override it with an in-memory one.
 final databaseProvider = FutureProvider<Database>(
-  (ref) => openAppDatabase('splitspends.db'),
+  (ref) => openAppDatabase('fairshare.db'),
 );

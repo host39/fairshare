@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/widgets/category_icon.dart';
-import 'package:splitspends/features/categories/presentation/providers.dart';
+import 'package:fairshare/core/widgets/category_icon.dart';
+import 'package:fairshare/features/categories/presentation/providers.dart';
 
 /// [CategoryIcon] for a category id, resolving custom categories (their
 /// icon and group) through the catalog. Unknown or deleted ids show as

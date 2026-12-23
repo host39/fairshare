@@ -2,21 +2,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/ledger.dart';
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/features/expenses/presentation/route_args.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/models/balance.dart';
-import 'package:splitspends/core/widgets/avatar.dart';
-import 'package:splitspends/core/widgets/balance_text.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/expenses/domain/expenses_repository.dart';
-import 'package:splitspends/features/expenses/presentation/expense_feed_list.dart';
-import 'package:splitspends/features/friends/data/providers.dart';
-import 'package:splitspends/features/friends/domain/friend.dart';
-import 'package:splitspends/features/friends/presentation/add_friend_dialog.dart';
-import 'package:splitspends/features/friends/presentation/providers.dart';
-import 'package:splitspends/features/reminders/presentation/remind_button.dart';
+import 'package:fairshare/core/ledger.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/features/expenses/presentation/route_args.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/models/balance.dart';
+import 'package:fairshare/core/widgets/avatar.dart';
+import 'package:fairshare/core/widgets/balance_text.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/expenses/domain/expenses_repository.dart';
+import 'package:fairshare/features/expenses/presentation/expense_feed_list.dart';
+import 'package:fairshare/features/friends/data/providers.dart';
+import 'package:fairshare/features/friends/domain/friend.dart';
+import 'package:fairshare/features/friends/presentation/add_friend_dialog.dart';
+import 'package:fairshare/features/friends/presentation/providers.dart';
+import 'package:fairshare/features/reminders/presentation/remind_button.dart';
 
 class FriendDetailScreen extends ConsumerWidget {
   const FriendDetailScreen({

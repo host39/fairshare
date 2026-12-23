@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/sealed/providers.dart';
-import 'package:splitspends/core/sync/outbox_sync.dart';
-import 'package:splitspends/features/push/presentation/providers.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/sealed/providers.dart';
+import 'package:fairshare/core/sync/outbox_sync.dart';
+import 'package:fairshare/features/push/presentation/providers.dart';
 
 /// Signs out at the user's request. Changes that have not reached the
 /// server are discarded, so it asks first when there are any. When the

@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/ledger.dart';
-import 'package:splitspends/core/mode.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/sealed/keyring.dart';
-import 'package:splitspends/core/sealed/providers.dart';
-import 'package:splitspends/core/sealed/vault.dart';
-import 'package:splitspends/features/encryption/data/encrypted_groups.dart';
-import 'package:splitspends/features/encryption/data/encryption_switch.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/ledger.dart';
+import 'package:fairshare/core/mode.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/sealed/keyring.dart';
+import 'package:fairshare/core/sealed/providers.dart';
+import 'package:fairshare/core/sealed/vault.dart';
+import 'package:fairshare/features/encryption/data/encrypted_groups.dart';
+import 'package:fairshare/features/encryption/data/encryption_switch.dart';
 
 final encryptionProvider = Provider<Encryption>(Encryption.new);
 

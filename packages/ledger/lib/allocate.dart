@@ -1,4 +1,4 @@
-import 'package:splitspends_ledger/rational.dart';
+import 'package:fairshare_ledger/rational.dart';
 
 /// Thrown when every weight is zero.
 class NoWeightsError implements Exception {

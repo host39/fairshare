@@ -1,6 +1,6 @@
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/features/auth/domain/auth_repository.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/features/auth/domain/auth_repository.dart';
 
 /// A server where `ABCD2345` signs a new person in, `KNOWN222` someone who
 /// joined before, and every other code is wrong.

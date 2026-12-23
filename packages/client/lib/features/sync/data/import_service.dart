@@ -1,10 +1,10 @@
 import 'package:http/http.dart' as http;
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/local_ledger.dart';
-import 'package:splitspends/features/sync/domain/import_payload.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_ledger.dart';
+import 'package:fairshare/features/sync/domain/import_payload.dart';
 
 /// Moves on-device data to an account (POST /api/v1/import). The local copy
 /// stays until the user removes it.

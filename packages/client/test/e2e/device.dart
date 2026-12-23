@@ -2,21 +2,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:sembast/sembast_memory.dart';
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/auth/local_store.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/sealed/database.dart';
-import 'package:splitspends/core/sealed/providers.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/features/auth/data/remote_auth_repository.dart';
-import 'package:splitspends/features/auth/domain/auth_repository.dart';
-import 'package:splitspends/features/encryption/data/encrypted_groups.dart';
-import 'package:splitspends/features/encryption/data/providers.dart';
-import 'package:splitspends/features/expenses/data/providers.dart';
-import 'package:splitspends/features/expenses/domain/expenses_repository.dart';
-import 'package:splitspends/features/groups/data/providers.dart';
-import 'package:splitspends/features/groups/domain/groups_repository.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/auth/local_store.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/sealed/database.dart';
+import 'package:fairshare/core/sealed/providers.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/features/auth/data/remote_auth_repository.dart';
+import 'package:fairshare/features/auth/domain/auth_repository.dart';
+import 'package:fairshare/features/encryption/data/encrypted_groups.dart';
+import 'package:fairshare/features/encryption/data/providers.dart';
+import 'package:fairshare/features/expenses/data/providers.dart';
+import 'package:fairshare/features/expenses/domain/expenses_repository.dart';
+import 'package:fairshare/features/groups/data/providers.dart';
+import 'package:fairshare/features/groups/domain/groups_repository.dart';
 
 import 'mailbox.dart';
 

@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/features/groups/domain/groups_repository.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/groups/domain/stats.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/features/groups/domain/groups_repository.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/groups/domain/stats.dart';
 
 /// HTTP implementation used in connected mode.
 class RemoteGroupsRepository implements GroupsRepository {

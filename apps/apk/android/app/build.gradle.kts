@@ -15,7 +15,7 @@ val keystore = Properties().apply {
 }
 
 android {
-    namespace = "dev.splitspends.app"
+    namespace = "dev.fairshare.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -25,7 +25,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.splitspends.app"
+        applicationId = "dev.fairshare.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

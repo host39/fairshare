@@ -1,5 +1,5 @@
-import 'package:splitspends_ledger/rational.dart';
-import 'package:splitspends_ledger/split.dart';
+import 'package:fairshare_ledger/rational.dart';
+import 'package:fairshare_ledger/split.dart';
 
 // Dart port of packages/core/domains/group/split.go. Keep the two in step:
 // the defaultSplits cases of spec/vectors.json run against both.

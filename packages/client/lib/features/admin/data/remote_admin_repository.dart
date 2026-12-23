@@ -1,5 +1,5 @@
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/features/admin/domain/admin.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/features/admin/domain/admin.dart';
 
 class RemoteAdminRepository implements AdminRepository {
   RemoteAdminRepository(this._api);

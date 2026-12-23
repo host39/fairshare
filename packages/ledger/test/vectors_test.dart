@@ -5,7 +5,7 @@ import 'dart:convert';
 
 import 'package:test/test.dart';
 
-import 'package:splitspends_ledger/ledger.dart';
+import 'package:fairshare_ledger/ledger.dart';
 
 import 'support/vectors.dart';
 

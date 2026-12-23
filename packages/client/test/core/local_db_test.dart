@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sembast/sembast_memory.dart';
 
-import 'package:splitspends/app/app.dart';
-import 'package:splitspends/core/auth/local_store.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/storage/local_db.dart';
+import 'package:fairshare/app/app.dart';
+import 'package:fairshare/core/auth/local_store.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/storage/local_db.dart';
 
 import '../helpers.dart';
 
@@ -79,7 +79,7 @@ void main() {
           ),
           databaseProvider.overrideWith((ref) async => db!),
         ],
-        child: const SplitSpendsApp(),
+        child: const FairshareApp(),
       ),
     );
     await settle(tester);

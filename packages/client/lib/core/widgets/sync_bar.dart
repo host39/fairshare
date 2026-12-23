@@ -2,12 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/core/sealed/providers.dart';
-import 'package:splitspends/core/sync/outbox.dart';
-import 'package:splitspends/core/sync/outbox_sync.dart';
-import 'package:splitspends/core/sync/reachability.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/core/sealed/providers.dart';
+import 'package:fairshare/core/sync/outbox.dart';
+import 'package:fairshare/core/sync/outbox_sync.dart';
+import 'package:fairshare/core/sync/reachability.dart';
 
 /// Slim status line in connected mode: offline, changes waiting to sync,
 /// changes the server keeps failing on, or changes the server refused.

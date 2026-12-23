@@ -1,8 +1,8 @@
-import 'package:splitspends_ledger/ledger.dart';
+import 'package:fairshare_ledger/ledger.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
 
 /// Validates [input] with the server's rules and computes every share. The
 /// on-device ledger and the offline outbox both go through here, so they

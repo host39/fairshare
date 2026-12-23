@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/theme/theme.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/config/config_provider.dart';
-import 'package:splitspends/core/money/money.dart';
-import 'package:splitspends/core/widgets/avatar.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/friends/presentation/people.dart';
+import 'package:fairshare/core/theme/theme.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/config/config_provider.dart';
+import 'package:fairshare/core/money/money.dart';
+import 'package:fairshare/core/widgets/avatar.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/friends/presentation/people.dart';
 
 /// Who paid what and who owes what, plus items for itemized expenses.
 class SharesCard extends ConsumerWidget {

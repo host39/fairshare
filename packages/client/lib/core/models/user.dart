@@ -1,8 +1,8 @@
 import 'package:characters/characters.dart';
 
-import 'package:splitspends/core/models/json.dart';
+import 'package:fairshare/core/models/json.dart';
 
-/// A person in SplitSpends (yourself, a friend or a group member).
+/// A person in Fairshare (yourself, a friend or a group member).
 class User {
   const User({
     required this.id,

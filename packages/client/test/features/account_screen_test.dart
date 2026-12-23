@@ -6,10 +6,10 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/auth/local_store.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/features/account/presentation/account_screen.dart';
+import 'package:fairshare/core/auth/local_store.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/features/account/presentation/account_screen.dart';
 
 import '../helpers.dart';
 
@@ -17,7 +17,7 @@ class _ConnectedSession extends SessionController {
   @override
   Future<Session> build() async => const Session(
     mode: AppMode.connected,
-    serverUrl: 'http://splitspends.test',
+    serverUrl: 'http://fairshare.test',
     token: 'tok',
     me: Me(id: 'u1', email: 'ada@example.com', name: 'Ada'),
   );
@@ -57,7 +57,7 @@ class _Server {
     final Object body = request.url.path.endsWith('/config')
         ? {
             'data': {
-              'appName': 'SplitSpends',
+              'appName': 'Fairshare',
               'currencies': <Object>[],
               'categories': <Object>[],
             },

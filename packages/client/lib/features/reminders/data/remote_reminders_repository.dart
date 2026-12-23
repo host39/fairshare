@@ -1,5 +1,5 @@
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/features/reminders/domain/reminder.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/features/reminders/domain/reminder.dart';
 
 /// HTTP implementation used in connected mode.
 class RemoteRemindersRepository implements RemindersRepository {

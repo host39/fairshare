@@ -5,8 +5,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:splitspends/core/config/app_config.dart';
-import 'package:splitspends/core/config/local_config.dart';
+import 'package:fairshare/core/config/app_config.dart';
+import 'package:fairshare/core/config/local_config.dart';
 
 void main() {
   final doc = jsonDecode(

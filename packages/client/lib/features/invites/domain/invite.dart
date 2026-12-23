@@ -1,6 +1,6 @@
-import 'package:splitspends/core/api/address.dart';
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
+import 'package:fairshare/core/api/address.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
 
 /// A group invite link. [token] and [url] are only known right after the
 /// link is created; the server keeps just a hash.

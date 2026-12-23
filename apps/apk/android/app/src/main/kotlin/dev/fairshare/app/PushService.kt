@@ -1,4 +1,4 @@
-package dev.splitspends.app
+package dev.fairshare.app
 
 import android.Manifest
 import android.app.NotificationChannel
@@ -14,7 +14,7 @@ import org.unifiedpush.flutter.connector.UnifiedPushService
 
 /**
  * Receives UnifiedPush events. Messages are Web Push payloads from the
- * SplitSpends server ({ title, body, url }), already decrypted by the
+ * Fairshare server ({ title, body, url }), already decrypted by the
  * connector library; they are shown here, natively, so a notification
  * appears even when the Flutter UI is not running. Endpoint changes are
  * forwarded to Flutter by the parent class, which re-registers the phone
@@ -28,7 +28,7 @@ class PushService : UnifiedPushService() {
         } catch (_: Exception) {
             return
         }
-        show(this, json.optString("title", "Split Spends"), json.optString("body", ""))
+        show(this, json.optString("title", "Fairshare"), json.optString("body", ""))
     }
 
     companion object {

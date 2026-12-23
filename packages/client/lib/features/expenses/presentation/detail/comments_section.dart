@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/utils/dates.dart';
-import 'package:splitspends/core/widgets/avatar.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/expenses/data/providers.dart';
-import 'package:splitspends/features/expenses/presentation/providers.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/utils/dates.dart';
+import 'package:fairshare/core/widgets/avatar.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/expenses/data/providers.dart';
+import 'package:fairshare/features/expenses/presentation/providers.dart';
 
 class CommentsSection extends ConsumerStatefulWidget {
   const CommentsSection({super.key, required this.expenseId});

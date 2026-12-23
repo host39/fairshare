@@ -1,4 +1,4 @@
-package dev.splitspends.app
+package dev.fairshare.app
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -14,7 +14,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         // Asks for the notification permission (Android 13 and later) when
         // the user taps "Enable push notifications", never on start.
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dev.splitspends.app/push")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dev.fairshare.app/push")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "requestPermission" -> requestPermission(result)

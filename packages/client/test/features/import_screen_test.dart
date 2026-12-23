@@ -7,18 +7,18 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sembast/sembast_memory.dart';
 
-import 'package:splitspends/features/sync/data/providers.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/local_ledger.dart';
-import 'package:splitspends/core/utils/dates.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/features/auth/domain/auth_repository.dart';
-import 'package:splitspends/features/sync/data/import_service.dart';
-import 'package:splitspends/features/sync/domain/import_payload.dart';
-import 'package:splitspends/features/sync/presentation/import_screen.dart';
+import 'package:fairshare/features/sync/data/providers.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_ledger.dart';
+import 'package:fairshare/core/utils/dates.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/features/auth/domain/auth_repository.dart';
+import 'package:fairshare/features/sync/data/import_service.dart';
+import 'package:fairshare/features/sync/domain/import_payload.dart';
+import 'package:fairshare/features/sync/presentation/import_screen.dart';
 
 import '../helpers.dart';
 
@@ -57,7 +57,7 @@ class _LocalSession extends SessionController {
   @override
   Future<Session> build() async => const Session(
     mode: AppMode.local,
-    serverUrl: 'http://splitspends.test',
+    serverUrl: 'http://fairshare.test',
     me: Me(id: 'local', name: 'Ada'),
   );
 }
@@ -100,11 +100,11 @@ void main() {
     expect((await service.summary()).uploaded, isNull);
 
     await Stores.meta.record('importedTo').put(db, {
-      'serverUrl': 'http://splitspends.test',
+      'serverUrl': 'http://fairshare.test',
       'at': '2026-11-20T10:00:00.000Z',
     });
     final uploaded = (await service.summary()).uploaded;
-    expect(uploaded?.server, 'http://splitspends.test');
+    expect(uploaded?.server, 'http://fairshare.test');
     expect(uploaded?.at, DateTime.utc(2026, 11, 20, 10));
     expect(uploaded?.user, isNull, reason: 'kept before accounts were noted');
   });
@@ -150,7 +150,7 @@ void main() {
         }),
       );
 
-      await service.upload(serverUrl: 'http://splitspends.test', token: 'tok');
+      await service.upload(serverUrl: 'http://fairshare.test', token: 'tok');
 
       expect(sent.single.url.path, '/api/v1/import');
       expect(sent.single.headers['Authorization'], 'Bearer tok');
@@ -164,7 +164,7 @@ void main() {
         'server-ada',
       );
       final uploaded = (await service.summary()).uploaded;
-      expect(uploaded?.server, 'http://splitspends.test');
+      expect(uploaded?.server, 'http://fairshare.test');
       expect(uploaded?.user, 'server-ada', reason: 'the account it went to');
     });
 
@@ -181,7 +181,7 @@ void main() {
       );
 
       await expectLater(
-        service.upload(serverUrl: 'http://splitspends.test', token: 'tok'),
+        service.upload(serverUrl: 'http://fairshare.test', token: 'tok'),
         throwsA(isA<ApiError>()),
       );
 
@@ -207,7 +207,7 @@ void main() {
         summaryValue: ImportSummary(
           groups: 1,
           uploaded: (
-            server: 'http://splitspends.test/',
+            server: 'http://fairshare.test/',
             at: _uploadedAt,
             user: 'u1',
           ),
@@ -238,7 +238,7 @@ void main() {
         summaryValue: ImportSummary(
           groups: 1,
           uploaded: (
-            server: 'http://splitspends.test',
+            server: 'http://fairshare.test',
             at: _uploadedAt,
             user: 'someone-else',
           ),

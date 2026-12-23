@@ -6,8 +6,8 @@ import 'dart:typed_data';
 
 import 'package:web/web.dart' as web;
 
-import 'package:splitspends/features/push/domain/push_device.dart';
-import 'package:splitspends/features/push/platform/push_platform.dart';
+import 'package:fairshare/features/push/domain/push_device.dart';
+import 'package:fairshare/features/push/platform/push_platform.dart';
 
 PushPlatform devicePushPlatform() => WebPushPlatform();
 
@@ -32,7 +32,7 @@ class WebPushPlatform implements PushPlatform {
   String? get unsupportedReason {
     if (_supported) return null;
     if (_iOS) {
-      return 'On iPhone and iPad, add Split Spends to your Home Screen from '
+      return 'On iPhone and iPad, add Fairshare to your Home Screen from '
           "Safari's Share menu, open it from there and enable push again.";
     }
     if (!web.window.isSecureContext) {

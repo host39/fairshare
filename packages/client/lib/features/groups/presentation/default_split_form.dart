@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:splitspends_ledger/ledger.dart';
+import 'package:fairshare_ledger/ledger.dart';
 
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/expenses/domain/split_calculator.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/expenses/domain/split_calculator.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
 
 /// State of the "Default split" section in group settings. Pure Dart plus
 /// ChangeNotifier; the rules come from the ledger (the server's rules).

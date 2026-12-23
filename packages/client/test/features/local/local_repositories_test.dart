@@ -3,22 +3,22 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sembast/sembast_memory.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/local_ledger.dart';
-import 'package:splitspends/features/account/data/local_account_repository.dart';
-import 'package:splitspends/features/activity/data/local_activity_repository.dart';
-import 'package:splitspends/features/categories/data/local_categories_repository.dart';
-import 'package:splitspends/features/categories/domain/categories_repository.dart';
-import 'package:splitspends/features/expenses/data/local_expenses_repository.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/expenses/domain/expenses_repository.dart';
-import 'package:splitspends/features/expenses/domain/optimistic.dart';
-import 'package:splitspends/features/friends/data/local_friends_repository.dart';
-import 'package:splitspends/features/groups/data/local_groups_repository.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends_ledger/ledger.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_ledger.dart';
+import 'package:fairshare/features/account/data/local_account_repository.dart';
+import 'package:fairshare/features/activity/data/local_activity_repository.dart';
+import 'package:fairshare/features/categories/data/local_categories_repository.dart';
+import 'package:fairshare/features/categories/domain/categories_repository.dart';
+import 'package:fairshare/features/expenses/data/local_expenses_repository.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/expenses/domain/expenses_repository.dart';
+import 'package:fairshare/features/expenses/domain/optimistic.dart';
+import 'package:fairshare/features/friends/data/local_friends_repository.dart';
+import 'package:fairshare/features/groups/data/local_groups_repository.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare_ledger/ledger.dart';
 
 void main() {
   late LocalLedger ledger;

@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/widgets/states.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/widgets/states.dart';
 
 /// A field for a passphrase or a recovery key, hidden until asked.
 class SecretField extends StatefulWidget {

@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends_ledger/rational.dart';
+import 'package:fairshare_ledger/rational.dart';
 
-import 'package:splitspends/core/money/money.dart';
-import 'package:splitspends/core/utils/dates.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/expenses/domain/split_calculator.dart';
+import 'package:fairshare/core/money/money.dart';
+import 'package:fairshare/core/utils/dates.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/expenses/domain/split_calculator.dart';
 
 /// An editable line item with a stable local key.
 class ItemDraft {

@@ -4,24 +4,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/app/app.dart';
-import 'package:splitspends/core/mode.dart';
-import 'package:splitspends/features/expenses/data/providers.dart';
-import 'package:splitspends/features/groups/data/providers.dart';
-import 'package:splitspends/app/router.dart';
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/features/expenses/presentation/route_args.dart';
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/local_store.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/features/expenses/data/local_expenses_repository.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/expenses/domain/expenses_repository.dart';
-import 'package:splitspends/features/expenses/presentation/providers.dart';
-import 'package:splitspends/core/widgets/amount_field.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/groups/presentation/providers.dart';
+import 'package:fairshare/app/app.dart';
+import 'package:fairshare/core/mode.dart';
+import 'package:fairshare/features/expenses/data/providers.dart';
+import 'package:fairshare/features/groups/data/providers.dart';
+import 'package:fairshare/app/router.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/features/expenses/presentation/route_args.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/local_store.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/features/expenses/data/local_expenses_repository.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/expenses/domain/expenses_repository.dart';
+import 'package:fairshare/features/expenses/presentation/providers.dart';
+import 'package:fairshare/core/widgets/amount_field.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/groups/presentation/providers.dart';
 
 import '../helpers.dart';
 
@@ -151,7 +151,7 @@ void main() {
             (ref) => flaky = _Flaky(ref.watch(localLedgerProvider)),
           ),
         ],
-        child: const SplitSpendsApp(),
+        child: const FairshareApp(),
       ),
     );
     await settle(tester);
@@ -162,7 +162,7 @@ void main() {
     await settle(tester);
 
     final container = ProviderScope.containerOf(
-      tester.element(find.byType(SplitSpendsApp)),
+      tester.element(find.byType(FairshareApp)),
     );
     final me = container.read(meProvider)!;
     final flat = await pumpFuture(
@@ -231,7 +231,7 @@ void main() {
           ),
           groupProvider.overrideWith((ref, id) => loaded.future),
         ],
-        child: const SplitSpendsApp(),
+        child: const FairshareApp(),
       ),
     );
     await settle(tester);
@@ -242,7 +242,7 @@ void main() {
     await settle(tester);
 
     final container = ProviderScope.containerOf(
-      tester.element(find.byType(SplitSpendsApp)),
+      tester.element(find.byType(FairshareApp)),
     );
     expect(container.read(meProvider)!.defaultCurrency, isNot('EUR'));
     final paris = await pumpFuture(
@@ -304,7 +304,7 @@ void main() {
             (ref) => slow = _Slow(ref.watch(localLedgerProvider)),
           ),
         ],
-        child: const SplitSpendsApp(),
+        child: const FairshareApp(),
       ),
     );
     await settle(tester);
@@ -315,7 +315,7 @@ void main() {
     await settle(tester);
 
     final container = ProviderScope.containerOf(
-      tester.element(find.byType(SplitSpendsApp)),
+      tester.element(find.byType(FairshareApp)),
     );
     final me = container.read(meProvider)!;
     final flat = await pumpFuture(

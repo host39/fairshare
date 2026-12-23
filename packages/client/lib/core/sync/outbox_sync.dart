@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/sync/outbox.dart';
-import 'package:splitspends/core/sync/reachability.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/sync/outbox.dart';
+import 'package:fairshare/core/sync/reachability.dart';
 
 /// The signed-in account's outbox; a new one whenever the account changes.
 final outboxProvider = Provider<Outbox>(

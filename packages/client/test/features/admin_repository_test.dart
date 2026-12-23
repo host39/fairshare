@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/features/admin/data/remote_admin_repository.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/features/admin/data/remote_admin_repository.dart';
 
 void main() {
   test(

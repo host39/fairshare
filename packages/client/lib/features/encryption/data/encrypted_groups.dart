@@ -1,14 +1,14 @@
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/core/sealed/sharing.dart';
-import 'package:splitspends/core/sealed/sync.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/local_ledger.dart';
-import 'package:splitspends/features/encryption/domain/records.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/core/sealed/sharing.dart';
+import 'package:fairshare/core/sealed/sync.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_ledger.dart';
+import 'package:fairshare/features/encryption/domain/records.dart';
 
 /// Letting people into encrypted groups. The server passes the requests on,
 /// and only the members' devices hand out the key.

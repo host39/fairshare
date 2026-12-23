@@ -5,23 +5,23 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/app/app.dart';
-import 'package:splitspends/app/router.dart';
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/core/auth/local_store.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/mode.dart';
-import 'package:splitspends/features/expenses/data/providers.dart';
-import 'package:splitspends/features/groups/data/providers.dart';
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/features/expenses/data/local_expenses_repository.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/expenses/domain/expenses_repository.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/expenses/presentation/providers.dart';
+import 'package:fairshare/app/app.dart';
+import 'package:fairshare/app/router.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/core/auth/local_store.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/mode.dart';
+import 'package:fairshare/features/expenses/data/providers.dart';
+import 'package:fairshare/features/groups/data/providers.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/features/expenses/data/local_expenses_repository.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/expenses/domain/expenses_repository.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/expenses/presentation/providers.dart';
 
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/features/friends/presentation/people.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/features/friends/presentation/people.dart';
 
 import '../helpers.dart';
 
@@ -41,7 +41,7 @@ Future<ProviderContainer> _start(
         memoryDatabase(),
         ...overrides,
       ],
-      child: const SplitSpendsApp(),
+      child: const FairshareApp(),
     ),
   );
   await settle(tester);
@@ -50,7 +50,7 @@ Future<ProviderContainer> _start(
   await tester.enterText(find.byKey(const Key('local-name')), 'Ada');
   await tester.tap(find.byKey(const Key('local-start')));
   await settle(tester);
-  return ProviderScope.containerOf(tester.element(find.byType(SplitSpendsApp)));
+  return ProviderScope.containerOf(tester.element(find.byType(FairshareApp)));
 }
 
 /// Counts restores and list fetches.

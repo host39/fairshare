@@ -3,11 +3,11 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/push/domain/push_device.dart';
-import 'package:splitspends/features/push/presentation/providers.dart';
-import 'package:splitspends/features/push/presentation/push_view.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/push/domain/push_device.dart';
+import 'package:fairshare/features/push/presentation/providers.dart';
+import 'package:fairshare/features/push/presentation/push_view.dart';
 
 /// Account section: turn push on for this device, see and remove devices,
 /// send a test.

@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:test/test.dart';
 
-import 'package:splitspends_ledger/ledger.dart';
+import 'package:fairshare_ledger/ledger.dart';
 
 void main() {
   test('allocate keeps input order on ties and sums exactly', () {

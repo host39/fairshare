@@ -2,21 +2,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/core/theme/theme.dart';
-import 'package:splitspends/core/theme/settings.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/widgets/avatar.dart';
-import 'package:splitspends/core/widgets/swatches.dart';
-import 'package:splitspends/core/widgets/pickers.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/account/presentation/local_mode_card.dart';
-import 'package:splitspends/features/account/presentation/providers.dart';
-import 'package:splitspends/features/account/presentation/sign_out.dart';
-import 'package:splitspends/core/config/config_provider.dart';
-import 'package:splitspends/features/push/presentation/push_section.dart';
-import 'package:splitspends/features/push/presentation/push_view.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/core/theme/theme.dart';
+import 'package:fairshare/core/theme/settings.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/widgets/avatar.dart';
+import 'package:fairshare/core/widgets/swatches.dart';
+import 'package:fairshare/core/widgets/pickers.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/account/presentation/local_mode_card.dart';
+import 'package:fairshare/features/account/presentation/providers.dart';
+import 'package:fairshare/features/account/presentation/sign_out.dart';
+import 'package:fairshare/core/config/config_provider.dart';
+import 'package:fairshare/features/push/presentation/push_section.dart';
+import 'package:fairshare/features/push/presentation/push_view.dart';
 
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});

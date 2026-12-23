@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/groups/domain/stats.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/groups/domain/stats.dart';
 
 /// Groups, their members and balances. Implemented on-device (local mode)
 /// and over HTTP (connected mode).

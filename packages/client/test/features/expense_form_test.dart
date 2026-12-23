@@ -2,12 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:splitspends_ledger/ledger.dart';
+import 'package:fairshare_ledger/ledger.dart';
 
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/expenses/domain/split_calculator.dart';
-import 'package:splitspends/features/expenses/presentation/editor/expense_form.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/expenses/domain/split_calculator.dart';
+import 'package:fairshare/features/expenses/presentation/editor/expense_form.dart';
 
 void main() {
   ExpenseForm make() => ExpenseForm(

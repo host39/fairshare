@@ -1,5 +1,5 @@
 # Dart workspace: one dependency resolution for every Dart package and app.
-name: splitspends_workspace
+name: fairshare_workspace
 publish_to: none
 
 environment:

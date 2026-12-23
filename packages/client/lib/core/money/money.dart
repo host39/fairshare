@@ -1,6 +1,6 @@
 import 'package:intl/intl.dart';
 
-import 'package:splitspends/core/config/app_config.dart';
+import 'package:fairshare/core/config/app_config.dart';
 
 /// Money helpers. Amounts are always integers in minor units; floats are
 /// never used for arithmetic.

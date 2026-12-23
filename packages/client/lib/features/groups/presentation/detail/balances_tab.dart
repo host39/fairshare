@@ -2,21 +2,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/widgets/pull_to_refresh.dart';
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/features/expenses/presentation/route_args.dart';
-import 'package:splitspends/core/theme/theme.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/config/config_provider.dart';
-import 'package:splitspends/core/models/balance.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/money/money.dart';
-import 'package:splitspends/core/widgets/avatar.dart';
-import 'package:splitspends/core/widgets/balance_text.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/groups/presentation/providers.dart';
-import 'package:splitspends/features/reminders/presentation/remind_button.dart';
+import 'package:fairshare/core/widgets/pull_to_refresh.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/features/expenses/presentation/route_args.dart';
+import 'package:fairshare/core/theme/theme.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/config/config_provider.dart';
+import 'package:fairshare/core/models/balance.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/money/money.dart';
+import 'package:fairshare/core/widgets/avatar.dart';
+import 'package:fairshare/core/widgets/balance_text.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/groups/presentation/providers.dart';
+import 'package:fairshare/features/reminders/presentation/remind_button.dart';
 
 class GroupBalancesTab extends ConsumerWidget {
   const GroupBalancesTab({super.key, required this.group});

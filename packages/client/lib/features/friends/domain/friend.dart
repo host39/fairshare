@@ -1,6 +1,6 @@
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/core/models/balance.dart';
-import 'package:splitspends/core/models/user.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/core/models/balance.dart';
+import 'package:fairshare/core/models/user.dart';
 
 class Friend {
   const Friend({required this.user, this.balances = const []});

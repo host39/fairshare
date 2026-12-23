@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:splitspends/core/log.dart';
-import 'package:splitspends/core/models/json.dart';
+import 'package:fairshare/core/log.dart';
+import 'package:fairshare/core/models/json.dart';
 
 /// Device persistence for the session (server URL, token) and preferences.
 abstract class LocalStore {

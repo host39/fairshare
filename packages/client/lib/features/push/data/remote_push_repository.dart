@@ -1,6 +1,6 @@
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/features/push/domain/push_device.dart';
-import 'package:splitspends/features/push/domain/push_repository.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/features/push/domain/push_device.dart';
+import 'package:fairshare/features/push/domain/push_repository.dart';
 
 class RemotePushRepository implements PushRepository {
   RemotePushRepository(this._api);

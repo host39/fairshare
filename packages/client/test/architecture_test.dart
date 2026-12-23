@@ -7,7 +7,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-const _package = 'package:splitspends/';
+const _package = 'package:fairshare/';
 
 /// Packages that tie code to Flutter or to Riverpod's widget bindings.
 const _ui = [

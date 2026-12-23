@@ -1,5 +1,5 @@
-import 'package:splitspends_ledger/allocate.dart';
-import 'package:splitspends_ledger/rational.dart';
+import 'package:fairshare_ledger/allocate.dart';
+import 'package:fairshare_ledger/rational.dart';
 
 // Dart port of packages/core/domains/expense/split.go. Keep the two
 // in step: spec/vectors.json is run against both.

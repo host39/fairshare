@@ -3,12 +3,12 @@ import 'dart:typed_data';
 
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/local_ledger.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_ledger.dart';
 
-const backupFormat = 'splitspends-backup';
+const backupFormat = 'fairshare-backup';
 const backupVersion = 1;
 
 /// Exports and restores the on-device ledger as one JSON file.
@@ -46,13 +46,13 @@ class BackupService {
     } catch (_) {
       throw const ApiError.validation(
         'file',
-        'This is not a Split Spends backup.',
+        'This is not a Fairshare backup.',
       );
     }
     if (body['format'] != backupFormat || body['profile'] is! Map) {
       throw const ApiError.validation(
         'file',
-        'This is not a Split Spends backup.',
+        'This is not a Fairshare backup.',
       );
     }
     if ((body['version'] as int? ?? 0) > backupVersion) {

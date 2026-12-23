@@ -1,5 +1,5 @@
-import 'package:splitspends/core/api/transport_io.dart'
-    if (dart.library.js_interop) 'package:splitspends/core/api/transport_web.dart'
+import 'package:fairshare/core/api/transport_io.dart'
+    if (dart.library.js_interop) 'package:fairshare/core/api/transport_web.dart'
     as impl;
 
 /// True when [error] means the connection failed: no route, refused,

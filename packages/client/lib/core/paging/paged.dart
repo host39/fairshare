@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:splitspends/core/log.dart';
-import 'package:splitspends/core/paging/page_result.dart';
+import 'package:fairshare/core/log.dart';
+import 'package:fairshare/core/paging/page_result.dart';
 
 /// Accumulated pages of a list endpoint.
 class Paged<T> {

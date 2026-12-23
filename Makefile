@@ -28,7 +28,7 @@ help:
 	@echo "  apk          Build the Android app into apps/apk/build"
 	@echo "Both"
 	@echo "  docker       Build the image"
-	@echo "  brand        Render icons, splash images and banners"
+	@echo "  brand        Rebuild the brand kit and put its icons into the apps"
 	@echo "  clean        Delete build output, tools, and the database volume"
 
 install:
@@ -50,7 +50,7 @@ dev-api:
 	$(MAKE) --no-print-directory run-api
 
 dev-web: vault
-	cd apps/web && flutter run -d web-server --web-port 4000 --dart-define=SPLITSPENDS_URL=http://localhost:3000
+	cd apps/web && flutter run -d web-server --web-port 4000 --dart-define=FAIRSHARE_URL=http://localhost:3000
 
 run-api:
 	bash scripts/dev-api.sh
@@ -107,6 +107,7 @@ fmt:
 	dart format $(DART_MEMBERS)
 
 brand:
+	python3 docs/brand/scripts/build.py
 	python3 scripts/brand/render.py
 
 build:

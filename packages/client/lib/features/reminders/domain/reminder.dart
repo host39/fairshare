@@ -1,5 +1,5 @@
-import 'package:splitspends/core/models/balance.dart';
-import 'package:splitspends/core/models/json.dart';
+import 'package:fairshare/core/models/balance.dart';
+import 'package:fairshare/core/models/json.dart';
 
 /// A sent settle-up reminder (`POST /reminders`).
 class Reminder {

@@ -1,7 +1,7 @@
-import 'package:splitspends/features/push/domain/push_device.dart';
+import 'package:fairshare/features/push/domain/push_device.dart';
 
-import 'package:splitspends/features/push/platform/push_platform_io.dart'
-    if (dart.library.js_interop) 'package:splitspends/features/push/platform/push_platform_web.dart'
+import 'package:fairshare/features/push/platform/push_platform_io.dart'
+    if (dart.library.js_interop) 'package:fairshare/features/push/platform/push_platform_web.dart'
     as impl;
 
 /// How this device receives push: the browser's Push API on the web,

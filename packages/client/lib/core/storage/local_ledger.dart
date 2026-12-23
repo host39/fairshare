@@ -1,13 +1,13 @@
 import 'package:sembast/sembast.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/config/local_config.dart';
-import 'package:splitspends_ledger/ledger.dart';
-import 'package:splitspends/core/models/balance.dart';
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/storage/local_db.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/config/local_config.dart';
+import 'package:fairshare_ledger/ledger.dart';
+import 'package:fairshare/core/models/balance.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/storage/local_db.dart';
 
 /// How a profile is stored on this device: everything [Me.fromJson] reads
 /// back, including the private settings [User.toJson] leaves out.

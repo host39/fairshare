@@ -5,7 +5,7 @@
 # Usage: scripts/ci/release-smoke.sh path/to/app-release.apk
 set -u
 apk=${1:?usage: release-smoke.sh path/to/app-release.apk}
-app=dev.splitspends.app
+app=dev.fairshare.app
 
 adb logcat -c || true
 # The integration test leaves a debug build signed with another key.

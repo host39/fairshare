@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/ledger.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/utils/dates.dart';
-import 'package:splitspends/core/widgets/avatar.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/encryption/data/providers.dart';
-import 'package:splitspends/features/encryption/presentation/compare_dialog.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/invites/presentation/link_card.dart';
+import 'package:fairshare/core/ledger.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/utils/dates.dart';
+import 'package:fairshare/core/widgets/avatar.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/encryption/data/providers.dart';
+import 'package:fairshare/features/encryption/presentation/compare_dialog.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/invites/presentation/link_card.dart';
 
 /// Letting people into an encrypted group: a link, and the people who opened
 /// it and wait for a member to compare their code.

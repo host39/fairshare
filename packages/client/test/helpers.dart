@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:sembast/sembast_memory.dart';
 
-import 'package:splitspends/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_db.dart';
 
 /// A fresh in-memory database for one widget test. Sembast's cooperator
 /// yields with timers, which never fire under the widget tester's fake

@@ -6,25 +6,25 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:splitspends/core/ledger.dart';
-import 'package:splitspends/features/expenses/presentation/route_args.dart';
-import 'package:splitspends/core/widgets/back_home_button.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/config/config_provider.dart';
-import 'package:splitspends/core/models/balance.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/money/money.dart';
-import 'package:splitspends/core/utils/dates.dart';
-import 'package:splitspends/core/widgets/amount_field.dart';
-import 'package:splitspends/core/widgets/avatar.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/expenses/data/providers.dart';
-import 'package:splitspends/features/expenses/domain/suggestions.dart';
-import 'package:splitspends/features/friends/domain/friend.dart';
-import 'package:splitspends/features/friends/presentation/people.dart';
-import 'package:splitspends/features/friends/presentation/providers.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/groups/presentation/providers.dart';
+import 'package:fairshare/core/ledger.dart';
+import 'package:fairshare/features/expenses/presentation/route_args.dart';
+import 'package:fairshare/core/widgets/back_home_button.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/config/config_provider.dart';
+import 'package:fairshare/core/models/balance.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/money/money.dart';
+import 'package:fairshare/core/utils/dates.dart';
+import 'package:fairshare/core/widgets/amount_field.dart';
+import 'package:fairshare/core/widgets/avatar.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/expenses/data/providers.dart';
+import 'package:fairshare/features/expenses/domain/suggestions.dart';
+import 'package:fairshare/features/friends/domain/friend.dart';
+import 'package:fairshare/features/friends/presentation/people.dart';
+import 'package:fairshare/features/friends/presentation/providers.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/groups/presentation/providers.dart';
 
 /// Record a payment between two people (settle up).
 class SettleScreen extends ConsumerStatefulWidget {
@@ -293,7 +293,7 @@ class _SettleScreenState extends ConsumerState<SettleScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Split Spends only records the payment. Send the money with your usual app.',
+                  'Fairshare only records the payment. Send the money with your usual app.',
                   style: text.bodySmall,
                   textAlign: TextAlign.center,
                 ),

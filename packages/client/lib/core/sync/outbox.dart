@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/storage/local_db.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/storage/local_db.dart';
 
 /// The account a queued write belongs to: one user on one server. [user] is
 /// null while the account is not known yet (an offline start before this

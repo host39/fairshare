@@ -127,7 +127,7 @@ abstract final class AppTheme {
       colorScheme: scheme,
       useMaterial3: true,
       // Bundled in packages/client, so the family carries the package prefix.
-      fontFamily: 'packages/splitspends/Inter',
+      fontFamily: 'packages/fairshare/Inter',
       visualDensity: VisualDensity.standard,
     );
     final text = base.textTheme.copyWith(

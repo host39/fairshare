@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/features/sync/data/providers.dart';
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/utils/dates.dart';
-import 'package:splitspends/features/auth/domain/auth_repository.dart';
-import 'package:splitspends/features/auth/presentation/auth_layout.dart';
-import 'package:splitspends/features/sync/domain/import_payload.dart';
+import 'package:fairshare/features/sync/data/providers.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/utils/dates.dart';
+import 'package:fairshare/features/auth/domain/auth_repository.dart';
+import 'package:fairshare/features/auth/presentation/auth_layout.dart';
+import 'package:fairshare/features/sync/domain/import_payload.dart';
 
 final _summaryProvider = FutureProvider.autoDispose<ImportSummary>(
   (ref) => ref.watch(importServiceProvider).summary(),

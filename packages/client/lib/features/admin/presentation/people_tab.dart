@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/features/admin/data/providers.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/widgets/avatar.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/admin/domain/admin.dart';
-import 'package:splitspends/features/admin/presentation/providers.dart';
+import 'package:fairshare/features/admin/data/providers.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/widgets/avatar.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/admin/domain/admin.dart';
+import 'package:fairshare/features/admin/presentation/providers.dart';
 
 const _roles = {
   'user': 'User',

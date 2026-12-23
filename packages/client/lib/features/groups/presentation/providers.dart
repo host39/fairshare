@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:splitspends/core/ledger.dart';
-import 'package:splitspends/features/groups/data/providers.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/groups/domain/stats.dart';
+import 'package:fairshare/core/ledger.dart';
+import 'package:fairshare/features/groups/data/providers.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/groups/domain/stats.dart';
 
 final groupsProvider = FutureProvider<List<Group>>((ref) {
   ref.watch(ledgerVersionProvider);

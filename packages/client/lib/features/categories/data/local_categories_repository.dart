@@ -1,13 +1,13 @@
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/config/app_config.dart';
-import 'package:splitspends/core/config/local_config.dart';
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/local_ledger.dart';
-import 'package:splitspends/features/categories/domain/catalog.dart';
-import 'package:splitspends/features/categories/domain/categories_repository.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/config/app_config.dart';
+import 'package:fairshare/core/config/local_config.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_ledger.dart';
+import 'package:fairshare/features/categories/domain/catalog.dart';
+import 'package:fairshare/features/categories/domain/categories_repository.dart';
 
 /// On-device custom categories with the server's rules. Deleting keeps the
 /// record (flagged) so expenses keep a valid id and the import can carry it.

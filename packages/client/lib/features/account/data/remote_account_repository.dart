@@ -1,8 +1,8 @@
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/models/balance.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/features/account/domain/account_repository.dart';
-import 'package:splitspends/features/account/domain/api_token.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/models/balance.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/features/account/domain/account_repository.dart';
+import 'package:fairshare/features/account/domain/api_token.dart';
 
 /// HTTP implementation used in connected mode.
 class RemoteAccountRepository implements AccountRepository {

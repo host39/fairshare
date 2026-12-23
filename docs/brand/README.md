@@ -62,3 +62,7 @@ python3 docs/brand/scripts/build.py
 ```
 
 Needs Pillow and fontTools, and reads Inter Bold from `packages/client/assets/fonts`. Commit the output.
+
+## In the Apps
+
+`make brand` rebuilds the kit and copies or renders the icons, launch images and link preview of the web, Android and iOS apps from it. Two places draw the mark by hand from the same geometry, so change them with it: `packages/client/lib/core/widgets/logo.dart` and `res/drawable/logo_mark.xml` with `ic_notification.xml` in `apps/apk`.

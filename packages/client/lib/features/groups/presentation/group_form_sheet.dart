@@ -3,14 +3,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:splitspends/features/groups/presentation/emoji_picker.dart';
-import 'package:splitspends/core/ledger.dart';
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/widgets/pickers.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/groups/data/providers.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
+import 'package:fairshare/features/groups/presentation/emoji_picker.dart';
+import 'package:fairshare/core/ledger.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/widgets/pickers.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/groups/data/providers.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
 
 final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 

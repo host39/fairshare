@@ -2,17 +2,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/utils/dates.dart';
-import 'package:splitspends/core/widgets/amount_field.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/categories/domain/catalog.dart';
-import 'package:splitspends/features/categories/presentation/category_badge.dart';
-import 'package:splitspends/features/categories/presentation/category_picker.dart';
-import 'package:splitspends/features/categories/presentation/providers.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/expenses/presentation/editor/expense_form.dart';
-import 'package:splitspends/features/receipts/presentation/upload_receipt.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/utils/dates.dart';
+import 'package:fairshare/core/widgets/amount_field.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/categories/domain/catalog.dart';
+import 'package:fairshare/features/categories/presentation/category_badge.dart';
+import 'package:fairshare/features/categories/presentation/category_picker.dart';
+import 'package:fairshare/features/categories/presentation/providers.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/expenses/presentation/editor/expense_form.dart';
+import 'package:fairshare/features/receipts/presentation/upload_receipt.dart';
 
 /// Description, category, amount, date, repeat, notes, receipt.
 class DetailsSection extends ConsumerStatefulWidget {

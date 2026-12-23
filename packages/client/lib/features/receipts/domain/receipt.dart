@@ -1,4 +1,4 @@
-import 'package:splitspends/core/models/json.dart';
+import 'package:fairshare/core/models/json.dart';
 
 class Receipt {
   const Receipt({required this.id, this.contentType, this.size = 0});

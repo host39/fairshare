@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/config/config_provider.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/money/money.dart';
-import 'package:splitspends/core/widgets/amount_field.dart';
-import 'package:splitspends/core/widgets/avatar.dart';
-import 'package:splitspends/features/expenses/presentation/editor/expense_form.dart';
-import 'package:splitspends/features/expenses/presentation/editor/split_section.dart';
-import 'package:splitspends/features/friends/presentation/people.dart';
+import 'package:fairshare/core/config/config_provider.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/money/money.dart';
+import 'package:fairshare/core/widgets/amount_field.dart';
+import 'package:fairshare/core/widgets/avatar.dart';
+import 'package:fairshare/features/expenses/presentation/editor/expense_form.dart';
+import 'package:fairshare/features/expenses/presentation/editor/split_section.dart';
+import 'package:fairshare/features/friends/presentation/people.dart';
 
 /// Line items assigned to people, plus tax and tip, with live totals.
 class ItemizedSection extends ConsumerWidget {

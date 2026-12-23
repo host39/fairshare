@@ -2,10 +2,10 @@
 // backend catalog so local data imports cleanly into a server later;
 // test/core/catalog_test.dart holds it to spec/vectors.json.
 
-import 'package:splitspends/core/config/app_config.dart';
+import 'package:fairshare/core/config/app_config.dart';
 
 const localConfig = AppConfig(
-  appName: 'Split Spends',
+  appName: 'Fairshare',
   signupMode: 'local',
   currencies: [
     CurrencyInfo(code: 'AED', name: 'UAE Dirham', symbol: 'AED', exponent: 2),

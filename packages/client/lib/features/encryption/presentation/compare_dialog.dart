@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/sealed/sharing.dart';
-import 'package:splitspends/features/encryption/presentation/secret_field.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/sealed/sharing.dart';
+import 'package:fairshare/features/encryption/presentation/secret_field.dart';
 
 /// What the person decided: whether the codes match, and whose place the
 /// new member takes.

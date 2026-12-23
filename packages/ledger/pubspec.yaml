@@ -1,5 +1,5 @@
-name: splitspends_ledger
-description: Split, balance, debt simplification and recurrence rules shared by every SplitSpends client. Pure Dart, mirrors packages/core in Go.
+name: fairshare_ledger
+description: Split, balance, debt simplification and recurrence rules shared by every Fairshare client. Pure Dart, mirrors packages/core.
 publish_to: none
 resolution: workspace
 

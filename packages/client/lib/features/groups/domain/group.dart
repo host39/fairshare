@@ -1,7 +1,7 @@
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/core/models/balance.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/core/models/balance.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
 
 /// What new expenses in a group start with (docs/API.md, Group). [values]
 /// maps user ids to decimal text: empty for equal, every member for percent

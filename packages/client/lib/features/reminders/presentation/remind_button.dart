@@ -1,16 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/features/reminders/data/providers.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/config/config_provider.dart';
-import 'package:splitspends/core/models/balance.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/money/money.dart';
-import 'package:splitspends/core/utils/share.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/activity/presentation/providers.dart';
-import 'package:splitspends/features/reminders/domain/reminder.dart';
+import 'package:fairshare/features/reminders/data/providers.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/config/config_provider.dart';
+import 'package:fairshare/core/models/balance.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/money/money.dart';
+import 'package:fairshare/core/utils/share.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/activity/presentation/providers.dart';
+import 'package:fairshare/features/reminders/domain/reminder.dart';
 
 /// Reminds [user] to settle what they owe you ([owed], positive amounts).
 ///

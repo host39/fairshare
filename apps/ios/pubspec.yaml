@@ -1,5 +1,5 @@
-name: splitspends_ios
-description: SplitSpends for iOS. A thin shell around packages/client.
+name: fairshare_ios
+description: Fairshare for iOS. A thin shell around packages/client.
 publish_to: none
 resolution: workspace
 version: 1.0.0+1
@@ -10,7 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  splitspends:
+  fairshare:
     path: ../../packages/client
 
 flutter:

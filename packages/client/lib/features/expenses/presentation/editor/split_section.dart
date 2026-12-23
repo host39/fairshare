@@ -2,16 +2,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/config/app_config.dart';
-import 'package:splitspends_ledger/rational.dart';
-import 'package:splitspends/core/config/config_provider.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/money/money.dart';
-import 'package:splitspends/core/widgets/amount_field.dart';
-import 'package:splitspends/core/widgets/avatar.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/expenses/domain/split_calculator.dart';
-import 'package:splitspends/features/expenses/presentation/editor/expense_form.dart';
+import 'package:fairshare/core/config/app_config.dart';
+import 'package:fairshare_ledger/rational.dart';
+import 'package:fairshare/core/config/config_provider.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/money/money.dart';
+import 'package:fairshare/core/widgets/amount_field.dart';
+import 'package:fairshare/core/widgets/avatar.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/expenses/domain/split_calculator.dart';
+import 'package:fairshare/features/expenses/presentation/editor/expense_form.dart';
 
 /// Method picker shared by the split and itemized sections.
 class SplitMethodPicker extends StatelessWidget {
