@@ -15,7 +15,7 @@ Future<bool> runPushBackground(List<String> args) async => false;
 
 /// The browser's Push API with `push_sw.js` (in `apps/web/web/`) showing
 /// the notifications. The worker gets its own scope (`push/`) so it never
-/// controls pages or competes with Flutter's service worker.
+/// controls pages or competes with `service_worker.js`.
 class WebPushPlatform implements PushPlatform {
   static bool get _iOS {
     final ua = web.window.navigator.userAgent;

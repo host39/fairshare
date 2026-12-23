@@ -2,10 +2,10 @@
 //
 // The app registers this worker with the scope "push/" when you tap
 // "Enable push notifications" in Account, so it never controls pages and
-// stays out of the way of Flutter's own service worker. It shows each push
-// message the server sends ({ title, body, url }) as a notification, focuses
-// the app (or opens it at url) when you click one, and subscribes again when
-// the browser replaces or drops the subscription. It has no sign-in token,
+// stays out of the way of service_worker.js. It shows each push message the
+// server sends ({ title, body, url }) as a notification, focuses the app (or
+// opens it at url) when you click one, and subscribes again when the browser
+// replaces or drops the subscription. It has no sign-in token,
 // so the app sends the new subscription to the server when it next starts.
 
 self.addEventListener('install', () => self.skipWaiting());

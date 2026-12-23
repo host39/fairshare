@@ -11,6 +11,7 @@ Notable changes for people who use or run Fairshare. The format follows [Keep a 
 - Access tokens have scopes and an expiry.
 - The link in the sign-in email signs in to the web app, and the first person on a new server can become its administrator there.
 - End-to-end encryption for a whole account, off by default, with a key of its own for each shared group ([how it works](docs/encryption.md)). Turn it on in Account.
+- The web app opens without a connection after the first visit. Before, only its data was there offline.
 - `deploy/compose.yml`, one setup with optional HTTPS and nightly backups.
 
 ### Fixed
