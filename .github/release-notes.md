@@ -2,7 +2,7 @@
 
 | File | What it is |
 | --- | --- |
-| `fairshare-server-{{TAG}}-linux-amd64.tar.gz` (and `linux-arm64`, `macos-arm64`) | The server (`server`) and the MCP program (`fairshare-mcp`), with `env.sample`, the license, the third-party notices and the README |
+| `fairshare-server-{{TAG}}-linux-amd64.tar.gz` ({{SYSTEMS}}) | The server (`server`) and the MCP program (`fairshare-mcp`), with `env.sample`, the license, the third-party notices and the README |
 | `fairshare-web-{{TAG}}.tar.gz` | The web app. Point the server at it with `WEB_DIR=/path/to/web` |
 | `{{APK}}` | Android app. Open it on the phone to install (allow installs from your browser or files app).{{APK_NOTE}} |
 | `SHA256SUMS` | Checksums for every file above |
