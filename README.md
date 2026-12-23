@@ -64,6 +64,7 @@ The [hosting guide](docs/HOSTING.md) has the rest: becoming the administrator, b
 | --- | --- |
 | Hosting, backups and security | [docs/HOSTING.md](docs/HOSTING.md) |
 | Settings | [docs/env.md](docs/env.md) |
+| Data on the server and what encryption covers | [docs/server-data.md](docs/server-data.md) |
 | MCP server for AI assistants | [docs/MCP.md](docs/MCP.md) |
 | HTTP API | [docs/API.md](docs/API.md) |
 | What Fairshare is for, and what is covered | [docs/product/](docs/product/) |
