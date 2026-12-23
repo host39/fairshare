@@ -211,7 +211,7 @@ jobs:
           name: release-android
           path: dist/*
 
-  # Off until work on the iOS app starts: set the repository variable `IOS_BUILDS` to `true` to turn it on.
+  # Runs only while the Actions variable `IOS_BUILDS` is `true`.
   ios:
     name: ios (unsigned)
     needs: [version, ci]
@@ -228,19 +228,14 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: rustup target add aarch64-apple-ios
       - name: Build an unsigned IPA
-        # Installing needs your own signing (Xcode, AltStore, Sideloadly) until
-        # the project has an Apple Developer account in CI.
+        # AltStore signs it with the Apple Account of whoever installs it.
         env:
           TAG: ${{ needs.version.outputs.tag }}
           BUILD_NAME: ${{ needs.version.outputs.build_name }}
           BUILD_NUMBER: ${{ github.run_number }}
-        working-directory: apps/ios
         run: |
-          flutter build ios --release --no-codesign \
+          scripts/release/ipa.sh "dist/fairshare-ios-${TAG}-unsigned.ipa" \
             --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER"
-          mkdir -p Payload ../../dist
-          cp -R build/ios/iphoneos/Runner.app Payload/
-          zip -qr "../../dist/fairshare-ios-${TAG}-unsigned.ipa" Payload
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-ios

@@ -41,7 +41,7 @@ To connect, pick **Connect to a server** and enter the server address (for examp
 
 ```bash
 make web-build                                                    # output: apps/web/build/web
-cd apps/ios && flutter build ipa                                      # iOS, needs signing
+make ipa                                                          # iOS, unsigned, for AltStore
 cd apps/apk && flutter build appbundle                            # Android
 ```
 

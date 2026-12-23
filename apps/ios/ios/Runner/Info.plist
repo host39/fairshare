@@ -11,6 +11,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Fairshare connects to the server you choose, also one in your home network.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Fairshare uses the camera to photograph receipts so they can be split automatically.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

@@ -1,0 +1,73 @@
+name: iOS
+
+# Xcode needs macOS, so this runs weekly, by hand, and when the iPhone app itself changes. Only
+# while the Actions variable `IOS_BUILDS` is `true`.
+on:
+  pull_request:
+    paths:
+      - "apps/ios/**"
+      - "scripts/ci/ios-smoke.sh"
+      - "scripts/release/ipa.sh"
+      - ".github/workflows/ios.yml"
+  schedule:
+    - cron: "47 5 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    name: Unsigned .ipa and simulator
+    if: vars.IOS_BUILDS == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read the Flutter version
+        id: flutter
+        run: echo "version=$(cat .flutter-version)" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: ${{ steps.flutter.outputs.version }}
+          channel: stable
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Add Rust for iOS
+        run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+
+      - name: Build the .ipa
+        run: make ipa
+
+      - name: Keep the .ipa
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fairshare-ios
+          path: dist/fairshare-ios-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Start the app in the simulator
+        timeout-minutes: 30
+        run: |
+          (cd apps/ios && flutter build ios --simulator --debug)
+          bash scripts/ci/ios-smoke.sh apps/ios/build/ios/iphonesimulator/Runner.app
+
+      - name: Keep the simulator's screen
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-screen
+          path: ios-screen.png
+          if-no-files-found: ignore

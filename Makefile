@@ -1,4 +1,4 @@
-.PHONY: help install setup dev dev-api dev-web run-api migrate seed migrations test test-server test-bruno audit check app-check app-e2e fmt brand build vault web-build apk docker clean
+.PHONY: help install setup dev dev-api dev-web run-api migrate seed migrations test test-server test-bruno audit check app-check app-e2e fmt brand build vault web-build apk ipa docker clean
 
 .DEFAULT_GOAL := help
 
@@ -26,6 +26,7 @@ help:
 	@echo "  vault        Build the encryption module of the web app"
 	@echo "  web-build    Build the web app into apps/web/build/web"
 	@echo "  apk          Build the Android app into apps/apk/build"
+	@echo "  ipa          Build the unsigned iPhone app into dist (needs macOS and Xcode)"
 	@echo "Both"
 	@echo "  docker       Build the image"
 	@echo "  brand        Rebuild the brand kit and put its icons into the apps"
@@ -122,6 +123,9 @@ vault:
 
 apk:
 	cd apps/apk && flutter build apk --release
+
+ipa:
+	bash scripts/release/ipa.sh dist/fairshare-ios-unsigned.ipa
 
 docker:
 	docker build -f apps/api/Dockerfile -t fairshare:local .

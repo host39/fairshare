@@ -56,7 +56,7 @@ The [hosting guide](docs/HOSTING.md) has the rest: becoming the administrator, b
 
 **Developing.** `make setup`, then `make dev-api`. See [docs/DEV.md](docs/DEV.md).
 
-**Mobile apps:** [`apps/apk`](apps/apk) and [`apps/ios`](apps/ios) build the phone apps from the same code as the web app ([`packages/client`](packages/client/README.md)); `make apk` builds the Android app.
+**Mobile apps:** [`apps/apk`](apps/apk) and [`apps/ios`](apps/ios) build the phone apps from the same code as the web app ([`packages/client`](packages/client/README.md)); `make apk` builds the Android app and `make ipa` the iPhone app, which [installs with AltStore Classic](apps/ios/README.md#install).
 
 ## Documentation
 
