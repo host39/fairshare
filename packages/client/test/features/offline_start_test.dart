@@ -5,14 +5,14 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sembast/sembast_memory.dart';
 
-import 'package:splitspends/app/app.dart';
-import 'package:splitspends/core/auth/local_store.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/storage/local_db.dart';
+import 'package:fairshare/app/app.dart';
+import 'package:fairshare/core/auth/local_store.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/storage/local_db.dart';
 
 import '../helpers.dart';
 
-const _server = 'http://splitspends.test';
+const _server = 'http://fairshare.test';
 
 void main() {
   testWidgets('an offline start can add an expense', (tester) async {
@@ -51,7 +51,7 @@ void main() {
             MockClient((_) => throw http.ClientException('offline')),
           ),
         ],
-        child: const SplitSpendsApp(),
+        child: const FairshareApp(),
       ),
     );
     await settle(tester);

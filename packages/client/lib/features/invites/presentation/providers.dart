@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:splitspends/features/invites/data/providers.dart';
-import 'package:splitspends/features/invites/domain/invite.dart';
+import 'package:fairshare/features/invites/data/providers.dart';
+import 'package:fairshare/features/invites/domain/invite.dart';
 
 /// Active invite links of a group.
 final groupInvitesProvider = FutureProvider.autoDispose

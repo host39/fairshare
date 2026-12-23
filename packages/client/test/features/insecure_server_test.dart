@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:splitspends/core/api/address.dart';
+import 'package:fairshare/core/api/address.dart';
 
 void main() {
   test('plain HTTP server addresses get a warning', () {

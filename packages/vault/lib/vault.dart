@@ -4,8 +4,8 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:splitspends_vault/src/native.dart'
-    if (dart.library.js_interop) 'package:splitspends_vault/src/browser.dart'
+import 'package:fairshare_vault/src/native.dart'
+    if (dart.library.js_interop) 'package:fairshare_vault/src/browser.dart'
     as platform;
 
 /// Why a request was refused, by the name the crate gives it, such as

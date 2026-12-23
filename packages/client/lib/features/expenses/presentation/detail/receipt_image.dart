@@ -3,8 +3,8 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/widgets/skeleton.dart';
-import 'package:splitspends/features/receipts/data/providers.dart';
+import 'package:fairshare/core/widgets/skeleton.dart';
+import 'package:fairshare/features/receipts/data/providers.dart';
 
 /// Receipt bytes, fetched with the bearer token.
 final receiptBytesProvider = FutureProvider.family<Uint8List, String>(

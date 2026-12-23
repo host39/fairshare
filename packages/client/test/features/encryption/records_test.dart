@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/features/encryption/domain/records.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/features/encryption/domain/records.dart';
 
 JsonMap _expense(String id, String? group, List<String> people) => {
   'id': id,

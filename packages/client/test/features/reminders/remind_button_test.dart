@@ -3,13 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/features/reminders/data/providers.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/models/balance.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/features/reminders/domain/reminder.dart';
-import 'package:splitspends/features/reminders/presentation/remind_button.dart';
+import 'package:fairshare/features/reminders/data/providers.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/models/balance.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/features/reminders/domain/reminder.dart';
+import 'package:fairshare/features/reminders/presentation/remind_button.dart';
 
 class FakeReminders implements RemindersRepository {
   final sent = <String>[];

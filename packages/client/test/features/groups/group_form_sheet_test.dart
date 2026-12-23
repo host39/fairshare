@@ -2,13 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/features/groups/data/providers.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/groups/domain/groups_repository.dart';
-import 'package:splitspends/features/groups/presentation/group_form_sheet.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/features/groups/data/providers.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/groups/domain/groups_repository.dart';
+import 'package:fairshare/features/groups/presentation/group_form_sheet.dart';
 
 /// Fails every create, as if the answer was lost after it reached the server.
 class _Flaky extends Fake implements GroupsRepository {

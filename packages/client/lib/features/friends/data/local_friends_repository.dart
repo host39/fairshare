@@ -1,12 +1,12 @@
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends_ledger/ledger.dart';
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/local_ledger.dart';
-import 'package:splitspends/features/friends/domain/friend.dart';
-import 'package:splitspends/features/friends/domain/friends_repository.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare_ledger/ledger.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_ledger.dart';
+import 'package:fairshare/features/friends/domain/friend.dart';
+import 'package:fairshare/features/friends/domain/friends_repository.dart';
 
 /// On-device people. Balances use the same sheet as the server: per-group
 /// debts (honouring each group's simplification) plus non-group pairwise.

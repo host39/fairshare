@@ -2,13 +2,13 @@ import 'dart:typed_data';
 
 import 'package:uuid/uuid.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/sync/outbox.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/groups/domain/groups_repository.dart';
-import 'package:splitspends/features/groups/domain/stats.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/sync/outbox.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/groups/domain/groups_repository.dart';
+import 'package:fairshare/features/groups/domain/stats.dart';
 
 /// Connected mode: queues group creation while offline (everything else
 /// needs the server's answer, e.g. member invites). Groups still waiting to

@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/sealed/providers.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/account/presentation/sign_out.dart';
-import 'package:splitspends/features/auth/presentation/auth_layout.dart';
-import 'package:splitspends/features/encryption/presentation/secret_field.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/sealed/providers.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/account/presentation/sign_out.dart';
+import 'package:fairshare/features/auth/presentation/auth_layout.dart';
+import 'package:fairshare/features/encryption/presentation/secret_field.dart';
 
 /// Opens an encrypted account on this device. The router leads here while it
 /// is locked, and on once it is not.

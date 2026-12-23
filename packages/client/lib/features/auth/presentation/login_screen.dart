@@ -3,15 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/core/api/address.dart';
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/features/auth/data/providers.dart';
-import 'package:splitspends/features/auth/presentation/auth_layout.dart';
-import 'package:splitspends/features/auth/presentation/waiting_changes.dart';
-import 'package:splitspends/features/invites/presentation/providers.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/core/api/address.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/features/auth/data/providers.dart';
+import 'package:fairshare/features/auth/presentation/auth_layout.dart';
+import 'package:fairshare/features/auth/presentation/waiting_changes.dart';
+import 'package:fairshare/features/invites/presentation/providers.dart';
 
 final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
@@ -49,7 +49,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final email = _email.text.trim().toLowerCase();
     final server = normalizeServerUrl(_server.text);
     if (server.isEmpty) {
-      setState(() => _error = 'Enter your Split Spends server address.');
+      setState(() => _error = 'Enter your Fairshare server address.');
       return;
     }
     if (!_validServer(server)) {

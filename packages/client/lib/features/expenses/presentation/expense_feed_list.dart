@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/widgets/pull_to_refresh.dart';
-import 'package:splitspends/core/paging/paged.dart';
-import 'package:splitspends/core/utils/dates.dart';
-import 'package:splitspends/core/widgets/skeleton.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/expenses/domain/expenses_repository.dart';
-import 'package:splitspends/features/expenses/presentation/expense_tile.dart';
-import 'package:splitspends/features/expenses/presentation/providers.dart';
+import 'package:fairshare/core/widgets/pull_to_refresh.dart';
+import 'package:fairshare/core/paging/paged.dart';
+import 'package:fairshare/core/utils/dates.dart';
+import 'package:fairshare/core/widgets/skeleton.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/expenses/domain/expenses_repository.dart';
+import 'package:fairshare/features/expenses/presentation/expense_tile.dart';
+import 'package:fairshare/features/expenses/presentation/providers.dart';
 
 /// Infinite list of expenses grouped by month, with search.
 class ExpenseFeedList extends ConsumerStatefulWidget {

@@ -6,22 +6,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/ledger.dart';
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/core/widgets/swatches.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/utils/download.dart';
-import 'package:splitspends/core/widgets/avatar.dart';
-import 'package:splitspends/core/widgets/person_dialog.dart';
-import 'package:splitspends/core/widgets/pickers.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/encryption/presentation/invite_section.dart';
-import 'package:splitspends/features/groups/data/providers.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/groups/presentation/default_split_section.dart';
-import 'package:splitspends/features/groups/presentation/emoji_picker.dart';
-import 'package:splitspends/features/groups/presentation/providers.dart';
-import 'package:splitspends/features/invites/presentation/invite_section.dart';
+import 'package:fairshare/core/ledger.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/core/widgets/swatches.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/utils/download.dart';
+import 'package:fairshare/core/widgets/avatar.dart';
+import 'package:fairshare/core/widgets/person_dialog.dart';
+import 'package:fairshare/core/widgets/pickers.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/encryption/presentation/invite_section.dart';
+import 'package:fairshare/features/groups/data/providers.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/groups/presentation/default_split_section.dart';
+import 'package:fairshare/features/groups/presentation/emoji_picker.dart';
+import 'package:fairshare/features/groups/presentation/providers.dart';
+import 'package:fairshare/features/invites/presentation/invite_section.dart';
 
 class GroupSettingsScreen extends ConsumerWidget {
   const GroupSettingsScreen({super.key, required this.groupId});

@@ -6,17 +6,17 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/app/app.dart';
-import 'package:splitspends/features/auth/data/providers.dart';
-import 'package:splitspends/app/router.dart';
-import 'package:splitspends/core/auth/local_store.dart';
-import 'package:splitspends/core/auth/session.dart';
+import 'package:fairshare/app/app.dart';
+import 'package:fairshare/features/auth/data/providers.dart';
+import 'package:fairshare/app/router.dart';
+import 'package:fairshare/core/auth/local_store.dart';
+import 'package:fairshare/core/auth/session.dart';
 
 import '../../fake_auth.dart';
 import '../../helpers.dart';
 
 const _token = 'k3V9xQ2mN8pL4rT7wY1zA6bC0dE5fG8hJ2kM4nP6qR8';
-const _server = 'http://splitspends.test';
+const _server = 'http://fairshare.test';
 const _group = {
   'id': 'g1',
   'name': 'Flat',
@@ -70,7 +70,7 @@ void main() {
       } else if (path.endsWith('/config')) {
         body = {
           'data': {
-            'appName': 'SplitSpends',
+            'appName': 'Fairshare',
             'aiEnabled': false,
             'signupMode': 'invite',
             'currencies': [
@@ -100,12 +100,12 @@ void main() {
           authRepositoryProvider.overrideWithValue(auth),
           httpClientProvider.overrideWithValue(api),
         ],
-        child: const SplitSpendsApp(),
+        child: const FairshareApp(),
       ),
     );
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(
-      tester.element(find.byType(SplitSpendsApp)),
+      tester.element(find.byType(FairshareApp)),
     );
     final router = container.read(routerProvider);
     router.go('/join/$_token?server=${Uri.encodeQueryComponent(_server)}');

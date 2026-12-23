@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sembast/sembast_memory.dart';
 
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/response_cache.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/response_cache.dart';
 
 void main() {
   test('keeps only the most recently written responses', () async {

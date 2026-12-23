@@ -1,8 +1,8 @@
 import 'package:http/http.dart' as http;
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/invites/domain/invite.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/invites/domain/invite.dart';
 
 /// HTTP implementation used in connected mode.
 class RemoteInvitesRepository implements InvitesRepository {

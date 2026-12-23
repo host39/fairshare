@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:splitspends/features/activity/data/local_activity_repository.dart';
+import 'package:fairshare/features/activity/data/local_activity_repository.dart';
 
 Map<String, Object?> _removed(String targetId, String targetName) => {
   'groupName': 'Flat',

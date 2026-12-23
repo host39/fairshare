@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:splitspends_vault/vault.dart';
+import 'package:fairshare_vault/vault.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
+import 'package:fairshare/core/api/api_error.dart';
 
 /// [askVault] with failures as [ApiError]s, whose code is `VAULT_` and the
 /// crate's name for the error.

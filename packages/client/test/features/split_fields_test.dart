@@ -2,14 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/config/config_provider.dart';
-import 'package:splitspends/core/config/local_config.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/expenses/presentation/editor/expense_form.dart';
-import 'package:splitspends/features/expenses/presentation/editor/itemized_section.dart';
-import 'package:splitspends/features/expenses/presentation/editor/payers_section.dart';
-import 'package:splitspends/features/expenses/presentation/editor/split_section.dart';
+import 'package:fairshare/core/config/config_provider.dart';
+import 'package:fairshare/core/config/local_config.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/expenses/presentation/editor/expense_form.dart';
+import 'package:fairshare/features/expenses/presentation/editor/itemized_section.dart';
+import 'package:fairshare/features/expenses/presentation/editor/payers_section.dart';
+import 'package:fairshare/features/expenses/presentation/editor/split_section.dart';
 
 const _people = {
   'me': User(id: 'me', name: 'Ada Lovelace'),

@@ -1,8 +1,8 @@
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends_ledger/ledger.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare_ledger/ledger.dart';
 
 /// What an encrypted record holds. The names are part of the format.
 enum RecordKind {

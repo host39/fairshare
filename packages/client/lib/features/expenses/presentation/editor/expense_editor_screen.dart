@@ -6,26 +6,26 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:splitspends/core/ledger.dart';
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/features/expenses/presentation/route_args.dart';
-import 'package:splitspends/core/widgets/back_home_button.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/expenses/data/providers.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/expenses/presentation/editor/details_section.dart';
-import 'package:splitspends/features/expenses/presentation/editor/expense_form.dart';
-import 'package:splitspends/features/expenses/presentation/editor/itemized_section.dart';
-import 'package:splitspends/features/expenses/presentation/editor/payers_section.dart';
-import 'package:splitspends/features/expenses/presentation/editor/split_section.dart';
-import 'package:splitspends/features/expenses/presentation/editor/with_section.dart';
-import 'package:splitspends/features/expenses/presentation/providers.dart';
-import 'package:splitspends/features/friends/presentation/people.dart';
-import 'package:splitspends/features/friends/presentation/providers.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/groups/presentation/providers.dart';
+import 'package:fairshare/core/ledger.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/features/expenses/presentation/route_args.dart';
+import 'package:fairshare/core/widgets/back_home_button.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/expenses/data/providers.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/expenses/presentation/editor/details_section.dart';
+import 'package:fairshare/features/expenses/presentation/editor/expense_form.dart';
+import 'package:fairshare/features/expenses/presentation/editor/itemized_section.dart';
+import 'package:fairshare/features/expenses/presentation/editor/payers_section.dart';
+import 'package:fairshare/features/expenses/presentation/editor/split_section.dart';
+import 'package:fairshare/features/expenses/presentation/editor/with_section.dart';
+import 'package:fairshare/features/expenses/presentation/providers.dart';
+import 'package:fairshare/features/friends/presentation/people.dart';
+import 'package:fairshare/features/friends/presentation/providers.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/groups/presentation/providers.dart';
 
 /// Add or edit an expense. Resolves what it needs, then shows the form.
 class ExpenseEditorScreen extends ConsumerWidget {

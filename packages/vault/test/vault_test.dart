@@ -3,7 +3,7 @@ library;
 
 import 'dart:typed_data';
 
-import 'package:splitspends_vault/vault.dart';
+import 'package:fairshare_vault/vault.dart';
 import 'package:test/test.dart';
 
 const id = '0b51c1ba-9f6c-4f0b-8f43-5a6f5d2f3a01';

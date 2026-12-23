@@ -11,5 +11,5 @@ void log(
   final text = details.isEmpty
       ? key
       : '$key ${details.entries.map((e) => '${e.key}=${e.value}').join(' ')}';
-  developer.log(text, name: 'splitspends', error: error, stackTrace: stack);
+  developer.log(text, name: 'fairshare', error: error, stackTrace: stack);
 }

@@ -1,11 +1,11 @@
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/core/paging/page_result.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/local_ledger.dart';
-import 'package:splitspends/features/activity/domain/activity.dart';
-import 'package:splitspends/features/activity/domain/activity_repository.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/core/paging/page_result.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_ledger.dart';
+import 'package:fairshare/features/activity/domain/activity.dart';
+import 'package:fairshare/features/activity/domain/activity_repository.dart';
 
 /// On-device activity feed, summarized like the server's `Describe`.
 class LocalActivityRepository implements ActivityRepository {

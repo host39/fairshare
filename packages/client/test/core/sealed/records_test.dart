@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/core/sealed/records.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/core/sealed/records.dart';
 
 const _early = '2026-01-01T00:00:00.000Z';
 const _late = '2026-01-02T00:00:00.000Z';

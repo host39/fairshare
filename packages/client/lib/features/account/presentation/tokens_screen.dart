@@ -2,13 +2,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/utils/dates.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/account/data/providers.dart';
-import 'package:splitspends/features/account/domain/api_token.dart';
-import 'package:splitspends/features/account/presentation/providers.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/utils/dates.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/account/data/providers.dart';
+import 'package:fairshare/features/account/domain/api_token.dart';
+import 'package:fairshare/features/account/presentation/providers.dart';
 
 /// Personal API tokens for the MCP server and other clients.
 class TokensScreen extends ConsumerWidget {
@@ -107,7 +107,7 @@ class TokensScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Use Split Spends from AI assistants',
+                          'Use Fairshare from AI assistants',
                           style: text.titleMedium,
                         ),
                         const SizedBox(height: 6),

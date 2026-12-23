@@ -4,17 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/features/expenses/data/providers.dart';
-import 'package:splitspends/core/theme/theme.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/paging/page_result.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/expenses/domain/expenses_repository.dart';
-import 'package:splitspends/features/expenses/presentation/expense_feed_list.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/groups/presentation/detail/expenses_tab.dart';
+import 'package:fairshare/features/expenses/data/providers.dart';
+import 'package:fairshare/core/theme/theme.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/paging/page_result.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/expenses/domain/expenses_repository.dart';
+import 'package:fairshare/features/expenses/presentation/expense_feed_list.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/groups/presentation/detail/expenses_tab.dart';
 
 const _group = Group(id: 'g1', name: 'Flat');
 

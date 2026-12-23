@@ -1,6 +1,6 @@
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/features/activity/domain/activity_repository.dart';
-import 'package:splitspends/features/activity/domain/activity.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/features/activity/domain/activity_repository.dart';
+import 'package:fairshare/features/activity/domain/activity.dart';
 
 /// HTTP implementation used in connected mode.
 class RemoteActivityRepository implements ActivityRepository {

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:splitspends/features/sync/domain/import_payload.dart';
+import 'package:fairshare/features/sync/domain/import_payload.dart';
 
 void main() {
   const me = 'aaaaaaaa-0000-4000-8000-000000000001';

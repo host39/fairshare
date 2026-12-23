@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:splitspends/core/utils/download_stub.dart'
-    if (dart.library.js_interop) 'package:splitspends/core/utils/download_web.dart'
+import 'package:fairshare/core/utils/download_stub.dart'
+    if (dart.library.js_interop) 'package:fairshare/core/utils/download_web.dart'
     as impl;
 
 /// Saves [bytes] as a file download on web. Returns false where downloads

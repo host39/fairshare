@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/paging/page_result.dart';
-import 'package:splitspends/core/paging/paged.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/paging/page_result.dart';
+import 'package:fairshare/core/paging/paged.dart';
 
 /// A list on the server ([rows], newest first), two per page by offset;
 /// fails while [failing] is set.

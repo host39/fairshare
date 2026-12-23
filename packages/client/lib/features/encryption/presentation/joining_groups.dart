@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/sealed/providers.dart';
-import 'package:splitspends/core/sealed/sync.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/encryption/data/providers.dart';
-import 'package:splitspends/features/encryption/presentation/compare_dialog.dart';
-import 'package:splitspends/features/encryption/presentation/own_code.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/sealed/providers.dart';
+import 'package:fairshare/core/sealed/sync.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/encryption/data/providers.dart';
+import 'package:fairshare/features/encryption/presentation/compare_dialog.dart';
+import 'package:fairshare/features/encryption/presentation/own_code.dart';
 
 /// Encrypted groups the person asked to join and cannot read yet.
 class JoiningGroups extends ConsumerWidget {

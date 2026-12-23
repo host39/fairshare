@@ -1,6 +1,6 @@
-import 'package:splitspends/core/log.dart';
+import 'package:fairshare/core/log.dart';
 
-/// Error returned by the SplitSpends API (or raised for transport failures).
+/// Error returned by the Fairshare API (or raised for transport failures).
 ///
 /// Mirrors the error envelope `{ error, code, field?, requestId? }`.
 class ApiError implements Exception {

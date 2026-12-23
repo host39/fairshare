@@ -2,19 +2,19 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/widgets/pull_to_refresh.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/config/config_provider.dart';
-import 'package:splitspends/core/money/money.dart';
-import 'package:splitspends/core/utils/dates.dart';
-import 'package:splitspends/core/widgets/category_icon.dart';
-import 'package:splitspends/core/widgets/pickers.dart';
-import 'package:splitspends/features/categories/presentation/category_badge.dart';
-import 'package:splitspends/features/categories/presentation/providers.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/groups/domain/stats.dart';
-import 'package:splitspends/features/groups/presentation/providers.dart';
+import 'package:fairshare/core/widgets/pull_to_refresh.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/config/config_provider.dart';
+import 'package:fairshare/core/money/money.dart';
+import 'package:fairshare/core/utils/dates.dart';
+import 'package:fairshare/core/widgets/category_icon.dart';
+import 'package:fairshare/core/widgets/pickers.dart';
+import 'package:fairshare/features/categories/presentation/category_badge.dart';
+import 'package:fairshare/features/categories/presentation/providers.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/groups/domain/stats.dart';
+import 'package:fairshare/features/groups/presentation/providers.dart';
 
 class GroupStatsTab extends ConsumerStatefulWidget {
   const GroupStatsTab({super.key, required this.group});

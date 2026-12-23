@@ -1,5 +1,5 @@
-import 'package:splitspends/core/paging/page_result.dart';
-import 'package:splitspends/features/activity/domain/activity.dart';
+import 'package:fairshare/core/paging/page_result.dart';
+import 'package:fairshare/features/activity/domain/activity.dart';
 
 /// The activity feed, newest first.
 abstract interface class ActivityRepository {

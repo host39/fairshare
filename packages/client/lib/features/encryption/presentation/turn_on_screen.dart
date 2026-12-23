@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/sealed/vault.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/encryption/data/providers.dart';
-import 'package:splitspends/features/encryption/presentation/secret_field.dart';
-import 'package:splitspends/features/encryption/presentation/sign_in_again.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/sealed/vault.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/encryption/data/providers.dart';
+import 'package:fairshare/features/encryption/presentation/secret_field.dart';
+import 'package:fairshare/features/encryption/presentation/sign_in_again.dart';
 
 /// Turning encryption on: a passphrase, then the recovery key, whose last
 /// characters the person types back, then the switch itself.

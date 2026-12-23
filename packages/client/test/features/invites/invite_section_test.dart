@@ -2,12 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/invites/data/providers.dart';
-import 'package:splitspends/features/invites/domain/invite.dart';
-import 'package:splitspends/features/invites/presentation/invite_section.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/invites/data/providers.dart';
+import 'package:fairshare/features/invites/domain/invite.dart';
+import 'package:fairshare/features/invites/presentation/invite_section.dart';
 
 /// Fails the first list, then has no links.
 class _Flaky extends Fake implements InvitesRepository {

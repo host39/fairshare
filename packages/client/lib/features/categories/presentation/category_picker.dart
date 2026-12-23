@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/config/app_config.dart';
-import 'package:splitspends/core/widgets/category_icon.dart';
-import 'package:splitspends/features/categories/presentation/category_dialog.dart';
-import 'package:splitspends/features/categories/presentation/providers.dart';
+import 'package:fairshare/core/config/app_config.dart';
+import 'package:fairshare/core/widgets/category_icon.dart';
+import 'package:fairshare/features/categories/presentation/category_dialog.dart';
+import 'package:fairshare/features/categories/presentation/providers.dart';
 
 /// Category picker sheet grouped by display group, with your own
 /// categories in their groups and an "Add category" action. Returns the id.

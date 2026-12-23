@@ -1,5 +1,5 @@
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/auth/session.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/auth/session.dart';
 
 /// What the person can do with a link, given their session.
 enum JoinState { join, otherServer, onDevice, signIn }

@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:splitspends/core/ledger.dart';
-import 'package:splitspends/features/categories/data/providers.dart';
-import 'package:splitspends/core/config/app_config.dart';
-import 'package:splitspends/core/config/config_provider.dart';
-import 'package:splitspends/features/categories/domain/catalog.dart';
+import 'package:fairshare/core/ledger.dart';
+import 'package:fairshare/features/categories/data/providers.dart';
+import 'package:fairshare/core/config/app_config.dart';
+import 'package:fairshare/core/config/config_provider.dart';
+import 'package:fairshare/features/categories/domain/catalog.dart';
 
 /// Built-in plus custom categories for the current mode.
 final categoriesProvider = FutureProvider<List<Category>>((ref) {

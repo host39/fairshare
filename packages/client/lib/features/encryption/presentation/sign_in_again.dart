@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/features/auth/data/providers.dart';
-import 'package:splitspends/features/auth/presentation/otp_input.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/features/auth/data/providers.dart';
+import 'package:fairshare/features/auth/presentation/otp_input.dart';
 
 /// Runs [action]. When the server wants a fresh sign-in for it, asks for a
 /// code from the person's email and runs it again. False when they cancel.

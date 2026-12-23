@@ -9,14 +9,14 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/app/app.dart';
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/local_store.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/features/auth/data/providers.dart';
-import 'package:splitspends/features/auth/domain/auth_repository.dart';
+import 'package:fairshare/app/app.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/local_store.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/features/auth/data/providers.dart';
+import 'package:fairshare/features/auth/domain/auth_repository.dart';
 
 import '../fake_auth.dart';
 import '../helpers.dart';
@@ -57,7 +57,7 @@ Future<void> _openLogin(
         authRepositoryProvider.overrideWithValue(auth),
         httpClientProvider.overrideWithValue(_api()),
       ],
-      child: const SplitSpendsApp(),
+      child: const FairshareApp(),
     ),
   );
   await tester.pumpAndSettle();
@@ -98,7 +98,7 @@ http.Client _api() => MockClient((request) async {
   } else if (path.endsWith('/config')) {
     body = {
       'data': {
-        'appName': 'SplitSpends',
+        'appName': 'Fairshare',
         'aiEnabled': false,
         'signupMode': 'open',
         'currencies': [
@@ -136,7 +136,7 @@ void main() {
           authRepositoryProvider.overrideWithValue(auth),
           httpClientProvider.overrideWithValue(_api()),
         ],
-        child: const SplitSpendsApp(),
+        child: const FairshareApp(),
       ),
     );
     await tester.pumpAndSettle();
@@ -152,7 +152,7 @@ void main() {
     expect(find.byKey(const Key('login-email')), findsOneWidget);
     await tester.enterText(
       find.byKey(const Key('login-server')),
-      'http://splitspends.test',
+      'http://fairshare.test',
     );
     await tester.enterText(
       find.byKey(const Key('login-email')),
@@ -160,8 +160,8 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('login-continue')));
     await tester.pumpAndSettle();
-    expect(auth.requested, ['http://splitspends.test|ada@example.com']);
-    expect(store.serverUrl, 'http://splitspends.test');
+    expect(auth.requested, ['http://fairshare.test|ada@example.com']);
+    expect(store.serverUrl, 'http://fairshare.test');
 
     // Step 2: a wrong code shows an error, the right one moves on.
     expect(find.text('Check your inbox'), findsOneWidget);
@@ -206,7 +206,7 @@ void main() {
           authRepositoryProvider.overrideWithValue(auth),
           httpClientProvider.overrideWithValue(_api()),
         ],
-        child: const SplitSpendsApp(),
+        child: const FairshareApp(),
       ),
     );
     await tester.pumpAndSettle();
@@ -222,7 +222,7 @@ void main() {
     expect(store.appMode, 'local');
     expect(store.token, isNull);
     final container = ProviderScope.containerOf(
-      tester.element(find.byType(SplitSpendsApp)),
+      tester.element(find.byType(FairshareApp)),
     );
     final db = await pumpFuture(
       tester,
@@ -245,7 +245,7 @@ void main() {
 
     await tester.enterText(
       find.byKey(const Key('login-server')),
-      'http://splitspends.test',
+      'http://fairshare.test',
     );
     await tester.enterText(
       find.byKey(const Key('login-email')),
@@ -282,7 +282,7 @@ void main() {
           ),
           httpClientProvider.overrideWithValue(_api()),
         ],
-        child: const SplitSpendsApp(),
+        child: const FairshareApp(),
       ),
     );
     await tester.pumpAndSettle();
@@ -291,7 +291,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const Key('login-server')),
-      'http://splitspends.test',
+      'http://fairshare.test',
     );
     await tester.enterText(
       find.byKey(const Key('login-email')),
@@ -367,7 +367,7 @@ void main() {
     await _openLogin(tester, auth, store: store);
     await tester.enterText(
       find.byKey(const Key('login-server')),
-      'http://splitspends.test',
+      'http://fairshare.test',
     );
     await tester.enterText(
       find.byKey(const Key('login-email')),
@@ -399,7 +399,7 @@ void main() {
           memoryDatabase(),
           sessionProvider.overrideWith(_FailingLocalSession.new),
         ],
-        child: const SplitSpendsApp(),
+        child: const FairshareApp(),
       ),
     );
     await tester.pumpAndSettle();
@@ -423,7 +423,7 @@ void main() {
     await _openLogin(tester, auth);
     await tester.enterText(
       find.byKey(const Key('login-server')),
-      'http://splitspends.test',
+      'http://fairshare.test',
     );
     await tester.enterText(
       find.byKey(const Key('login-email')),
@@ -455,7 +455,7 @@ void main() {
     await _openLogin(tester, auth);
     await tester.enterText(
       find.byKey(const Key('login-server')),
-      'http://splitspends.test',
+      'http://fairshare.test',
     );
     await tester.enterText(
       find.byKey(const Key('login-email')),
@@ -520,7 +520,7 @@ void main() {
 
   testWidgets('the link in the email signs in after a tap', (tester) async {
     final auth = FakeAuth();
-    final store = MemoryLocalStore(serverUrl: 'http://splitspends.test');
+    final store = MemoryLocalStore(serverUrl: 'http://fairshare.test');
     await _openLogin(tester, auth, store: store);
     GoRouter.of(tester.element(find.byType(Scaffold).first))
         .go('${Routes.signIn}#token=secret-1');

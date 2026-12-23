@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The two coins of docs/brand/icons/maskable.svg without the tile. They fit
+     the safe zone of adaptive icons and of the Android 12 splash screen. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="160"
+    android:viewportHeight="160">
+    <group
+        android:translateX="16"
+        android:translateY="16">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M60,36.505A30,30 0,1 0,60 91.495A34,34 0,0 1,60 36.505Z" />
+        <path
+            android:fillColor="#9DEBCF"
+            android:pathData="M80,34A30,30 0,1 0,80 94A30,30 0,1 0,80 34Z" />
+    </group>
+</vector>

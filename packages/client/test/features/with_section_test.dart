@@ -4,12 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/features/expenses/presentation/editor/expense_form.dart';
-import 'package:splitspends/features/expenses/presentation/editor/with_section.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/groups/presentation/providers.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/features/expenses/presentation/editor/expense_form.dart';
+import 'package:fairshare/features/expenses/presentation/editor/with_section.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/groups/presentation/providers.dart';
 
 final _trip = Group.fromJson({
   'id': 'g1',

@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/theme/theme.dart';
-import 'package:splitspends/core/config/config_provider.dart';
-import 'package:splitspends/core/models/balance.dart';
-import 'package:splitspends/core/money/money.dart';
-import 'package:splitspends/core/widgets/skeleton.dart';
+import 'package:fairshare/core/theme/theme.dart';
+import 'package:fairshare/core/config/config_provider.dart';
+import 'package:fairshare/core/models/balance.dart';
+import 'package:fairshare/core/money/money.dart';
+import 'package:fairshare/core/widgets/skeleton.dart';
 
 /// Hero card with the overall balance and the owed / owing split.
 class SummaryCard extends ConsumerWidget {

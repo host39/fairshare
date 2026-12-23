@@ -1,5 +1,5 @@
-import 'package:splitspends_ledger/ledger.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
+import 'package:fairshare_ledger/ledger.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
 
 /// Live preview of a split for the editor, computed with the same rules as
 /// the server (lib/core/ledger, a port of the backend). The server stays

@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/admin/presentation/people_tab.dart';
-import 'package:splitspends/features/admin/presentation/requests_tab.dart';
-import 'package:splitspends/features/admin/presentation/signup_tab.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/admin/presentation/people_tab.dart';
+import 'package:fairshare/features/admin/presentation/requests_tab.dart';
+import 'package:fairshare/features/admin/presentation/signup_tab.dart';
 
 /// Administration for administrators (requests, people, sign-up) and
 /// approvals only for managers. The server checks every action again.

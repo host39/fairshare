@@ -3,18 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/ledger.dart';
-import 'package:splitspends/core/mode.dart';
-import 'package:splitspends/features/push/presentation/providers.dart';
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/features/expenses/presentation/route_args.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/sealed/providers.dart';
-import 'package:splitspends/core/sync/outbox_sync.dart';
-import 'package:splitspends/core/widgets/avatar.dart';
-import 'package:splitspends/core/widgets/layout.dart';
-import 'package:splitspends/core/widgets/logo.dart';
-import 'package:splitspends/core/widgets/sync_bar.dart';
+import 'package:fairshare/core/ledger.dart';
+import 'package:fairshare/core/mode.dart';
+import 'package:fairshare/features/push/presentation/providers.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/features/expenses/presentation/route_args.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/sealed/providers.dart';
+import 'package:fairshare/core/sync/outbox_sync.dart';
+import 'package:fairshare/core/widgets/avatar.dart';
+import 'package:fairshare/core/widgets/layout.dart';
+import 'package:fairshare/core/widgets/logo.dart';
+import 'package:fairshare/core/widgets/sync_bar.dart';
 
 class _Destination {
   const _Destination(this.label, this.icon, this.selectedIcon);
@@ -183,7 +183,7 @@ class _Brand extends StatelessWidget {
           const SizedBox(width: 10),
           Flexible(
             child: Text(
-              'Split Spends',
+              'Fairshare',
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,

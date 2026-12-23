@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:splitspends/core/models/balance.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/features/expenses/domain/suggestions.dart';
-import 'package:splitspends/features/friends/domain/friend.dart';
+import 'package:fairshare/core/models/balance.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/features/expenses/domain/suggestions.dart';
+import 'package:fairshare/features/friends/domain/friend.dart';
 
 /// Debts as "from > to currency amount", for readable expectations.
 List<String> _show(List<Debt> debts) => [

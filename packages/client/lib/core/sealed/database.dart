@@ -1,11 +1,11 @@
 import 'dart:convert';
 
 import 'package:sembast/sembast.dart';
-import 'package:splitspends_vault/vault.dart';
+import 'package:fairshare_vault/vault.dart';
 
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/sealed_factory_io.dart'
-    if (dart.library.js_interop) 'package:splitspends/core/storage/sealed_factory_web.dart'
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/sealed_factory_io.dart'
+    if (dart.library.js_interop) 'package:fairshare/core/storage/sealed_factory_web.dart'
     as impl;
 
 /// The on-device copy of encrypted accounts, one database for each,

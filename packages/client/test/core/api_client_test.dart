@@ -7,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/api/api_error.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/api/api_error.dart';
 
 /// Answers with headers at once, then a body that [body] produces.
 class _Client extends http.BaseClient {
@@ -276,11 +276,11 @@ void main() {
 
   test('normalizeServerUrl', () {
     const cases = {
-      'splitspends.example': 'https://splitspends.example',
-      '  https://splitspends.example  ': 'https://splitspends.example',
-      'https://splitspends.example/': 'https://splitspends.example',
-      'https://splitspends.example/api/v1/': 'https://splitspends.example',
-      'https://splitspends.example/api/v1': 'https://splitspends.example',
+      'fairshare.example': 'https://fairshare.example',
+      '  https://fairshare.example  ': 'https://fairshare.example',
+      'https://fairshare.example/': 'https://fairshare.example',
+      'https://fairshare.example/api/v1/': 'https://fairshare.example',
+      'https://fairshare.example/api/v1': 'https://fairshare.example',
       'http://localhost:8080//': 'http://localhost:8080',
       'https://example.com/money/': 'https://example.com/money',
       '': '',

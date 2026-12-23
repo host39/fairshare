@@ -5,20 +5,20 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/core/sealed/providers.dart';
-import 'package:splitspends/core/sealed/vault_error.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/invites/domain/invite.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/core/sealed/providers.dart';
+import 'package:fairshare/core/sealed/vault_error.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/invites/domain/invite.dart';
 
 import 'device.dart';
 import 'mailbox.dart';
 import 'meddler.dart';
 
 void main() {
-  final url = Platform.environment['SPLITSPENDS_E2E_URL'];
-  final smtp = Platform.environment['SPLITSPENDS_E2E_SMTP'];
+  final url = Platform.environment['FAIRSHARE_E2E_URL'];
+  final smtp = Platform.environment['FAIRSHARE_E2E_SMTP'];
 
   test(
     'old copies, old keys and a restored server change nothing',

@@ -6,14 +6,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sembast/sembast_memory.dart';
 
-import 'package:splitspends/core/mode.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/local_ledger.dart';
-import 'package:splitspends/features/account/presentation/local_mode_card.dart';
-import 'package:splitspends/features/groups/data/local_groups_repository.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/sync/data/backup_service.dart';
+import 'package:fairshare/core/mode.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_ledger.dart';
+import 'package:fairshare/features/account/presentation/local_mode_card.dart';
+import 'package:fairshare/features/groups/data/local_groups_repository.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/sync/data/backup_service.dart';
 
 import '../../helpers.dart';
 

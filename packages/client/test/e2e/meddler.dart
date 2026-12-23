@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import 'package:splitspends/core/models/json.dart';
+import 'package:fairshare/core/models/json.dart';
 
 /// A server that lies: what it answers goes through [change] first, with the
 /// request's method and path.

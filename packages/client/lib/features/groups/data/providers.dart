@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/mode.dart';
-import 'package:splitspends/core/sealed/providers.dart';
-import 'package:splitspends/core/sync/outbox_sync.dart';
-import 'package:splitspends/features/groups/data/local_groups_repository.dart';
-import 'package:splitspends/features/groups/data/offline_groups_repository.dart';
-import 'package:splitspends/features/groups/data/remote_groups_repository.dart';
-import 'package:splitspends/features/groups/data/sealed_groups_repository.dart';
-import 'package:splitspends/features/groups/domain/groups_repository.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/mode.dart';
+import 'package:fairshare/core/sealed/providers.dart';
+import 'package:fairshare/core/sync/outbox_sync.dart';
+import 'package:fairshare/features/groups/data/local_groups_repository.dart';
+import 'package:fairshare/features/groups/data/offline_groups_repository.dart';
+import 'package:fairshare/features/groups/data/remote_groups_repository.dart';
+import 'package:fairshare/features/groups/data/sealed_groups_repository.dart';
+import 'package:fairshare/features/groups/domain/groups_repository.dart';
 
 final groupsRepositoryProvider = Provider<GroupsRepository>(
   (ref) => byMode(

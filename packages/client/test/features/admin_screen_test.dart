@@ -4,14 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/features/admin/data/providers.dart';
-import 'package:splitspends/core/theme/theme.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/local_store.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/features/admin/domain/admin.dart';
-import 'package:splitspends/features/admin/presentation/admin_screen.dart';
+import 'package:fairshare/features/admin/data/providers.dart';
+import 'package:fairshare/core/theme/theme.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/local_store.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/features/admin/domain/admin.dart';
+import 'package:fairshare/features/admin/presentation/admin_screen.dart';
 
 import '../helpers.dart';
 
@@ -24,7 +24,7 @@ class _Session extends SessionController {
   @override
   Future<Session> build() async => Session(
     mode: AppMode.connected,
-    serverUrl: 'http://splitspends.test',
+    serverUrl: 'http://fairshare.test',
     token: 'tok',
     me: Me(id: 'u1', email: 'ada@example.com', name: 'Ada', role: role),
   );

@@ -1,4 +1,4 @@
-import 'package:splitspends/features/friends/domain/friend.dart';
+import 'package:fairshare/features/friends/domain/friend.dart';
 
 /// Friends and what you owe each other across groups.
 abstract interface class FriendsRepository {

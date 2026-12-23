@@ -13,7 +13,7 @@ What covers each requirement in [requirements.md](requirements.md), as of Decemb
 | Sign in with RSAuth | Done on the server | [ADR-003](../adr/003-authentication.md) |
 | People see only what they are meant to | Done | `outsiders_see_nothing`, `outsiders_find_nothing`, `former_members_only_read_their_own` |
 | Keep a usable client | Done | The Flutter app stays and signs in to this server ([#34](https://github.com/host39/fairshare/issues/34)) |
-| A brand kit from the existing logo | Open | [#35](https://github.com/host39/fairshare/issues/35) |
+| A brand kit from the existing logo | Done | [Brand kit](../brand/README.md), used by every app ([#35](https://github.com/host39/fairshare/issues/35)) |
 | Decide on end-to-end encryption separately | Decided: yes, per account | [ADR-012](../adr/012-end-to-end-encryption.md) ([#36](https://github.com/host39/fairshare/issues/36)) |
 | A user signs in on the migrated release and completes an expense workflow | Done | Over HTTP in `apps/api/tests/http`, in the app with `make app-e2e` |
 

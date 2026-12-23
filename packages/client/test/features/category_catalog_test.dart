@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:splitspends/core/config/app_config.dart';
-import 'package:splitspends/core/config/local_config.dart';
-import 'package:splitspends/core/widgets/category_icon.dart';
-import 'package:splitspends/features/categories/domain/catalog.dart';
+import 'package:fairshare/core/config/app_config.dart';
+import 'package:fairshare/core/config/local_config.dart';
+import 'package:fairshare/core/widgets/category_icon.dart';
+import 'package:fairshare/features/categories/domain/catalog.dart';
 
 void main() {
   const mine = Category(

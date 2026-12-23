@@ -1,4 +1,4 @@
-import 'package:splitspends/core/models/json.dart';
+import 'package:fairshare/core/models/json.dart';
 
 /// A personal access token, as the server lists it.
 class ApiToken {

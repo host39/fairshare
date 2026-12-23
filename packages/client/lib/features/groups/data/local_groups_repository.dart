@@ -3,17 +3,17 @@ import 'dart:typed_data';
 
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/config/local_config.dart';
-import 'package:splitspends/core/money/money.dart';
-import 'package:splitspends_ledger/ledger.dart';
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/local_ledger.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/groups/domain/groups_repository.dart';
-import 'package:splitspends/features/groups/domain/stats.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/config/local_config.dart';
+import 'package:fairshare/core/money/money.dart';
+import 'package:fairshare_ledger/ledger.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_ledger.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/groups/domain/groups_repository.dart';
+import 'package:fairshare/features/groups/domain/stats.dart';
 
 /// On-device groups. Same rules as the server: only settled members can be
 /// removed and only settled groups deleted.

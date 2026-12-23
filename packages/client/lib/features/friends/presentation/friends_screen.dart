@@ -2,15 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/widgets/pull_to_refresh.dart';
-import 'package:splitspends/core/widgets/layout.dart';
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/core/widgets/avatar.dart';
-import 'package:splitspends/core/widgets/balance_text.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/friends/presentation/add_friend_dialog.dart';
-import 'package:splitspends/features/friends/presentation/friend_detail_screen.dart';
-import 'package:splitspends/features/friends/presentation/providers.dart';
+import 'package:fairshare/core/widgets/pull_to_refresh.dart';
+import 'package:fairshare/core/widgets/layout.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/core/widgets/avatar.dart';
+import 'package:fairshare/core/widgets/balance_text.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/friends/presentation/add_friend_dialog.dart';
+import 'package:fairshare/features/friends/presentation/friend_detail_screen.dart';
+import 'package:fairshare/features/friends/presentation/providers.dart';
 
 /// Friends list; on wide screens also shows the selected friend.
 class FriendsScreen extends ConsumerWidget {

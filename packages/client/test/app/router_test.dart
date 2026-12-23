@@ -5,12 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/app/app.dart';
-import 'package:splitspends/app/router.dart';
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/core/auth/local_store.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/models/user.dart';
+import 'package:fairshare/app/app.dart';
+import 'package:fairshare/app/router.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/core/auth/local_store.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/models/user.dart';
 
 import '../helpers.dart';
 
@@ -47,11 +47,11 @@ void main() {
           memoryDatabase(),
           sessionProvider.overrideWith(() => _Session(loads)),
         ],
-        child: const SplitSpendsApp(),
+        child: const FairshareApp(),
       ),
     );
     final container = ProviderScope.containerOf(
-      tester.element(find.byType(SplitSpendsApp)),
+      tester.element(find.byType(FairshareApp)),
     );
     return container.read(routerProvider);
   }

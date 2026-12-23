@@ -1,12 +1,12 @@
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/sealed/sharing.dart';
-import 'package:splitspends/core/sealed/sync.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/local_ledger.dart';
-import 'package:splitspends/features/groups/data/local_groups_repository.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/sealed/sharing.dart';
+import 'package:fairshare/core/sealed/sync.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_ledger.dart';
+import 'package:fairshare/features/groups/data/local_groups_repository.dart';
 
 /// Encrypted groups: the on-device rules, plus who has the group's key.
 /// Everything works offline except deleting a group and removing someone who

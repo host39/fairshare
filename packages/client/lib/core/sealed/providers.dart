@@ -3,20 +3,20 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/ledger.dart';
-import 'package:splitspends/core/log.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/sealed/database.dart';
-import 'package:splitspends/core/sealed/keyring.dart';
-import 'package:splitspends/core/sealed/sharing.dart';
-import 'package:splitspends/core/sealed/sync.dart';
-import 'package:splitspends/core/sealed/vault.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/local_ledger.dart';
-import 'package:splitspends/core/sync/reachability.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/ledger.dart';
+import 'package:fairshare/core/log.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/sealed/database.dart';
+import 'package:fairshare/core/sealed/keyring.dart';
+import 'package:fairshare/core/sealed/sharing.dart';
+import 'package:fairshare/core/sealed/sync.dart';
+import 'package:fairshare/core/sealed/vault.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_ledger.dart';
+import 'package:fairshare/core/sync/reachability.dart';
 
 /// The API without a response cache. Encrypted records have their own
 /// on-device copy, and an old answer about keys looks like an attack.

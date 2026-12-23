@@ -1,6 +1,6 @@
-import 'package:splitspends/core/auth/local_store.dart';
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/core/models/user.dart';
+import 'package:fairshare/core/auth/local_store.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/core/models/user.dart';
 
 /// The accounts this device knows as encrypted. It remembers them after
 /// signing out, so no server can make it take one for a readable account.

@@ -3,13 +3,13 @@ import 'dart:typed_data';
 
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/sealed/sync.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/local_ledger.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/receipts/domain/receipt.dart';
-import 'package:splitspends/features/receipts/domain/receipts_repository.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/sealed/sync.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_ledger.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/receipts/domain/receipt.dart';
+import 'package:fairshare/features/receipts/domain/receipts_repository.dart';
 
 /// Receipts of an encrypted account. They wait on the device until the
 /// expense they belong to is sent, because its group decides the key.

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:splitspends/core/config/app_config.dart';
-import 'package:splitspends/core/money/money.dart';
+import 'package:fairshare/core/config/app_config.dart';
+import 'package:fairshare/core/money/money.dart';
 
 void main() {
   const usd = CurrencyInfo(

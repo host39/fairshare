@@ -1,11 +1,11 @@
 import 'package:uuid/uuid.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/paging/page_result.dart';
-import 'package:splitspends/core/sync/outbox.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/expenses/domain/expenses_repository.dart';
-import 'package:splitspends/features/expenses/domain/optimistic.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/paging/page_result.dart';
+import 'package:fairshare/core/sync/outbox.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/expenses/domain/expenses_repository.dart';
+import 'package:fairshare/features/expenses/domain/optimistic.dart';
 
 /// Connected mode: sends writes straight to the server, or queues them in
 /// the outbox when it cannot be reached (and while older writes wait, to

@@ -2,11 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/utils/dates.dart';
-import 'package:splitspends/core/widgets/avatar.dart';
-import 'package:splitspends/features/activity/domain/activity.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/utils/dates.dart';
+import 'package:fairshare/core/widgets/avatar.dart';
+import 'package:fairshare/features/activity/domain/activity.dart';
 
 IconData _kindIcon(String kind) {
   if (kind.startsWith('payment')) return Icons.payments_rounded;

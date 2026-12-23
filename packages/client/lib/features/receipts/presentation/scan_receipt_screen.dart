@@ -4,13 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/features/expenses/presentation/route_args.dart';
-import 'package:splitspends/core/widgets/back_home_button.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/receipts/data/providers.dart';
-import 'package:splitspends/features/receipts/presentation/upload_receipt.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/features/expenses/presentation/route_args.dart';
+import 'package:fairshare/core/widgets/back_home_button.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/receipts/data/providers.dart';
+import 'package:fairshare/features/receipts/presentation/upload_receipt.dart';
 
 enum _Step { pick, uploading, reading, failed }
 

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:splitspends/features/admin/data/providers.dart';
-import 'package:splitspends/features/admin/domain/admin.dart';
+import 'package:fairshare/features/admin/data/providers.dart';
+import 'package:fairshare/features/admin/domain/admin.dart';
 
 final signupSettingsProvider = FutureProvider.autoDispose<SignupSettings>(
   (ref) => ref.watch(adminRepositoryProvider).signup(),

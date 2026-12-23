@@ -1,4 +1,4 @@
-import 'package:splitspends/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
 
 /// Arguments for the expense editor (the route's `extra`).
 class ExpenseEditorArgs {

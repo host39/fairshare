@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:splitspends/core/ledger.dart';
-import 'package:splitspends/features/friends/data/providers.dart';
-import 'package:splitspends/features/friends/domain/friend.dart';
+import 'package:fairshare/core/ledger.dart';
+import 'package:fairshare/features/friends/data/providers.dart';
+import 'package:fairshare/features/friends/domain/friend.dart';
 
 final friendsProvider = FutureProvider<List<Friend>>((ref) {
   ref.watch(ledgerVersionProvider);

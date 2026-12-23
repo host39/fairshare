@@ -12,15 +12,15 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Split Spends uses the camera to photograph receipts so they can be split automatically.</string>
+	<string>Fairshare uses the camera to photograph receipts so they can be split automatically.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Split Spends lets you pick a receipt photo from your library to attach or scan it.</string>
+	<string>Fairshare lets you pick a receipt photo from your library to attach or scan it.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Split Spends</string>
+	<string>Fairshare</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -28,7 +28,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Split Spends</string>
+	<string>Fairshare</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

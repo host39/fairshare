@@ -5,19 +5,19 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sembast/sembast_memory.dart';
 
-import 'package:splitspends/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_db.dart';
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/sync/outbox.dart';
-import 'package:splitspends/features/expenses/data/offline_expenses_repository.dart';
-import 'package:splitspends/features/expenses/data/remote_expenses_repository.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/expenses/domain/expenses_repository.dart';
-import 'package:splitspends/features/groups/data/offline_groups_repository.dart';
-import 'package:splitspends/features/groups/data/remote_groups_repository.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/sync/outbox.dart';
+import 'package:fairshare/features/expenses/data/offline_expenses_repository.dart';
+import 'package:fairshare/features/expenses/data/remote_expenses_repository.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/expenses/domain/expenses_repository.dart';
+import 'package:fairshare/features/groups/data/offline_groups_repository.dart';
+import 'package:fairshare/features/groups/data/remote_groups_repository.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
 
 const _ada = (server: 'http://server.test', user: 'ada');
 

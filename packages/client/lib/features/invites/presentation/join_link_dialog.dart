@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/core/api/address.dart';
-import 'package:splitspends/features/invites/domain/invite.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/core/api/address.dart';
+import 'package:fairshare/features/invites/domain/invite.dart';
 
 /// Asks for a pasted invite link and opens it.
 Future<void> showJoinLinkDialog(BuildContext context) async {

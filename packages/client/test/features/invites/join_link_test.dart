@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/features/invites/domain/invite.dart';
-import 'package:splitspends/features/invites/presentation/join_state.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/features/invites/domain/invite.dart';
+import 'package:fairshare/features/invites/presentation/join_state.dart';
 
 const _token = 'k3V9xQ2mN8pL4rT7wY1zA6bC0dE5fG8hJ2kM4nP6qR8';
 
@@ -75,7 +75,7 @@ void main() {
       expect(JoinLink.parse('https://split.example.com/join/a b'), isNull);
       expect(JoinLink.parse('ftp://split.example.com/join/$_token'), isNull);
       expect(
-        JoinLink.parse('splitspends://split.example.com/join/$_token'),
+        JoinLink.parse('fairshare://split.example.com/join/$_token'),
         isNull,
       );
     });

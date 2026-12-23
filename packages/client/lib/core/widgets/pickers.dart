@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/config/app_config.dart';
-import 'package:splitspends/core/config/config_provider.dart';
+import 'package:fairshare/core/config/app_config.dart';
+import 'package:fairshare/core/config/config_provider.dart';
 
 /// Searchable currency picker sheet. Returns the chosen code.
 Future<String?> pickCurrency(BuildContext context, {String? selected}) {

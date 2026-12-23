@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/widgets/pull_to_refresh.dart';
-import 'package:splitspends/core/utils/dates.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/activity/presentation/activity_tile.dart';
-import 'package:splitspends/features/activity/presentation/providers.dart';
+import 'package:fairshare/core/widgets/pull_to_refresh.dart';
+import 'package:fairshare/core/utils/dates.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/activity/presentation/activity_tile.dart';
+import 'package:fairshare/features/activity/presentation/providers.dart';
 
 class ActivityScreen extends ConsumerWidget {
   const ActivityScreen({super.key});

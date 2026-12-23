@@ -1,5 +1,5 @@
-import 'package:splitspends/core/config/app_config.dart';
-import 'package:splitspends/core/models/json.dart';
+import 'package:fairshare/core/config/app_config.dart';
+import 'package:fairshare/core/models/json.dart';
 
 /// Body for creating or changing a custom category. Null fields stay
 /// unchanged.

@@ -1,6 +1,6 @@
-import 'package:splitspends_ledger/split.dart' show paymentCategory;
+import 'package:fairshare_ledger/split.dart' show paymentCategory;
 
-import 'package:splitspends/core/config/app_config.dart';
+import 'package:fairshare/core/config/app_config.dart';
 
 /// Icons a custom category may use, by Material Symbols name: the icons of
 /// the built-in categories plus a few general ones. Same list and order as

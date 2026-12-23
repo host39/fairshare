@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/receipts/domain/receipt.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/receipts/domain/receipt.dart';
 
 /// Receipt images and AI helpers (AI needs a server that enables it).
 abstract interface class ReceiptsRepository {

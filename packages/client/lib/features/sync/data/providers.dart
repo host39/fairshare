@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/mode.dart';
-import 'package:splitspends/features/sync/data/backup_service.dart';
-import 'package:splitspends/features/sync/data/import_service.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/mode.dart';
+import 'package:fairshare/features/sync/data/backup_service.dart';
+import 'package:fairshare/features/sync/data/import_service.dart';
 
 /// Uploads on-device data to an account.
 final importServiceProvider = Provider<ImportService>(

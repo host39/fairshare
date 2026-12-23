@@ -5,14 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/features/invites/data/providers.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/invites/domain/invite.dart';
-import 'package:splitspends/features/invites/presentation/join_screen.dart';
-import 'package:splitspends/features/invites/presentation/providers.dart';
+import 'package:fairshare/features/invites/data/providers.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/invites/domain/invite.dart';
+import 'package:fairshare/features/invites/presentation/join_screen.dart';
+import 'package:fairshare/features/invites/presentation/providers.dart';
 
 const _token = 'k3V9xQ2mN8pL4rT7wY1zA6bC0dE5fG8hJ2kM4nP6qR8';
 const _server = 'https://split.example.com';
@@ -193,7 +193,7 @@ void main() {
     );
     expect(find.byKey(const Key('join-accept')), findsNothing);
     expect(find.textContaining('signed in to other.example.com'), findsOne);
-    expect(find.text('Open Split Spends'), findsOneWidget);
+    expect(find.text('Open Fairshare'), findsOneWidget);
     expect(other.invites.accepts, isEmpty);
   });
 

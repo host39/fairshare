@@ -2,13 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/features/groups/data/providers.dart';
-import 'package:splitspends/core/config/config_provider.dart';
-import 'package:splitspends/core/config/local_config.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/groups/domain/groups_repository.dart';
-import 'package:splitspends/features/groups/domain/stats.dart';
-import 'package:splitspends/features/groups/presentation/detail/stats_tab.dart';
+import 'package:fairshare/features/groups/data/providers.dart';
+import 'package:fairshare/core/config/config_provider.dart';
+import 'package:fairshare/core/config/local_config.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/groups/domain/groups_repository.dart';
+import 'package:fairshare/features/groups/domain/stats.dart';
+import 'package:fairshare/features/groups/presentation/detail/stats_tab.dart';
 
 /// Records the currency of every stats request.
 class _StatsRepo extends Fake implements GroupsRepository {

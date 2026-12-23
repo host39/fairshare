@@ -4,8 +4,8 @@ import 'dart:async';
 // then connecting to a server and uploading what was created offline.
 //
 //   flutter test integration_test -d <device> \
-//     --dart-define=SPLITSPENDS_TEST_SERVER=http://10.0.2.2:3000 \
-//     --dart-define=SPLITSPENDS_TEST_MAIL=http://10.0.2.2:8025
+//     --dart-define=FAIRSHARE_TEST_SERVER=http://10.0.2.2:3000 \
+//     --dart-define=FAIRSHARE_TEST_MAIL=http://10.0.2.2:8025
 //
 // Without the defines only the on-device part runs. The mail URL is the
 // Mailpit of docker-compose.yml, where the test reads the sign-in code.
@@ -17,20 +17,20 @@ import 'package:http/http.dart' as http;
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/app/app.dart';
-import 'package:splitspends/features/groups/data/providers.dart';
-import 'package:splitspends/app/router.dart';
-import 'package:splitspends/core/auth/local_store.dart';
-import 'package:splitspends/core/sealed/keyring.dart';
-import 'package:splitspends/core/widgets/amount_field.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/main.dart' as client;
-import 'package:splitspends_vault/vault.dart';
+import 'package:fairshare/app/app.dart';
+import 'package:fairshare/features/groups/data/providers.dart';
+import 'package:fairshare/app/router.dart';
+import 'package:fairshare/core/auth/local_store.dart';
+import 'package:fairshare/core/sealed/keyring.dart';
+import 'package:fairshare/core/widgets/amount_field.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/main.dart' as client;
+import 'package:fairshare_vault/vault.dart';
 
-const server = String.fromEnvironment('SPLITSPENDS_TEST_SERVER');
-const mail = String.fromEnvironment('SPLITSPENDS_TEST_MAIL');
+const server = String.fromEnvironment('FAIRSHARE_TEST_SERVER');
+const mail = String.fromEnvironment('FAIRSHARE_TEST_MAIL');
 const email = String.fromEnvironment(
-  'SPLITSPENDS_TEST_EMAIL',
+  'FAIRSHARE_TEST_EMAIL',
   defaultValue: 'device-test@example.com',
 );
 
@@ -132,7 +132,7 @@ void main() {
       await waitFor(tester, find.text('Total balance'));
 
       final container = ProviderScope.containerOf(
-        tester.element(find.byType(SplitSpendsApp)),
+        tester.element(find.byType(FairshareApp)),
       );
       final group = await container
           .read(groupsRepositoryProvider)

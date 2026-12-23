@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:splitspends/features/activity/domain/activity.dart';
-import 'package:splitspends/features/activity/presentation/activity_tile.dart';
+import 'package:fairshare/features/activity/domain/activity.dart';
+import 'package:fairshare/features/activity/presentation/activity_tile.dart';
 
 Activity _activity(String actorId, String name, String summary) =>
     Activity.fromJson({

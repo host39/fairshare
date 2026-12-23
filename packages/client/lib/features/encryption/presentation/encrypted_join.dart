@@ -2,16 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/core/sealed/providers.dart';
-import 'package:splitspends/features/auth/presentation/auth_layout.dart';
-import 'package:splitspends/features/encryption/data/providers.dart';
-import 'package:splitspends/features/encryption/presentation/own_code.dart';
-import 'package:splitspends/features/encryption/presentation/secret_field.dart';
-import 'package:splitspends/features/invites/presentation/join_state.dart';
-import 'package:splitspends/features/invites/presentation/providers.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/core/sealed/providers.dart';
+import 'package:fairshare/features/auth/presentation/auth_layout.dart';
+import 'package:fairshare/features/encryption/data/providers.dart';
+import 'package:fairshare/features/encryption/presentation/own_code.dart';
+import 'package:fairshare/features/encryption/presentation/secret_field.dart';
+import 'package:fairshare/features/invites/presentation/join_state.dart';
+import 'package:fairshare/features/invites/presentation/providers.dart';
 
 /// Opens the invite link of an encrypted group. The server does not know the
 /// group's name, so there is nothing to preview.
@@ -109,11 +109,11 @@ class _EncryptedJoinState extends ConsumerState<EncryptedJoin> {
             'Sign out first to join with an account on $host.',
         OutlinedButton(
           onPressed: () => context.go(Routes.home),
-          child: const Text('Open Split Spends'),
+          child: const Text('Open Fairshare'),
         ),
       ),
       JoinState.onDevice => (
-        'Invite links need a Split Spends server, and you use Split Spends on '
+        'Invite links need a Fairshare server, and you use Fairshare on '
             'this device only.',
         FilledButton(
           key: const Key('join-connect'),

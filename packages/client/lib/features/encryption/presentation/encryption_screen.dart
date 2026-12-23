@@ -1,17 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/sealed/providers.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/encryption/data/encryption_switch.dart';
-import 'package:splitspends/features/encryption/data/providers.dart';
-import 'package:splitspends/features/encryption/presentation/own_code.dart';
-import 'package:splitspends/features/encryption/presentation/secret_field.dart';
-import 'package:splitspends/features/encryption/presentation/sign_in_again.dart';
-import 'package:splitspends/features/encryption/presentation/turn_on_screen.dart';
-import 'package:splitspends/features/encryption/presentation/unlock_screen.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/sealed/providers.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/encryption/data/encryption_switch.dart';
+import 'package:fairshare/features/encryption/data/providers.dart';
+import 'package:fairshare/features/encryption/presentation/own_code.dart';
+import 'package:fairshare/features/encryption/presentation/secret_field.dart';
+import 'package:fairshare/features/encryption/presentation/sign_in_again.dart';
+import 'package:fairshare/features/encryption/presentation/turn_on_screen.dart';
+import 'package:fairshare/features/encryption/presentation/unlock_screen.dart';
 
 /// End-to-end encryption of the account: what it means, turning it on and
 /// off, and its keys.

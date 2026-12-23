@@ -11,11 +11,11 @@ import 'package:unifiedpush_platform_interface/data/push_endpoint.dart';
 import 'package:unifiedpush_platform_interface/unifiedpush_platform_interface.dart'
     as up;
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/auth/local_store.dart';
-import 'package:splitspends/features/push/data/remote_push_repository.dart';
-import 'package:splitspends/features/push/domain/push_device.dart';
-import 'package:splitspends/features/push/platform/push_platform.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/auth/local_store.dart';
+import 'package:fairshare/features/push/data/remote_push_repository.dart';
+import 'package:fairshare/features/push/domain/push_device.dart';
+import 'package:fairshare/features/push/platform/push_platform.dart';
 
 PushPlatform devicePushPlatform() {
   if (Platform.isAndroid) return UnifiedPushDevice();
@@ -83,9 +83,9 @@ class UnavailablePushPlatform implements PushPlatform {
 class UnifiedPushDevice implements PushPlatform {
   UnifiedPushDevice();
 
-  static const _instance = 'splitspends';
+  static const _instance = 'fairshare';
   static const _savedKey = 'push.unifiedpush.subscription';
-  static const _channel = MethodChannel('dev.splitspends.app/push');
+  static const _channel = MethodChannel('dev.fairshare.app/push');
 
   static Completer<PushKeys>? _pending;
   static void Function(PushKeys keys)? _onChange;
@@ -142,10 +142,10 @@ class UnifiedPushDevice implements PushPlatform {
         FailedReason.actionRequired =>
           'The distributor needs your attention. Open it, then try again.',
         FailedReason.vapidRequired =>
-          'The distributor needs a server key. Update Split Spends and try '
+          'The distributor needs a server key. Update Fairshare and try '
               'again.',
         FailedReason.internalError =>
-          'The distributor could not register Split Spends. Try again.',
+          'The distributor could not register Fairshare. Try again.',
       });
 
   static void _fail(String message) {
@@ -177,7 +177,7 @@ class UnifiedPushDevice implements PushPlatform {
     final ids = await _plugin.getDistributors(const []);
     return [
       for (final id in ids)
-        if (id != 'dev.splitspends.app') Distributor(id),
+        if (id != 'dev.fairshare.app') Distributor(id),
     ];
   }
 
@@ -205,7 +205,7 @@ class UnifiedPushDevice implements PushPlatform {
     final allowed = await _channel.invokeMethod<bool>('requestPermission');
     if (allowed != true) {
       throw const PushError(
-        'Notifications are turned off for Split Spends. Allow them in '
+        'Notifications are turned off for Fairshare. Allow them in '
         'Android settings and try again.',
       );
     }

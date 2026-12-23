@@ -1,6 +1,6 @@
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/config/app_config.dart';
-import 'package:splitspends/features/categories/domain/categories_repository.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/config/app_config.dart';
+import 'package:fairshare/features/categories/domain/categories_repository.dart';
 
 /// HTTP implementation used in connected mode.
 class RemoteCategoriesRepository implements CategoriesRepository {

@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/features/receipts/domain/receipts_repository.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/receipts/domain/receipt.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/features/receipts/domain/receipts_repository.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/receipts/domain/receipt.dart';
 
 /// HTTP implementation used in connected mode.
 class RemoteReceiptsRepository implements ReceiptsRepository {

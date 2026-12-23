@@ -1,10 +1,10 @@
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/core/models/balance.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/local_ledger.dart';
-import 'package:splitspends/features/account/domain/account_repository.dart';
+import 'package:fairshare/core/models/balance.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_ledger.dart';
+import 'package:fairshare/features/account/domain/account_repository.dart';
 
 /// The on-device profile.
 class LocalAccountRepository implements AccountRepository {

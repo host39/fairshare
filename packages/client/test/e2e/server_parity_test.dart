@@ -10,34 +10,34 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:sembast/sembast_memory.dart';
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/models/balance.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/local_ledger.dart';
-import 'package:splitspends/core/sync/outbox.dart';
-import 'package:splitspends/features/account/data/local_account_repository.dart';
-import 'package:splitspends/features/auth/data/remote_auth_repository.dart';
-import 'package:splitspends/features/auth/domain/auth_repository.dart';
-import 'package:splitspends/features/categories/data/local_categories_repository.dart';
-import 'package:splitspends/features/categories/data/remote_categories_repository.dart';
-import 'package:splitspends/features/categories/domain/categories_repository.dart';
-import 'package:splitspends/features/expenses/data/local_expenses_repository.dart';
-import 'package:splitspends/features/expenses/data/offline_expenses_repository.dart';
-import 'package:splitspends/features/expenses/data/remote_expenses_repository.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/groups/data/local_groups_repository.dart';
-import 'package:splitspends/features/groups/data/remote_groups_repository.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/sync/data/import_service.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/models/balance.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_ledger.dart';
+import 'package:fairshare/core/sync/outbox.dart';
+import 'package:fairshare/features/account/data/local_account_repository.dart';
+import 'package:fairshare/features/auth/data/remote_auth_repository.dart';
+import 'package:fairshare/features/auth/domain/auth_repository.dart';
+import 'package:fairshare/features/categories/data/local_categories_repository.dart';
+import 'package:fairshare/features/categories/data/remote_categories_repository.dart';
+import 'package:fairshare/features/categories/domain/categories_repository.dart';
+import 'package:fairshare/features/expenses/data/local_expenses_repository.dart';
+import 'package:fairshare/features/expenses/data/offline_expenses_repository.dart';
+import 'package:fairshare/features/expenses/data/remote_expenses_repository.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/groups/data/local_groups_repository.dart';
+import 'package:fairshare/features/groups/data/remote_groups_repository.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/sync/data/import_service.dart';
 
 import 'mailbox.dart';
 
 Object? _snacks;
 
 void main() {
-  final url = Platform.environment['SPLITSPENDS_E2E_URL'];
-  final smtp = Platform.environment['SPLITSPENDS_E2E_SMTP'];
+  final url = Platform.environment['FAIRSHARE_E2E_URL'];
+  final smtp = Platform.environment['FAIRSHARE_E2E_SMTP'];
   final skip = url == null || smtp == null
       ? 'Run it with scripts/ci/app-e2e.sh'
       : null;

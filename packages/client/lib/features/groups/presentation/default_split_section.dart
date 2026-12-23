@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/ledger.dart';
-import 'package:splitspends/features/groups/data/providers.dart';
-import 'package:splitspends/core/auth/session.dart';
-import 'package:splitspends/core/widgets/avatar.dart';
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/expenses/domain/expense.dart';
-import 'package:splitspends/features/expenses/presentation/editor/split_section.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
-import 'package:splitspends/features/groups/presentation/default_split_form.dart';
+import 'package:fairshare/core/ledger.dart';
+import 'package:fairshare/features/groups/data/providers.dart';
+import 'package:fairshare/core/auth/session.dart';
+import 'package:fairshare/core/widgets/avatar.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/expenses/domain/expense.dart';
+import 'package:fairshare/features/expenses/presentation/editor/split_section.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
+import 'package:fairshare/features/groups/presentation/default_split_form.dart';
 
 /// Group settings → "Default split": the method and per-member values new
 /// expenses in this group start with, validated live.

@@ -1,6 +1,6 @@
-import 'package:splitspends/core/models/balance.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/features/account/domain/api_token.dart';
+import 'package:fairshare/core/models/balance.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/features/account/domain/api_token.dart';
 
 /// Your profile and preferences.
 abstract interface class AccountRepository {

@@ -4,16 +4,16 @@ import 'package:http/http.dart' as http;
 import 'package:sembast/sembast.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/auth/local_store.dart';
-import 'package:splitspends/core/auth/sealed_accounts.dart';
-import 'package:splitspends/core/models/user.dart';
-import 'package:splitspends/core/storage/local_db.dart';
-import 'package:splitspends/core/storage/local_ledger.dart';
-import 'package:splitspends/core/storage/response_cache.dart';
-import 'package:splitspends/core/sync/outbox.dart';
-import 'package:splitspends/core/sync/reachability.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/local_store.dart';
+import 'package:fairshare/core/auth/sealed_accounts.dart';
+import 'package:fairshare/core/models/user.dart';
+import 'package:fairshare/core/storage/local_db.dart';
+import 'package:fairshare/core/storage/local_ledger.dart';
+import 'package:fairshare/core/storage/response_cache.dart';
+import 'package:fairshare/core/sync/outbox.dart';
+import 'package:fairshare/core/sync/reachability.dart';
 
 /// How the app stores data.
 enum AppMode {
@@ -23,7 +23,7 @@ enum AppMode {
   /// No account; data stays on this device.
   local,
 
-  /// Signed in to a SplitSpends server (sync, sharing, emails).
+  /// Signed in to a Fairshare server (sync, sharing, emails).
   connected,
 
   /// Signed in to an account with end-to-end encryption. Never stored: the
@@ -88,9 +88,9 @@ final httpClientProvider = Provider<http.Client>((ref) => http.Client());
 /// The default server: the page origin on web (the backend serves the app),
 /// nothing on mobile.
 String defaultServerUrl() {
-  // `--dart-define=SPLITSPENDS_URL=http://localhost:3000` points a dev build
+  // `--dart-define=FAIRSHARE_URL=http://localhost:3000` points a dev build
   // at a separately running API (see `make web`).
-  const configured = String.fromEnvironment('SPLITSPENDS_URL');
+  const configured = String.fromEnvironment('FAIRSHARE_URL');
   if (configured.isNotEmpty) return configured;
   return kIsWeb ? Uri.base.origin : '';
 }

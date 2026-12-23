@@ -1,11 +1,11 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/core/theme/theme.dart';
-import 'package:splitspends/core/widgets/avatar.dart';
-import 'package:splitspends/core/widgets/balance_text.dart';
-import 'package:splitspends/features/groups/domain/group.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/core/theme/theme.dart';
+import 'package:fairshare/core/widgets/avatar.dart';
+import 'package:fairshare/core/widgets/balance_text.dart';
+import 'package:fairshare/features/groups/domain/group.dart';
 
 /// Emoji badge on the group's color.
 class GroupBadge extends StatelessWidget {

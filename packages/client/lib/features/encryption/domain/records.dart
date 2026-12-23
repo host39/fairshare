@@ -1,4 +1,4 @@
-import 'package:splitspends/core/models/json.dart';
+import 'package:fairshare/core/models/json.dart';
 
 /// Everything an account can read on the server, as the API answers it.
 class Readable {

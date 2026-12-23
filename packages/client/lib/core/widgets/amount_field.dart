@@ -2,8 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/config/config_provider.dart';
-import 'package:splitspends/core/money/money.dart';
+import 'package:fairshare/core/config/config_provider.dart';
+import 'package:fairshare/core/money/money.dart';
 
 /// Text field for money that reports minor units.
 ///

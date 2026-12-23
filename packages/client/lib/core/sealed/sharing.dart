@@ -1,11 +1,11 @@
 import 'package:sembast/sembast.dart';
 
-import 'package:splitspends/core/api/api_client.dart';
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/sealed/keyring.dart';
-import 'package:splitspends/core/sealed/records.dart';
-import 'package:splitspends/core/sealed/vault_error.dart';
-import 'package:splitspends/core/storage/local_db.dart';
+import 'package:fairshare/core/api/api_client.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/sealed/keyring.dart';
+import 'package:fairshare/core/sealed/records.dart';
+import 'package:fairshare/core/sealed/vault_error.dart';
+import 'package:fairshare/core/storage/local_db.dart';
 
 /// Someone's public key as the server gave it, and its code for the two
 /// people to compare.

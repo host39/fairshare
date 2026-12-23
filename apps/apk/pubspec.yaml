@@ -1,5 +1,5 @@
-name: splitspends_apk
-description: SplitSpends for Android. A thin shell around packages/client.
+name: fairshare_apk
+description: Fairshare for Android. A thin shell around packages/client.
 publish_to: none
 resolution: workspace
 version: 1.0.0+1
@@ -10,7 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  splitspends:
+  fairshare:
     path: ../../packages/client
 
 dev_dependencies:
@@ -18,7 +18,7 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
-  splitspends_vault:
+  fairshare_vault:
     path: ../../packages/vault
   http: ^1.7.0
   flutter_riverpod: ^3.5.0

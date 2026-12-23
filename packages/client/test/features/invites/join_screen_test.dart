@@ -7,10 +7,10 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/app/app.dart';
-import 'package:splitspends/app/router.dart';
-import 'package:splitspends/core/auth/local_store.dart';
-import 'package:splitspends/core/auth/session.dart';
+import 'package:fairshare/app/app.dart';
+import 'package:fairshare/app/router.dart';
+import 'package:fairshare/core/auth/local_store.dart';
+import 'package:fairshare/core/auth/session.dart';
 
 import '../../helpers.dart';
 
@@ -54,12 +54,12 @@ Future<List<String>> _open(
         httpClientProvider.overrideWithValue(api),
         ...overrides,
       ],
-      child: const SplitSpendsApp(),
+      child: const FairshareApp(),
     ),
   );
   await settle(tester);
   final container = ProviderScope.containerOf(
-    tester.element(find.byType(SplitSpendsApp)),
+    tester.element(find.byType(FairshareApp)),
   );
   container
       .read(routerProvider)

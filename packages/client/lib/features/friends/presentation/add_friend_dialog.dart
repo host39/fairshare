@@ -2,11 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/ledger.dart';
-import 'package:splitspends/features/friends/data/providers.dart';
-import 'package:splitspends/core/routes.dart';
-import 'package:splitspends/core/widgets/person_dialog.dart';
-import 'package:splitspends/core/widgets/states.dart';
+import 'package:fairshare/core/ledger.dart';
+import 'package:fairshare/features/friends/data/providers.dart';
+import 'package:fairshare/core/routes.dart';
+import 'package:fairshare/core/widgets/person_dialog.dart';
+import 'package:fairshare/core/widgets/states.dart';
 
 /// Asks for a name and/or email and adds the friend.
 Future<void> showAddFriendDialog(BuildContext context) async {

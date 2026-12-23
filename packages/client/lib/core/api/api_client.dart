@@ -5,16 +5,16 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
-import 'package:splitspends/core/api/api_error.dart';
-import 'package:splitspends/core/api/transport.dart';
-import 'package:splitspends/core/log.dart';
-import 'package:splitspends/core/models/json.dart';
-import 'package:splitspends/core/paging/page_result.dart';
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/api/transport.dart';
+import 'package:fairshare/core/log.dart';
+import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/core/paging/page_result.dart';
 
-export 'package:splitspends/core/models/json.dart';
-export 'package:splitspends/core/paging/page_result.dart';
+export 'package:fairshare/core/models/json.dart';
+export 'package:fairshare/core/paging/page_result.dart';
 
-/// Thin HTTP client for the SplitSpends API.
+/// Thin HTTP client for the Fairshare API.
 ///
 /// Handles the bearer token, the `{ data }` / `{ items, total }` envelopes and
 /// the error envelope. Feature repositories build on top of it.

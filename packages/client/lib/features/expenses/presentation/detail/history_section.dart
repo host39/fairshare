@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:splitspends/core/widgets/states.dart';
-import 'package:splitspends/features/activity/presentation/activity_tile.dart';
-import 'package:splitspends/features/expenses/presentation/providers.dart';
+import 'package:fairshare/core/widgets/states.dart';
+import 'package:fairshare/features/activity/presentation/activity_tile.dart';
+import 'package:fairshare/features/expenses/presentation/providers.dart';
 
 /// Who created, edited, deleted or commented on this expense.
 class HistorySection extends ConsumerWidget {

@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:splitspends/core/mode.dart';
-import 'package:splitspends/features/categories/data/local_categories_repository.dart';
-import 'package:splitspends/features/categories/data/remote_categories_repository.dart';
-import 'package:splitspends/features/categories/domain/categories_repository.dart';
+import 'package:fairshare/core/mode.dart';
+import 'package:fairshare/features/categories/data/local_categories_repository.dart';
+import 'package:fairshare/features/categories/data/remote_categories_repository.dart';
+import 'package:fairshare/features/categories/domain/categories_repository.dart';
 
 final categoriesRepositoryProvider = Provider<CategoriesRepository>(
   (ref) => byMode(

@@ -1,6 +1,6 @@
-import 'package:splitspends_ledger/ledger.dart';
+import 'package:fairshare_ledger/ledger.dart';
 
-import 'package:splitspends/core/models/json.dart';
+import 'package:fairshare/core/models/json.dart';
 
 /// What will be uploaded, for the confirmation screen.
 class ImportSummary {
