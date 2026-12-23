@@ -69,18 +69,21 @@ class ExpenseTile extends ConsumerWidget {
           children: [
             SizedBox(
               width: 34,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    DateFormat.MMM().format(day).toUpperCase(),
-                    style: theme.textTheme.labelSmall?.copyWith(color: muted),
-                  ),
-                  Text(
-                    '${day.day}',
-                    style: theme.textTheme.titleMedium?.copyWith(height: 1.1),
-                  ),
-                ],
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      DateFormat.MMM().format(day).toUpperCase(),
+                      style: theme.textTheme.labelSmall?.copyWith(color: muted),
+                    ),
+                    Text(
+                      '${day.day}',
+                      style: theme.textTheme.titleMedium?.copyWith(height: 1.1),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(width: 8),
@@ -107,25 +110,29 @@ class ExpenseTile extends ConsumerWidget {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(color: muted),
         ),
-        trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              label,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: colors.forAmount(mine),
-              ),
-            ),
-            if (mine != 0)
+        trailing: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerRight,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
               Text(
-                Money.format(mine, info, absolute: true),
-                style: theme.textTheme.titleSmall?.copyWith(
+                label,
+                style: theme.textTheme.labelSmall?.copyWith(
                   color: colors.forAmount(mine),
-                  fontWeight: FontWeight.w700,
                 ),
               ),
-          ],
+              if (mine != 0)
+                Text(
+                  Money.format(mine, info, absolute: true),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: colors.forAmount(mine),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

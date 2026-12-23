@@ -37,7 +37,7 @@ An audit of the Go server in November 2026 left a list of open choices ([#40](ht
 | HEIC receipts | Stored and shown, not read by AI. Converting them is work for the app |
 | Restart of unhealthy containers | No watcher ([ADR-010](010-hosting.md)) |
 | CDN in front | Up to whoever adds one ([ADR-010](010-hosting.md)) |
-| Content security policy | The server sends one with the web app it serves: scripts only from the server itself, connections to any HTTPS server because people type in their own server's address, and to HTTP only when `BASE_URL` is HTTP. Someone who serves the web app elsewhere sets their own |
+| Content security policy | The server sends one with the web app it serves: scripts only from the server itself, connections to any HTTPS server because people type in their own server's address, and to HTTP only when `BASE_URL` is HTTP. `blob:` connections let the app read a chosen picture. Someone who serves the web app elsewhere sets their own |
 
 ### Client
 

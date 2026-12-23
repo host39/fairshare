@@ -63,36 +63,44 @@ class BalanceText extends ConsumerWidget {
         style: theme.bodySmall?.copyWith(color: colors.settled),
       );
     }
-    return Column(
-      crossAxisAlignment: align,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final b in nonZero)
-          Column(
-            crossAxisAlignment: align,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (!dense)
+    // List rows have a fixed height, which large text or several currencies
+    // would exceed.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: align == CrossAxisAlignment.end
+          ? Alignment.centerRight
+          : Alignment.centerLeft,
+      child: Column(
+        crossAxisAlignment: align,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final b in nonZero)
+            Column(
+              crossAxisAlignment: align,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!dense)
+                  Text(
+                    b.amount > 0 ? owedLabel : oweLabel,
+                    style: theme.labelSmall?.copyWith(
+                      color: colors.forAmount(b.amount),
+                    ),
+                  ),
                 Text(
-                  b.amount > 0 ? owedLabel : oweLabel,
-                  style: theme.labelSmall?.copyWith(
+                  Money.format(
+                    b.amount,
+                    config.currency(b.currency),
+                    absolute: true,
+                  ),
+                  style: theme.titleSmall?.copyWith(
                     color: colors.forAmount(b.amount),
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-              Text(
-                Money.format(
-                  b.amount,
-                  config.currency(b.currency),
-                  absolute: true,
-                ),
-                style: theme.titleSmall?.copyWith(
-                  color: colors.forAmount(b.amount),
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-      ],
+              ],
+            ),
+        ],
+      ),
     );
   }
 }

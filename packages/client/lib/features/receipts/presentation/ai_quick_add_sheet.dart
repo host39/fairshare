@@ -77,7 +77,7 @@ class _AiQuickAddSheetState extends ConsumerState<_AiQuickAddSheet> {
   Widget build(BuildContext context) {
     final groups = ref.watch(groupsProvider).value ?? const <Group>[];
     final text = Theme.of(context).textTheme;
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.only(
         left: 24,
         right: 24,
@@ -94,7 +94,9 @@ class _AiQuickAddSheetState extends ConsumerState<_AiQuickAddSheet> {
                 color: Theme.of(context).colorScheme.primary,
               ),
               const SizedBox(width: 8),
-              Text('Describe the expense', style: text.titleLarge),
+              Expanded(
+                child: Text('Describe the expense', style: text.titleLarge),
+              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -112,12 +114,19 @@ class _AiQuickAddSheetState extends ConsumerState<_AiQuickAddSheet> {
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String?>(
-            initialValue: _groupId,
+            // The field keeps its first value, so it starts over once the
+            // groups are there.
+            key: ValueKey(groups.isEmpty),
+            isExpanded: true,
+            initialValue: groups.any((g) => g.id == _groupId) ? _groupId : null,
             decoration: const InputDecoration(labelText: 'Group'),
             items: [
               const DropdownMenuItem(value: null, child: Text('No group')),
               for (final g in groups)
-                DropdownMenuItem(value: g.id, child: Text(g.name)),
+                DropdownMenuItem(
+                  value: g.id,
+                  child: Text(g.name, overflow: TextOverflow.ellipsis),
+                ),
             ],
             onChanged: (v) => setState(() => _groupId = v),
           ),

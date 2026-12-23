@@ -56,6 +56,12 @@ async fn serves_the_web_app_next_to_the_api(pool: PgPool) -> TestResult {
             "{path}"
         );
         assert!(!policy.contains(" http:"), "{policy}");
+        // The app reads a chosen picture or backup through a blob address.
+        assert_eq!(
+            policy.contains("connect-src 'self' blob:"),
+            status == 200,
+            "{policy}"
+        );
     }
     let written = server.at(Method::POST, "/groups", "", Value::Null).await;
     assert_eq!(written.status, 404);
