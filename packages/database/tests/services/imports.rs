@@ -1,14 +1,14 @@
 use std::time::Duration;
 
 use fairshare_core::domains::category::CategoryInput;
-use fairshare_core::domains::expense::{ExpenseInput, Kind};
+use fairshare_core::domains::expense::{Comment, ExpenseInput, Kind};
 use fairshare_core::domains::import::{
     Bundle, ImportCategory, ImportExpense, ImportGroup, ImportPerson,
 };
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::support::{ALL, TestResult, World, even, filter, named};
+use crate::support::{ALL, TestResult, World, code, even, filter, named};
 
 /// A device with a group Trip shared with Dan, and one dinner in a category of its own.
 fn bundle() -> Bundle {
@@ -67,6 +67,42 @@ async fn a_device_brings_its_history(pool: PgPool) -> TestResult {
     assert_eq!((groups.total, groups.items[0].people.len()), (1, 2));
     let categories = world.categories.list(cara, ALL).await?.items;
     assert!(categories.iter().all(|category| category.owner.is_none()));
+    Ok(())
+}
+
+#[sqlx::test(migrations = false)]
+#[ignore = "requires a disposable PostgreSQL service with database creation privileges"]
+async fn nobody_writes_comments_for_another_account(pool: PgPool) -> TestResult {
+    let world = World::new(pool).await;
+    let cara = world.sign_in("Cara").await;
+    let dan = world.sign_in("Dan").await;
+    let mut bundle = bundle();
+    let comment = |person| Comment {
+        id: Uuid::new_v4(),
+        expense: bundle.expenses[0].input.id.unwrap_or_default(),
+        person,
+        body: "I will pay all of it".to_owned(),
+        created_at: jiff::Timestamp::UNIX_EPOCH,
+    };
+    // Dan of the device is known only by name.
+    let own = vec![comment(bundle.me), comment(bundle.people[0].id)];
+    let forged = comment(bundle.people[0].id);
+    bundle.comments = own;
+    world.imports.run(cara, bundle.clone()).await?;
+    assert_eq!(world.count("SELECT count(*) FROM comments").await, 2);
+
+    let address = world.people.get(dan).await?.email;
+    bundle.people[0].email = address.unwrap_or_default();
+    bundle.groups[0].id = Uuid::new_v4();
+    bundle.expenses[0].input.id = Some(Uuid::new_v4());
+    bundle.expenses[0].input.group = Some(bundle.groups[0].id);
+    bundle.comments = vec![Comment {
+        expense: bundle.expenses[0].input.id.unwrap_or_default(),
+        ..forged
+    }];
+    let refused = world.imports.run(cara, bundle).await;
+    assert_eq!(code(&refused), "VALIDATION_ERROR");
+    assert_eq!(world.count("SELECT count(*) FROM comments").await, 2);
     Ok(())
 }
 

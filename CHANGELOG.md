@@ -21,6 +21,7 @@ Notable changes for people who use or run Fairshare. The format follows [Keep a 
 
 ### Security
 
+- An import can no longer add a comment in the name of another person with an account.
 - Encrypted accounts hold against a server that names another account, sends old copies of records, lets a removed member write, or was restored from a backup ([details](docs/encryption.md#a-server-that-lies)).
 
 ### Changed
