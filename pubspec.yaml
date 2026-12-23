@@ -10,7 +10,6 @@ workspace:
   - packages/vault
   - packages/client
   - apps/apk
-  - apps/ios
   - apps/web
 
 dev_dependencies:

@@ -29,7 +29,7 @@ classify() (
       packages/*/Cargo.toml|apps/api/src/bin/*|packages/database/migrations/*|packages/database/build.rs)
         rust=true image=true ;;
       .flutter-version|pubspec.yaml|pubspec.lock|scripts/build-vault.sh) app=true image=true ;;
-      apps/apk/*|apps/ios/*|apps/web/*|packages/client/*|packages/ledger/*|analysis_options.yaml) app=true ;;
+      apps/apk/*|apps/web/*|packages/client/*|packages/ledger/*|analysis_options.yaml) app=true ;;
       apps/api/*|apps/mcp/*|packages/contracts/*|packages/core/*|packages/database/*|\
       packages/logger/*|packages/mcp/*|packages/middleware/*|packages/notifications/*|\
       packages/providers/*|packages/storage/*|rustfmt.toml)

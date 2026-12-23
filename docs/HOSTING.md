@@ -73,7 +73,6 @@ Push needs no setup and no Google or Apple account:
 
 - **Web app:** open Account and tap **Enable push notifications**, then allow notifications when the browser asks. The app must be served over HTTPS (or `localhost`). On iPhone and iPad, add the web app to the Home Screen first and enable push from there.
 - **Android app:** install a UnifiedPush distributor, for example [ntfy](https://ntfy.sh) from F-Droid or Google Play, and open it once. Then tap **Enable push notifications** in Account and pick the distributor. [Other distributors](https://unifiedpush.org/users/distributors/) work too, including one that relays through Google's push service if you prefer.
-- **iPhone app:** not available yet.
 
 The server makes its push key on the first start and keeps it in the database. For an ntfy server on your own network, set `PUSH_ALLOW_PRIVATE=true` ([settings](env.md#push-notifications)).
 

@@ -25,7 +25,6 @@ coverage/
 *.ipr
 *.iws
 **/doc/api/
-**/ios/Flutter/.last_build_id
 **/android/app/debug
 **/android/app/profile
 **/android/app/release

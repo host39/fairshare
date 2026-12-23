@@ -41,7 +41,7 @@ This is the product as the apps show it. [coverage.md](product/coverage.md) says
 | Comments on expenses | Yes | Yes |
 | Activity feed | Yes | Yes |
 | Email notifications with preferences | Yes | Yes |
-| Push notifications | Yes (through Google and Apple) | Web app and Android (Web Push and UnifiedPush, no Google account needed), per-kind preferences for email and push. iPhone app not yet |
+| Push notifications | Yes (through Google and Apple) | Web app and Android (Web Push and UnifiedPush, no Google account needed), per-kind preferences for email and push. |
 | Recurring expenses | Yes | Weekly, every two weeks, monthly, yearly |
 | Search and filters | Pro | Yes |
 | Charts by category, month and member | Pro | Yes |
@@ -56,5 +56,4 @@ This is the product as the apps show it. [coverage.md](product/coverage.md) says
 
 ## Roadmap Ideas
 
-- Push notifications in the iPhone app (needs Apple Push Notification service keys).
 - Payment links (UPI, PayPal, Venmo) on settle-up.

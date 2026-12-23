@@ -1,6 +1,6 @@
 # Fairshare Client
 
-The Flutter package behind every Fairshare app: all screens, the on-device store, sync and assets. The runnable apps are thin shells in [`apps/apk`](../../apps/apk), [`apps/ios`](../../apps/ios) and [`apps/web`](../../apps/web), so **iOS, Android and the web** share one codebase. It works in two modes, chosen on the first screen:
+The Flutter package behind every Fairshare app: all screens, the on-device store, sync and assets. The runnable apps are thin shells in [`apps/apk`](../../apps/apk) and [`apps/web`](../../apps/web), so **Android and the web** share one codebase. It works in two modes, chosen on the first screen:
 
 | Mode | What it means |
 | ---- | ------------- |
@@ -15,7 +15,7 @@ The app speaks the contract in [docs/API.md](../../docs/API.md).
 
 - Flutter stable 3.50+ (Dart 3.14+)
 - Rust, which builds [`packages/vault`](../vault) for phones and tests by itself. Add the phone's targets once, such as `rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android`
-- Xcode for iOS, Android Studio / SDK for Android
+- Android Studio / SDK for Android
 
 ## Run
 
@@ -27,10 +27,6 @@ flutter pub get                      # once, at the repository root (Dart worksp
 make vault                            # the encryption module, once
 cd apps/web && flutter run -d chrome
 
-# iOS simulator
-open -a Simulator
-cd apps/ios && flutter run
-
 # Android emulator or device
 cd apps/apk && flutter run
 ```
@@ -41,7 +37,6 @@ To connect, pick **Connect to a server** and enter the server address (for examp
 
 ```bash
 make web-build                                                    # output: apps/web/build/web
-cd apps/ios && flutter build ipa                                      # iOS, needs signing
 cd apps/apk && flutter build appbundle                            # Android
 ```
 

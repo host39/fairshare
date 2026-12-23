@@ -19,10 +19,8 @@ import 'package:fairshare/features/push/platform/push_platform.dart';
 
 PushPlatform devicePushPlatform() {
   if (Platform.isAndroid) return UnifiedPushDevice();
-  return UnavailablePushPlatform(
-    Platform.isIOS
-        ? 'Push notifications on iPhone are not available yet.'
-        : 'Push notifications are not available on this device yet.',
+  return const UnavailablePushPlatform(
+    'Push notifications are not available on this device yet.',
   );
 }
 

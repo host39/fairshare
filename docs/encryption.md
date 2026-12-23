@@ -15,7 +15,7 @@ All cryptography and every key come from [RSAuth](https://github.com/atb00ker/rs
 
 Nobody can recover an account after its passphrase and recovery key are both lost.
 
-A phone keeps the account's key in its secret store (Android Keystore, iOS Keychain) and an encrypted copy of the records, so it also works offline. A browser has no such place: the key and the records stay in memory, and the person enters the passphrase after each reload.
+A phone keeps the account's key in its secret store (the Android Keystore) and an encrypted copy of the records, so it also works offline. A browser has no such place: the key and the records stay in memory, and the person enters the passphrase after each reload.
 
 ## What the Server Stores
 

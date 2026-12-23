@@ -15,7 +15,6 @@ The workflow refuses a tag that is not a version or not on `main`, then runs the
 | `fairshare-server-<tag>-<system>.tar.gz` | The server and `fairshare-mcp` for Linux (amd64, arm64) and macOS (arm64). The Linux ones need glibc 2.35 or newer |
 | `fairshare-web-<tag>.tar.gz` | The web app, for `WEB_DIR` |
 | `fairshare-android-<tag>.apk` | Started on an emulator before it is published. See [signing](#android-signing-secrets-optional) |
-| `fairshare-ios-<tag>-unsigned.ipa` | Off until work on the iOS app starts: set the repository variable `IOS_BUILDS` to `true` to turn it on. Unsigned: install it with Xcode, AltStore or Sideloadly |
 | `ghcr.io/host39/fairshare:<tag>` | The image for linux/amd64, with the web app |
 | `SHA256SUMS` | Catches damaged downloads. It does not prove who built them |
 

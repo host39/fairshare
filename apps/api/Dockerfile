@@ -26,7 +26,6 @@ COPY packages/ledger/pubspec.yaml packages/ledger/
 COPY packages/client/pubspec.yaml packages/client/
 COPY packages/vault/pubspec.yaml packages/vault/
 COPY apps/apk/pubspec.yaml apps/apk/
-COPY apps/ios/pubspec.yaml apps/ios/
 COPY apps/web/pubspec.yaml apps/web/
 RUN flutter pub get --enforce-lockfile
 COPY packages/ledger packages/ledger
