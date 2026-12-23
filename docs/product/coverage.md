@@ -58,6 +58,9 @@ The behaviour #40 asks to keep.
 | A token cannot manage tokens | `access_tokens_reach_the_data_but_not_the_account` |
 | Bounded imports, written in batches | `imports_are_counted_per_person`, `a_device_brings_its_history` |
 | Limits | `quotas_hold_under_load`, `invitations_are_limited`, `counted_things_stop_at_their_limit`, `nobody_joins_too_many_groups`, `waiting_receipts_are_capped`, `devices_are_capped`, `scans_and_drafts_share_one_budget`, `expense_writes_share_one_budget`, `reaching_people_shares_one_budget`, `invite_previews_are_counted_per_address`, `asks_for_a_token_and_limits_each_address`. RSAuth limits sign-in codes |
+| Large text on a small phone | `nothing overflows on a small phone with large text` |
+| The web app works under its content security policy | `serves_the_web_app_next_to_the_api`, and by hand in a browser: signing in, browsing and attaching a receipt |
+| Two devices, one offline, edit the same expense | `an offline edit of a version changed since is not saved` |
 
 The open choices of #40 are settled in [ADR-011](../adr/011-choices-for-the-rust-server.md).
 

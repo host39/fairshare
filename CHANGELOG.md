@@ -16,6 +16,8 @@ Notable changes for people who use or run Fairshare. The format follows [Keep a 
 ### Fixed
 
 - Uploading on-device data works when an expense names someone who left its group.
+- Attaching or scanning a receipt works in the web app. The server's content security policy blocked it.
+- With large text on a small phone, balances, dates and statistics no longer run out of their rows, and the box for describing an expense scrolls.
 
 ### Security
 

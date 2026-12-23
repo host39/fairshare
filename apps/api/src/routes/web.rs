@@ -28,7 +28,7 @@ pub fn router<S>(dir: PathBuf, encrypted: bool) -> Router<S> {
         "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; \
          style-src 'self' 'unsafe-inline'; \
          img-src 'self' data: blob: https://gravatar.com https://*.gravatar.com; \
-         font-src 'self' data:; connect-src 'self' {connect}; worker-src 'self' blob:; \
+         font-src 'self' data:; connect-src 'self' blob: {connect}; worker-src 'self' blob:; \
          object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     );
     let web = Web {

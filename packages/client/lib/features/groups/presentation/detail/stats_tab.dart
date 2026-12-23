@@ -185,16 +185,23 @@ class CategoryChart extends ConsumerWidget {
                   children: [
                     CategoryBadge(category: c.category, size: 28),
                     const SizedBox(width: 10),
-                    Expanded(child: Text(catalog.find(c.category).name)),
-                    Text(
-                      total == 0
-                          ? ''
-                          : '${(c.amount * 100 / total).round()}%  ',
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    Expanded(
+                      child: _Figures(
+                        name: catalog.find(c.category).name,
+                        figures: [
+                          if (total != 0)
+                            Text(
+                              '${(c.amount * 100 / total).round()}%',
+                              style: TextStyle(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                            ),
+                          Text(Money.format(c.amount, info, compact: true)),
+                        ],
                       ),
                     ),
-                    Text(Money.format(c.amount, info, compact: true)),
                   ],
                 ),
               ),
@@ -316,17 +323,12 @@ class _MemberTable extends ConsumerWidget {
             for (final m in stats.byMember)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        m.userId == meId
-                            ? 'You'
-                            : group.member(m.userId)?.displayName ?? 'Someone',
-                      ),
-                    ),
+                child: _Figures(
+                  name: m.userId == meId
+                      ? 'You'
+                      : group.member(m.userId)?.displayName ?? 'Someone',
+                  figures: [
                     Text('paid ${Money.format(m.paid, info, compact: true)}'),
-                    const SizedBox(width: 12),
                     Text(
                       'share ${Money.format(m.owed, info, compact: true)}',
                       style: TextStyle(
@@ -341,4 +343,26 @@ class _MemberTable extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// A name with its figures at the end of the line, or below it when they do
+/// not fit beside it.
+class _Figures extends StatelessWidget {
+  const _Figures({required this.name, required this.figures});
+
+  final String name;
+  final List<Widget> figures;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      spacing: 12,
+      children: [
+        Text(name),
+        Wrap(spacing: 12, children: figures),
+      ],
+    ),
+  );
 }
