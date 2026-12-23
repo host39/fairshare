@@ -37,7 +37,7 @@ fairshare-storage = { path = "packages/storage" }
 
 # Authentication (https://github.com/atb00ker/rsauth): pinned to a commit until the first release
 # tag. Each member enables only the features it uses.
-rsauth = { git = "https://github.com/atb00ker/rsauth", rev = "d78d451cf807796c44a1da7caabfcf9ea456835b", default-features = false }
+rsauth = { git = "https://github.com/atb00ker/rsauth", rev = "348a13664d37b16da2a2e379dc3f78c0151cf07a", default-features = false }
 
 # External crates
 # TLS comes from the rustls provider the server installs at start-up.

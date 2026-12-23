@@ -11,6 +11,9 @@ use crate::repositories::people::hold_counts;
 use crate::repositories::row::{Columns, failed};
 use crate::repositories::session::SqlxSession;
 
+/// The reference of a device to its session.
+const SESSION: &str = "push_devices_session_id_fkey";
+
 fn device(row: PgRow) -> sqlx::Result<Device> {
     Ok(Device {
         id: row.try_get("id")?,
@@ -31,15 +34,6 @@ fn device(row: PgRow) -> sqlx::Result<Device> {
 impl PushRepository for SqlxSession {
     async fn save_device(&mut self, device: &Device, limit: usize) -> DomainResult<Saved> {
         hold_counts(self.db(), device.person).await?;
-        // Held, so that the session cannot end before the device is saved.
-        let session = sqlx::query("SELECT 1 FROM auth.sessions WHERE id = $1 FOR KEY SHARE")
-            .bind(device.session)
-            .fetch_optional(self.db())
-            .await
-            .map_err(failed("database.push.hold-session.failed"))?;
-        if session.is_none() {
-            return Ok(Saved::SignedOut);
-        }
         let others: usize = sqlx::query(
             "SELECT count(*) AS count FROM push_devices WHERE person_id = $1 AND endpoint <> $2",
         )
@@ -53,7 +47,7 @@ impl PushRepository for SqlxSession {
             return Ok(Saved::Full);
         }
         // Only a row this statement inserted has no `xmax`.
-        sqlx::query(
+        let saved = sqlx::query(
             "INSERT INTO push_devices AS known (created_at, failures, id, person_id, session_id,
                platform, endpoint, key, secret, label)
              VALUES ($1, 0, $2, $3, $4, $5, $6, $7, $8, $9)
@@ -83,8 +77,14 @@ impl PushRepository for SqlxSession {
             })
         })
         .fetch_one(self.db())
-        .await
-        .map_err(failed("database.push.save.failed"))
+        .await;
+        match saved {
+            // The session ended after the request was let in.
+            Err(sqlx::Error::Database(error)) if error.constraint() == Some(SESSION) => {
+                Ok(Saved::SignedOut)
+            }
+            saved => saved.map_err(failed("database.push.save.failed")),
+        }
     }
 
     async fn devices(&mut self, person: Uuid) -> DomainResult<Vec<Device>> {
