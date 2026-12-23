@@ -1,0 +1,20 @@
+/* Fairshare brand kit. Colour tokens as light-dark() pairs. */
+:root {
+  color-scheme: light dark;
+  --fairshare-canvas: light-dark(#f5faf7, #0b1210);
+  --fairshare-surface: light-dark(#ffffff, #141d1a);
+  --fairshare-line: light-dark(#d9ded9, #2b322e);
+  --fairshare-fg: light-dark(#141815, #eef2ee); /* 17.0 / 16.8 */
+  --fairshare-muted: light-dark(#525b55, #a9b3ac); /* 6.7 / 8.8 */
+  --fairshare-accent: light-dark(#0e7c66, #9debcf); /* 4.9 / 13.7 */
+  --fairshare-on-accent: light-dark(#ffffff, #0b1210); /* 5.1 / 13.7 */
+  --fairshare-mint: light-dark(#9debcf, #9debcf);
+  --fairshare-font-heading: "Manrope", "Inter", system-ui, sans-serif;
+  --fairshare-font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Logo only */
+  --fairshare-logo-tile: #0e7c66;
+  --fairshare-logo-coin: #ffffff;
+  --fairshare-logo-mint: #9debcf;
+  --fairshare-logo-tile-on-dark: #12907a;
+}
