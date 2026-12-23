@@ -1,27 +1,64 @@
 # Fairshare Brand Kit
 
-The Fairshare mark is two overlapping coins, a white one and a mint one, on a teal gradient. It matches the in-app logo (`AppLogo` in `packages/client/lib/core/widgets/logo.dart`).
+![Fairshare](logo/svg/fairshare-lockup.svg)
+
+The mark is Two Coins: a white coin and a mint coin overlapping on a flat teal tile, with a thin gap where the mint coin sits in front. Two people, one shared amount.
 
 ## What's Inside
 
-- `logo/svg/fairshare-icon.svg`: the vector master of the mark on its rounded teal tile. The main logo, also served as the web favicon.
+| Folder | Files |
+| --- | --- |
+| `logo/svg`, `logo/png` | `fairshare-icon` (main mark), `-icon-light`, `-icon-on-dark`, `-lockup`, `-lockup-white`, `-wordmark`, `-wordmark-white`, `-monochrome`, `-monochrome-white`. PNGs are 2x. |
+| `icons` | `favicon.ico` (16, 32, 48), `favicon.svg`, `favicon-dark.svg`, `icon-16` to `icon-1024`, `icon-light-*`, `apple-touch-icon-180.png` and `.svg`, `android-chrome-192` and `-512`, `maskable-192`, `-512` and `maskable.svg`, `monochrome-432.png`, `site.webmanifest` |
+| `social` | `github-avatar-500` (SVG and PNG), `banner-1280x640` and `banner-dark-1280x640` (SVG and PNG) |
+| `colors` | `palette.css` (light-dark pairs), `tokens.json`, `palette.svg` and `palette.png` |
+| `scripts` | `build.py`, which writes every file above |
 
-## Colors
+## Quick Use
 
-| Name | Hex | Use |
-| --- | --- | --- |
-| Brand teal | `#0E7C66` | Theme seed, Android icon background, splash |
-| Gradient | `#12907A` to `#0A5E4E` | Icon and banner background |
-| Coin | `#FFFFFF`, ring `#D6EFE6` | Left coin |
-| Mint coin | `#9DEBCF`, ring `#6FD3B2` | Right coin |
-| Light background | `#F5FAF7` | Web page and light theme surface |
-
-## App Assets
-
-Every bitmap in the apps comes from `scripts/brand/render.py`, which draws the same geometry as the SVG with Pillow:
-
-```bash
-make brand
+```html
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon-180.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<meta name="theme-color" content="#0E7C66" />
 ```
 
-It writes the web favicon and PWA icons (`apps/web/web`), Android launcher, adaptive, monochrome and splash images (`apps/apk/android/app/src/main/res`), the iOS app icon and launch image (`apps/ios/ios/Runner/Assets.xcassets`), the social preview banner (`docs/images/banner.png`, also `apps/web/web/social.png`) and the Google Play feature graphic (`docs/images/feature-graphic.png`). Commit the results.
+Import `colors/palette.css` and use the `--fairshare-*` variables. They switch with the system theme through `light-dark()`.
+
+## Colours
+
+| Token | Light | Dark | Use | Contrast on canvas |
+| --- | --- | --- | --- | --- |
+| `canvas` | `#F5FAF7` | `#0B1210` | Page background | - |
+| `surface` | `#FFFFFF` | `#141D1A` | Cards, panels | - |
+| `line` | `#D9DED9` | `#2B322E` | Dividers | - |
+| `fg` | `#141815` | `#EEF2EE` | Body text, titles | 17.0 / 16.8 |
+| `muted` | `#525B55` | `#A9B3AC` | Secondary text | 6.7 / 8.8 |
+| `accent` | `#0E7C66` | `#9DEBCF` | Primary buttons, links, active tab | 4.9 / 13.7 |
+| `on-accent` | `#FFFFFF` | `#0B1210` | Text on accent | 5.1 / 13.7 on accent |
+| `mint` | `#9DEBCF` | `#9DEBCF` | Highlights, shapes only | - |
+
+Logo only: tile `#0E7C66`, coin `#FFFFFF`, mint coin `#9DEBCF`, tile on dark `#12907A`.
+
+## Fonts
+
+- Wordmark: Inter Bold, converted to outlines, so the SVGs need no font.
+- Headings: Manrope ExtraBold, falling back to Inter.
+- Body: Inter.
+
+## Rules
+
+- Keep the tile flat: no gradient, rings, glow or shadow.
+- Keep clear space of at least a quarter of the tile around the mark.
+- Use `-icon-on-dark` or the white variants on dark backgrounds, and the monochrome marks where only one colour prints.
+- Do not recolour the coins, rotate the mark or change the gap between the coins.
+- Never set mint text on a light background; it fails contrast.
+
+## Rebuilding
+
+```bash
+python3 docs/brand/scripts/build.py
+```
+
+Needs Pillow and fontTools, and reads Inter Bold from `packages/client/assets/fonts`. Commit the output.
