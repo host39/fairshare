@@ -20,9 +20,9 @@ dev_dependencies:
     sdk: flutter
   splitspends_vault:
     path: ../../packages/vault
-  http: ^1.6.0
+  http: ^1.7.0
   flutter_riverpod: ^3.5.0
-  material_ui: ^1.1.0
+  material_ui: ^1.14.0
 
 flutter:
   uses-material-design: true
