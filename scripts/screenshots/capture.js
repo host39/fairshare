@@ -61,6 +61,9 @@ const sizes = { phone: { width: 390, height: 844 }, desktop: { width: 1440, heig
     const code = mail.Text.match(/\b[A-Z0-9]{4}-[A-Z0-9]{4}\b/)[0];
     await type("Verification code", code);
     await settle(3000);
+    // A new server asks for its administrator.
+    await click("I do not run this server");
+    await settle(2000);
     await go("/");
     await shot("home");
     await go("/groups/" + LISBON);
