@@ -117,7 +117,8 @@ fn checked(body: &str) -> DomainResult<&str> {
     Ok(body)
 }
 
-/// Adds a comment someone wrote before, for an import. Adding one twice changes nothing.
+/// Adds a comment written before, for an import. Adding one twice changes nothing. The words of
+/// someone else with an account are refused, because only they can vouch for them.
 pub(crate) async fn restore_comment(
     work: &mut Work,
     actor: Uuid,
@@ -131,6 +132,16 @@ pub(crate) async fn restore_comment(
     match work.db.comment(comment.id).await? {
         Some(saved) if saved.expense == comment.expense => Ok(()),
         Some(_) => Err(DomainError::taken()),
-        None => work.db.insert_comment(&comment).await,
+        None => {
+            access::load_for_change(work, actor, comment.expense).await?;
+            let author = person::find(work, comment.person).await?;
+            if author.id != actor && author.account_id.is_some() {
+                return Err(DomainError::invalid(
+                    "userId",
+                    format!("Only {} can add their own comments.", author.name),
+                ));
+            }
+            work.db.insert_comment(&comment).await
+        }
     }
 }

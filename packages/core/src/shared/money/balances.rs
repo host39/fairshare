@@ -22,16 +22,6 @@ impl Balances {
         }
     }
 
-    #[must_use]
-    pub fn negated(&self) -> Self {
-        Self(
-            self.0
-                .iter()
-                .map(|(currency, amount)| (currency.clone(), -amount))
-                .collect(),
-        )
-    }
-
     /// The amounts that are not zero, sorted by currency.
     pub fn list(&self) -> Vec<Balance> {
         self.iter()
