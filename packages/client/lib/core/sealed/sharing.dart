@@ -151,10 +151,29 @@ class Sharing {
   );
 
   /// The groups the server says this account has the key of, with the epoch
-  /// of each.
-  Future<Map<String, int>> groups() async {
+  /// of each. One that is not accepted yet is an invitation.
+  Future<Map<String, ({int epoch, bool accepted})>> groups() async {
     final list = await _api.getList('$_path/groups', (item) => item);
-    return {for (final g in list.items) g['id'] as String: g['epoch'] as int};
+    return {
+      for (final g in list.items)
+        g['id'] as String: (
+          epoch: g['epoch'] as int,
+          accepted: g['accepted'] as bool,
+        ),
+    };
+  }
+
+  /// Takes the invitation to a group, whose key this device already opened.
+  Future<void> enter(String id) => _api.post('$_path/groups/$id/accept');
+
+  /// Lets the members invite this account again to a group it left.
+  Future<void> rejoin(String id) async {
+    try {
+      await _api.post('$_path/groups/$id/rejoin');
+    } on ApiError catch (error) {
+      // It never left.
+      if (error.status != 404) rethrow;
+    }
   }
 
   /// A new group key. It works at once, and [announce] tells the server.
@@ -162,6 +181,7 @@ class Sharing {
     final own = await _load();
     final made = await ask('createGroup', {
       'identity': own['identity'],
+      'keys': _keys,
       'trust': own['trust'],
     }) as JsonMap;
     final group = made['group'] as JsonMap;
@@ -184,10 +204,18 @@ class Sharing {
     await open(id);
   }
 
+  Future<JsonMap> _state(String id) =>
+      _api.getData('$_path/groups/$id', (d) => d as JsonMap);
+
+  /// The accounts that are in the group or invited, without those who left it
+  /// or refused.
+  Future<Set<String>> present(String id) async =>
+      ((await _state(id))['members'] as List).cast<String>().toSet();
+
   /// Reads and checks the group's key and keeps it in its space. Answers
   /// the members who left since the key was made.
   Future<List<String>> open(String id) async {
-    final state = await _api.getData('$_path/groups/$id', (d) => d as JsonMap);
+    final state = await _state(id);
     final opened = await _trusting((own) async {
       final opened = await ask('openGroup', {
         'identity': own['identity'],
@@ -227,7 +255,7 @@ class Sharing {
     return [...kids, ...added];
   }
 
-  /// The accounts that have the group's key.
+  /// The accounts that the group's key was made for.
   Future<Set<String>> seated(String id) async {
     final space = await Stores.spaces.record(id).get(_db);
     return {
@@ -258,6 +286,7 @@ class Sharing {
       final changed = await ask('changeGroup', {
         'group': group,
         'identity': own['identity'],
+        'keys': _keys,
         'trust': own['trust'],
         'seats': [
           for (final member in seats)
@@ -286,5 +315,6 @@ class Sharing {
     }
   }
 
+  /// Leaves the group, or refuses its invitation.
   Future<void> leave(String id) => _api.post('$_path/groups/$id/leave');
 }

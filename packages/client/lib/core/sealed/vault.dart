@@ -6,7 +6,7 @@ import 'package:fairshare/core/sealed/vault_error.dart';
 /// A vault made on this device that the server does not know yet.
 typedef NewVault = ({Object? body, String keys, int epoch, String recovery});
 
-enum Standing { off, locked, unlocked }
+enum Standing { locked, unlocked }
 
 /// The account's key vault at `/api/auth/vault`.
 class Vault {
@@ -80,7 +80,8 @@ class Vault {
   }
 
   /// What the server's vault means for this device. An error means that
-  /// nothing may be sent.
+  /// nothing may be sent, also `VAULT_Ended`: the key signed the end of
+  /// encryption, and only the person knows whether they meant it.
   Future<Standing> standing() async {
     final header = await _header();
     final kept = await _kept();
@@ -121,6 +122,9 @@ class Vault {
 
   /// Deletes the vault, once every record is readable without it.
   Future<void> disable() async {
+    // The signed end cannot be taken back, so a server that refuses it does
+    // not get it.
+    await _api.send('GET', '$_path/disable');
     final kept = await _kept();
     final body = await ask('disableVault', {
       'header': await _present(),

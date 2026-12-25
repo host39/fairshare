@@ -372,9 +372,15 @@ class _Problem extends ConsumerWidget {
                   onPressed: ref.read(sealedSyncProvider.notifier).sync,
                   child: const Text('Try again'),
                 ),
-                if (error.code == 'VAULT_Unproven')
+                if (const {
+                  'VAULT_Ended',
+                  'VAULT_Unproven',
+                }.contains(error.code))
                   TextButton(
-                    onPressed: () => leaveEncryption(context),
+                    onPressed: () => leaveEncryption(
+                      context,
+                      isSigned: error.code == 'VAULT_Ended',
+                    ),
                     child: const Text('Encryption was turned off'),
                   ),
               ],

@@ -23,7 +23,7 @@ use crate::config::AppState;
 use crate::routes::views::{stamp, version};
 
 /// Records of one request.
-const MAX_BODY: usize = 8 << 20;
+pub const MAX_BODY: usize = 8 << 20;
 
 pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
@@ -34,7 +34,6 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(remove))
         .routes(routes!(uninvite))
         .routes(routes!(delete_file))
-        .layer(DefaultBodyLimit::max(MAX_BODY))
 }
 
 pub fn social() -> OpenApiRouter<AppState> {

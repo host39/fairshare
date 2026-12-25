@@ -25,7 +25,6 @@ pub fn switch() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(turn_on))
         .routes(routes!(turn_off))
-        .layer(DefaultBodyLimit::max(transfer::MAX_BODY))
 }
 
 pub fn receipts() -> OpenApiRouter<AppState> {

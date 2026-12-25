@@ -14,7 +14,7 @@ A server that cannot read expenses cannot check them either. The device can: the
 
 - Encryption is a switch for the whole account, off by default. There is no half encrypted account.
 - A device keeps expenses, groups, comments, categories, activity and receipts as sealed records. The server stores them with an id, a version, the id of the key, who wrote them and when.
-- Every encrypted group has a key of its own (an RSAuth group). Its managers hand the key to people who ask to join, and removing someone replaces it.
+- Every encrypted group has a key of its own (an RSAuth group). Its managers hand the key to people who ask to join, who are in once their own device accepts it. Removing someone replaces the key.
 - Everyone with an account in an encrypted group has encryption on. People without an account are names inside the encrypted records.
 - The server refuses readable data for an encrypted account in its services and with database triggers, and refuses sealed data under a key that was replaced.
 - The app and the server contain no cryptography of their own.
@@ -54,4 +54,6 @@ A review in December 2026 looked at what a dishonest server can reach.
 | Old copies of a record were taken as new ones | Medium | Changes are counted inside the encryption |
 | Someone removed from a group could, with the server, write records under the old key | Medium | Earlier keys are refused once everything under them was read |
 | A device did not notice a server restored from a backup, and later changes were lost | Medium | The device reads everything again and sends what the server lost |
-| A vault from before encryption was turned off could come back | Low | The device keeps the count of the last vault |
+| A vault from before encryption was turned off could come back | Low | The device that turned encryption off keeps the count of the last vault |
+| The server could refuse to turn encryption off, keep the signed end, and show it later. The app followed it without a question | Medium | The person has to confirm every end that their device did not make itself. The device asks the server first and signs nothing when it would refuse |
+| A request could be held open past a sign-out and still change something | Medium | The guard reads the whole body and then checks the session again |

@@ -34,6 +34,9 @@ ApiError vaultError(VaultException error) => ApiError(
     'Forged' || 'Rollback' || 'Unproven' =>
       'The server sent encryption keys that do not check out. Nothing was '
           'sent. Ask whoever runs the server.',
+    'Ended' =>
+      'The server says that encryption was turned off. Nothing was sent, and '
+          'nothing will be until you say that it was you.',
     'Untrusted' => 'Compare the code of the person who manages this group.',
     'KeyChanged' => 'Someone in this group has a new key. Compare codes again.',
     _ => 'This could not be decrypted.',

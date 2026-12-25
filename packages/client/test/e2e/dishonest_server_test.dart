@@ -1,11 +1,15 @@
 // What an encrypted account takes from a server that lies, see
 // scripts/ci/app-e2e.sh.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sembast/sembast.dart';
 
+import 'package:fairshare/core/api/api_error.dart';
+import 'package:fairshare/core/auth/session.dart';
 import 'package:fairshare/core/models/json.dart';
+import 'package:fairshare/core/sealed/keyring.dart';
 import 'package:fairshare/core/sealed/providers.dart';
 import 'package:fairshare/core/sealed/vault_error.dart';
 import 'package:fairshare/core/storage/local_db.dart';
@@ -118,7 +122,9 @@ void main() {
       final invite = await (await ada.sharing).invite(group.id);
       final link = JoinLink.parse(invite.url)!;
       await (await ben.sharing).join(link.token, link.manager!, link.code!);
-      final request = (await (await ada.sharing).requests(group.id)).single;
+      final request = (await (await ada.sharing).requests(group.id))
+          .asking
+          .single;
       await (await ada.sharing).approve(
         group.id,
         request,
@@ -168,6 +174,107 @@ void main() {
       // The same from someone who has the key.
       await forge(current, version: 1001);
       expect(await name(ada), 'Forged');
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+
+  test(
+    'an end of encryption that the server refused is not followed later',
+    skip: url == null || smtp == null
+        ? 'Run it with scripts/ci/app-e2e.sh'
+        : false,
+    () async {
+      const passphrase = 'correct horse battery';
+      const vault = '/api/auth/vault';
+      final mailbox = await Mailbox.open(int.parse(smtp!));
+      addTearDown(mailbox.close);
+      final server = Meddler();
+      final stamp = DateTime.now().microsecondsSinceEpoch;
+      final ada = await Device.signIn(
+        url!,
+        mailbox,
+        'ada-$stamp@refuser.example.com',
+        'Ada',
+        through: server,
+      );
+      addTearDown(ada.dispose);
+      await ada.encrypt(passphrase);
+      await ada.groups.create(const GroupInput(name: 'First'));
+      await ada.sync();
+      final kept = await ada.container.read(keyRingProvider).read(ada.me.id);
+
+      Iterable<String> ends() => [
+        for (final (request, body) in server.sent)
+          if (request == 'POST $vault/disable') body,
+      ];
+
+      /// Turns encryption off while the server refuses [request], and on
+      /// again with the vault that is left.
+      Future<void> refuse(String request) async {
+        const broken = {'error': 'Broken', 'code': 'INTERNAL_ERROR'};
+        server.instead[request] = (500, broken);
+        await ada.encryption.turnOff();
+        server.instead.clear();
+        expect(ada.mode, AppMode.connected);
+        expect((await ada.groups.list()).single.name, 'First');
+        expect((await ada.encryption.status()).vault, isTrue);
+        await ada.encryption.turnOn(passphrase: passphrase);
+        await ada.sync();
+        expect(ada.mode, AppMode.encrypted);
+      }
+
+      // Refused when asked, so the server gets no signed end.
+      await refuse('GET $vault/disable');
+      expect(ends(), isEmpty);
+      // Refused once it had the signed end.
+      await refuse('POST $vault/disable');
+      final end = jsonDecode(ends().single) as JsonMap;
+
+      // Later the server hides the vault and shows that end.
+      server.instead['GET $vault'] = (
+        404,
+        {'error': 'No vault', 'code': 'VAULT_MISSING'},
+      );
+      server.instead['GET $vault/retired'] = (
+        200,
+        {
+          'items': [
+            {
+              'kid': kept!.keys!.split('.').first,
+              'epoch': end['epoch'],
+              'seal': end['retiredSeal'],
+            },
+          ],
+          'total': 1,
+        },
+      );
+      server.change = (request, body) {
+        if (request == 'GET /api/v1/me') {
+          (body['data'] as JsonMap)['encrypted'] = false;
+        }
+        return body;
+      };
+      server.sent.clear();
+      final group = (await ada.groups.list()).single;
+      await ada.groups.update(group.id, const GroupInput(name: 'Second'));
+      ada.container.invalidate(sealedSyncProvider);
+      await ada.container.read(sessionProvider.notifier).refresh();
+      for (var i = 0; i < 2; i++) {
+        await expectLater(
+          ada.sync(),
+          throwsA(isA<ApiError>().having((e) => e.code, 'code', 'VAULT_Ended')),
+        );
+      }
+      expect(ada.mode, AppMode.encrypted);
+      expect(ada.state.waiting, greaterThan(0));
+      expect(server.sent.map((r) => r.$1), everyElement(startsWith('GET ')));
+
+      // The person says no, and the server shows the vault again.
+      server.instead.clear();
+      server.change = null;
+      await ada.sync();
+      expect((await ada.groups.list()).single.name, 'Second');
+      expect(ada.state.waiting, 0);
     },
     timeout: const Timeout(Duration(minutes: 3)),
   );

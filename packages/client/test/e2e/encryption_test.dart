@@ -166,7 +166,9 @@ void main() {
       await ben.sync();
       expect(ben.state.joining, hasLength(1));
       expect(await ben.groups.list(), isEmpty);
-      final request = (await (await ada.sharing).requests(group.id)).single;
+      final request = (await (await ada.sharing).requests(group.id))
+          .asking
+          .single;
       expect(request.id, ben.me.id);
       final key = await (await ada.sharing).key(request.id);
       expect(sameDigits(key.code, await (await ben.sharing).code()), isTrue);
@@ -262,14 +264,75 @@ void main() {
         expect(await ada.expenses.comments(e.id), hasLength(1));
       }
 
-      // The other device has the proof that this was the person's doing.
+      // The other device asks whether this was the person's doing.
       tablet.container.invalidate(sealedSyncProvider);
-      await tablet.container.read(sealedDatabaseProvider.future);
-      await tablet.container.read(sealedSyncProvider.notifier).sync();
+      await expectLater(tablet.sync(), _refused('VAULT_Ended'));
+      expect(tablet.mode, AppMode.encrypted);
+      await tablet.container.read(sealedAccountProvider).leave();
       expect(tablet.mode, AppMode.connected);
     },
     timeout: const Timeout(Duration(minutes: 3)),
   );
+
+  test('someone who refuses a group can ask again', skip: skip, () async {
+    final mailbox = await Mailbox.open(int.parse(smtp!));
+    addTearDown(mailbox.close);
+    final stamp = DateTime.now().microsecondsSinceEpoch;
+    Future<Device> device(String name) async {
+      final device = await Device.signIn(
+        url!,
+        mailbox,
+        '${name.toLowerCase()}-$stamp@guest.example.com',
+        name,
+      );
+      addTearDown(device.dispose);
+      await device.encrypt(_passphrase);
+      return device;
+    }
+
+    final ada = await device('Ada');
+    final ben = await device('Ben');
+    final group = await ada.groups.create(const GroupInput(name: 'Hut'));
+    final invite = await (await ada.sharing).invite(group.id);
+    final link = JoinLink.parse(invite.url)!;
+    Future<void> letIn() async {
+      await (await ben.sharing).join(link.token, link.manager!, link.code!);
+      final waiting = await (await ada.sharing).requests(group.id);
+      expect(waiting.left, isEmpty);
+      final person = waiting.asking.single;
+      final key = await (await ada.sharing).key(person.id);
+      await (await ada.sharing).approve(group.id, person, key);
+      expect((await (await ada.sharing).requests(group.id)).asking, isEmpty);
+    }
+
+    await letIn();
+    // Ben's device did not take the key yet, so nobody else could manage
+    // the group.
+    await expectLater(
+      ada.groups.removeMember(group.id, ada.me.id),
+      _refused('CONFLICT'),
+    );
+    final members = (await ada.groups.get(group.id)).members;
+    expect(members.map((m) => m.id), {ada.me.id, ben.me.id});
+
+    await (await ben.sharing).withdraw(group.id);
+    final gone = await (await ada.sharing).requests(group.id);
+    expect(gone.left, {ben.me.id});
+    expect(gone.asking, isEmpty);
+    await ada.groups.removeMember(group.id, ben.me.id);
+    expect((await (await ada.sharing).requests(group.id)).left, isEmpty);
+
+    await letIn();
+    await (await ben.sharing).withdraw(group.id);
+    await letIn();
+    await ben.sync();
+    expect((await ben.groups.get(group.id)).name, 'Hut');
+    await ada.groups.removeMember(group.id, ada.me.id);
+    await ben.sync();
+    await ben.groups.update(group.id, const GroupInput(name: 'Ours'));
+    await ben.sync();
+    expect((await ben.groups.get(group.id)).members.single.id, ben.me.id);
+  }, timeout: const Timeout(Duration(minutes: 3)));
 }
 
 bool sameDigits(String a, String b) =>

@@ -19,6 +19,14 @@ impl Failure {
             account: None,
         }
     }
+
+    pub fn ended() -> Self {
+        Self {
+            name: "Ended",
+            message: "the key's end is signed, which the person has to confirm".to_owned(),
+            account: None,
+        }
+    }
 }
 
 impl From<VaultError> for Failure {

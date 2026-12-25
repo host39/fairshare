@@ -102,17 +102,29 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
   );
 }
 
-/// The server says that the account is not encrypted, without proof. Only
-/// the person knows whether they turned it off on another device.
-Future<void> leaveEncryption(BuildContext context) async {
+/// The server says that the account is not encrypted. Only the person knows
+/// whether they turned it off on another device, also when their key signed it
+/// ([isSigned]): a server can refuse to turn encryption off and keep the proof.
+Future<void> leaveEncryption(
+  BuildContext context, {
+  bool isSigned = false,
+}) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final waiting = await container.read(sealedAccountProvider).waiting();
+  if (!context.mounted) return;
   final ok = await confirm(
     context,
     title: 'Did you turn encryption off?',
     message:
-        'The server says that this account is no longer encrypted, and this '
-        'device cannot check that. Continue only if you turned encryption off '
-        'on another device. From then on, whoever runs the server can read '
-        'what you add, and the encrypted copy on this device is deleted.',
+        'The server says that this account is no longer encrypted. '
+        '${isSigned ? 'It shows a proof, which it can also have kept from a '
+                  'time when turning encryption off failed. ' : 'This device '
+                  'cannot check that. '}'
+        'Continue only if you turned encryption off on another device. From '
+        'then on, whoever runs the server can read what you add, and the '
+        'encrypted copy on this device is deleted.'
+        '${waiting > 0 ? ' Changes that have not reached the server yet are '
+                  'lost: $waiting.' : ''}',
     action: 'I turned it off',
   );
   if (!ok || !context.mounted) return;

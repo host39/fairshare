@@ -10,6 +10,10 @@ import 'package:fairshare/core/storage/local_db.dart';
 import 'package:fairshare/core/storage/local_ledger.dart';
 import 'package:fairshare/features/encryption/domain/records.dart';
 
+/// Who wants to join a group, and the members who left it or refused to join
+/// without telling the others.
+typedef Requests = ({List<User> asking, Set<String> left});
+
 /// Letting people into encrypted groups. The server passes the requests on,
 /// and only the members' devices hand out the key.
 class EncryptedGroups {
@@ -46,17 +50,27 @@ class EncryptedGroups {
 
   Future<void> endLinks(String group) => _api.delete('/sealed/$group/invites');
 
-  /// People who asked to join and are not in the group yet.
-  Future<List<User>> requests(String group) async {
+  Future<Requests> requests(String group) async {
     final db = await _ledger.db;
     final space = await Stores.spaces.record(group).get(db);
-    if (space == null || space['change'] != null) return const [];
-    final members = LocalLedger.memberIds(await _ledger.group(group, db));
+    if (space == null || space['change'] != null) {
+      return (asking: const <User>[], left: const <String>{});
+    }
+    final present = await _sharing.present(group);
+    final members = LocalLedger.memberIds(await _ledger.group(group, db))
+        .toSet();
+    final absent = members
+        .intersection(await _sharing.seated(group))
+        .difference(present);
     final people = await _api.getList('/sealed/$group/members', User.fromJson);
-    return [
-      for (final person in people.items)
-        if (!members.contains(person.id)) person,
-    ];
+    return (
+      asking: [
+        for (final person in people.items)
+          if (!members.contains(person.id) || absent.contains(person.id))
+            person,
+      ],
+      left: absent.difference({for (final p in people.items) p.id}),
+    );
   }
 
   Future<PersonKey> key(String account) => _sharing.person(account);
@@ -71,7 +85,7 @@ class EncryptedGroups {
   }) async {
     await _sync.run();
     await _sharing.accept(key);
-    if (!(await _sharing.seated(group)).contains(person.id)) {
+    if (!(await _sharing.present(group)).contains(person.id)) {
       await _sharing.seat(group, add: key);
     }
     final db = await _ledger.db;
@@ -148,9 +162,9 @@ class EncryptedGroups {
     final answer = await _api.postData('/sealed/join', {
       'token': token,
     }, (d) => d as JsonMap);
+    final space = (answer['space'] as Map)['id'] as String;
     final key = await _sharing.person(manager);
     if (answer['inviterId'] != manager || !sameCode(key.code, code)) {
-      final space = (answer['space'] as Map)['id'];
       await _api.delete('/sealed/$space/members/${_sharing.account}');
       throw const ApiError.conflict(
         'The key on the server is not the one in this link, so nothing was '
@@ -158,12 +172,17 @@ class EncryptedGroups {
       );
     }
     await _sharing.accept(key);
+    await _sharing.rejoin(space);
     return answer['inviterName'] as String;
   }
 
   /// Withdraws a request, or refuses a group.
-  Future<void> withdraw(String group) =>
-      _api.delete('/sealed/$group/members/${_sharing.account}');
+  Future<void> withdraw(String group) async {
+    if ((await _sharing.groups()).containsKey(group)) {
+      await _sharing.leave(group);
+    }
+    await _api.delete('/sealed/$group/members/${_sharing.account}');
+  }
 
   /// Someone in [group] whose code this account never compared.
   Future<User> member(String group, String account) async {

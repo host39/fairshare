@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fairshare/core/auth/session.dart';
 import 'package:fairshare/core/ledger.dart';
 import 'package:fairshare/core/mode.dart';
-import 'package:fairshare/core/models/user.dart';
 import 'package:fairshare/core/sealed/keyring.dart';
 import 'package:fairshare/core/sealed/providers.dart';
 import 'package:fairshare/core/sealed/vault.dart';
@@ -95,9 +94,9 @@ final ownCodeProvider = FutureProvider.autoDispose<String>(
   (ref) async => (await ref.watch(encryptedGroupsProvider.future)).code(),
 );
 
-/// People who asked to join a group. Asked again after each sync.
+/// Asked again after each sync.
 final joinRequestsProvider = FutureProvider.autoDispose
-    .family<List<User>, String>((ref, group) async {
+    .family<Requests, String>((ref, group) async {
       ref.listen(sealedSyncProvider, (was, now) {
         if ((was?.syncing ?? false) && !now.syncing) ref.invalidateSelf();
       });

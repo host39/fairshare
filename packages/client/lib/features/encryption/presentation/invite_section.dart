@@ -8,6 +8,7 @@ import 'package:fairshare/core/widgets/avatar.dart';
 import 'package:fairshare/core/widgets/states.dart';
 import 'package:fairshare/features/encryption/data/providers.dart';
 import 'package:fairshare/features/encryption/presentation/compare_dialog.dart';
+import 'package:fairshare/features/groups/data/providers.dart';
 import 'package:fairshare/features/groups/domain/group.dart';
 import 'package:fairshare/features/invites/presentation/link_card.dart';
 
@@ -89,6 +90,13 @@ class _EncryptedInviteSectionState
     }
   });
 
+  Future<void> _remove(User person) => _run((container) async {
+    await container
+        .read(groupsRepositoryProvider)
+        .removeMember(_group.id, person.id);
+    refreshLedgerIn(container);
+  }, done: '${person.displayName} was removed');
+
   @override
   Widget build(BuildContext context) {
     final requests = ref.watch(joinRequestsProvider(_group.id));
@@ -105,7 +113,7 @@ class _EncryptedInviteSectionState
             'encryption turned on too.',
           ),
         ),
-        for (final person in requests.value ?? const <User>[])
+        for (final person in requests.value?.asking ?? const <User>[])
           ListTile(
             key: ValueKey('request-${person.id}'),
             leading: UserAvatar(user: person),
@@ -116,6 +124,18 @@ class _EncryptedInviteSectionState
               child: const Text('Compare codes'),
             ),
           ),
+        for (final person in _group.members)
+          if (requests.value?.left.contains(person.id) ?? false)
+            ListTile(
+              key: ValueKey('left-${person.id}'),
+              leading: UserAvatar(user: person),
+              title: Text(person.displayName),
+              subtitle: const Text('Left the group or refused to join'),
+              trailing: TextButton(
+                onPressed: _busy ? null : () => _remove(person),
+                child: const Text('Remove'),
+              ),
+            ),
         if (requests.hasError)
           InlineError(
             error: requests.error!,
