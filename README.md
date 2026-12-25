@@ -81,3 +81,5 @@ Fairshare is source-available under the [PolyForm Noncommercial License 1.0.0](L
 - **Commercial use needs permission.** Examples: running it as a paid or ad-supported service, bundling it into a commercial product, or using it inside a business. Ask for a commercial license by opening an issue at <https://github.com/host39/fairshare/issues>.
 
 When you share copies or changed versions, include the license and the `Required Notice` line at the top of [LICENSE](LICENSE). Third-party components keep their own licenses (for example the bundled Inter and Noto fonts, under the SIL Open Font License in `packages/client/assets/fonts/` and `apps/web/web/fonts/fallback/`). Contributions are accepted under the same license.
+
+The Fairshare™ name and logo are trademarks of this project and are not covered by the license. See [TRADEMARKS.md](TRADEMARKS.md) before using them anywhere else.
