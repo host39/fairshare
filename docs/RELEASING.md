@@ -12,7 +12,7 @@ The workflow refuses a tag that is not a version or not on `main`, then runs the
 
 | File | Notes |
 | --- | --- |
-| `fairshare-server-<tag>-<system>.tar.gz` | The server and `fairshare-mcp` for Linux (amd64, arm64) and, once [switched on](#macos), macOS (arm64). The Linux ones need glibc 2.35 or newer |
+| `fairshare-server-<tag>-<system>.tar.gz` | The server and `fairshare-mcp` for Linux (amd64, arm64) and, once [switched on](#macos), macOS (arm64, amd64). The Linux ones need glibc 2.35 or newer |
 | `fairshare-web-<tag>.tar.gz` | The web app, for `WEB_DIR` |
 | `fairshare-android-<tag>.apk` | Started on an emulator before it is published. See [signing](#android-signing-secrets-optional) |
 | `ghcr.io/host39/fairshare:<tag>` | The image for linux/amd64, with the web app |
@@ -24,7 +24,7 @@ App versions use the tag without `v` and suffix, and the run number as the build
 
 ## macOS
 
-The macOS build is switched off until shortly before the first release, because Mac runners are slow and scarce. Set the repository variable `WINDOWS_AND_MACOS` to `true` (Settings, Secrets and variables, Actions, Variables) to turn it on.
+The macOS build is switched off until shortly before the first release, because Mac runners are slow and scarce. Set the repository variable `ENABLE_DMG` to `true` (Settings, Secrets and variables, Actions, Variables) to turn it on.
 
 ## Redoing a Release
 
