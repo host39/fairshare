@@ -33,6 +33,7 @@ Notable changes for people who use or run Fairshare. The format follows [Keep a 
 - The first administrator needs the setup token (`AUTH_SETUP_TOKEN`) instead of `ADMIN_EMAIL`.
 - Most settings have new names ([docs/env.md](docs/env.md)).
 - An expense can no longer be changed after someone in it left the group.
+- Releases have no server for macOS for now. It comes back, for Apple silicon and Intel, shortly before the first stable release.
 
 ### Removed
 

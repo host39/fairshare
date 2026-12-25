@@ -62,11 +62,11 @@ jobs:
     needs: [version, ci]
     # The oldest supported Ubuntu, so the binaries run on systems with its glibc or a newer one.
     runs-on: >-
-      ${{ fromJSON('{"linux-amd64": "ubuntu-22.04", "linux-arm64": "ubuntu-22.04-arm", "macos-arm64": "macos-latest"}')[matrix.name] }}
+      ${{ fromJSON('{"linux-amd64": "ubuntu-22.04", "linux-arm64": "ubuntu-22.04-arm", "macos-arm64": "macos-latest", "macos-amd64": "macos-26-intel"}')[matrix.name] }}
     strategy:
       matrix:
-        # macOS only while the repository variable WINDOWS_AND_MACOS is `true`.
-        name: ${{ fromJSON(vars.WINDOWS_AND_MACOS == 'true' && '["linux-amd64", "linux-arm64", "macos-arm64"]' || '["linux-amd64", "linux-arm64"]') }}
+        # macOS only while the repository variable ENABLE_DMG is `true`.
+        name: ${{ fromJSON(vars.ENABLE_DMG == 'true' && '["linux-amd64", "linux-arm64", "macos-arm64", "macos-amd64"]' || '["linux-amd64", "linux-arm64"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -284,7 +284,7 @@ jobs:
           [ -n "$CERT" ] || { echo "::error::The android job reported no signing certificate digest."; exit 1; }
           apk_note="${apk_note} Signing certificate SHA-256: \`${CERT}\`."
           systems="and \`linux-arm64\`"
-          [ ! -e "dist/fairshare-server-${TAG}-macos-arm64.tar.gz" ] || systems="and \`linux-arm64\`, \`macos-arm64\`"
+          [ ! -e "dist/fairshare-server-${TAG}-macos-arm64.tar.gz" ] || systems="\`linux-arm64\`, \`macos-arm64\` and \`macos-amd64\`"
           sed -e "s|{{SYSTEMS}}|${systems}|g" -e "s|{{TAG}}|${TAG}|g" -e "s|{{REPO}}|${GITHUB_REPOSITORY}|g" \
             -e "s|{{APK}}|${apk}|g" -e "s|{{APK_NOTE}}|${apk_note}|g" \
             -e "s|{{IMAGE_DIGEST}}|${name}@${DIGEST}|g" \
