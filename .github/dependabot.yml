@@ -1,3 +1,5 @@
+# No release wait before 1.0.0, see the DotMCP dependency updates skill. Without the zeros
+# Dependabot waits three days.
 version: 2
 updates:
   - package-ecosystem: cargo
@@ -5,7 +7,7 @@ updates:
     schedule:
       interval: weekly
     cooldown:
-      default-days: 7
+      default-days: 0
     groups:
       rust-dependencies:
         patterns: ["*"]
@@ -22,7 +24,7 @@ updates:
     schedule:
       interval: weekly
     cooldown:
-      default-days: 7
+      default-days: 0
     groups:
       pub:
         patterns: ["*"]
@@ -33,7 +35,7 @@ updates:
     schedule:
       interval: monthly
     cooldown:
-      default-days: 7
+      default-days: 0
     groups:
       tools:
         patterns: ["*"]
@@ -43,7 +45,7 @@ updates:
     schedule:
       interval: monthly
     cooldown:
-      default-days: 7
+      default-days: 0
     groups:
       actions:
         patterns: ["*"]
@@ -55,11 +57,11 @@ updates:
     schedule:
       interval: monthly
     cooldown:
-      default-days: 7
+      default-days: 0
 
   - package-ecosystem: docker-compose
     directories: [/, /deploy]
     schedule:
       interval: monthly
     cooldown:
-      default-days: 7
+      default-days: 0

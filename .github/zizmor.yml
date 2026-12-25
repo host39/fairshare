@@ -1,0 +1,4 @@
+rules:
+  # No release wait before 1.0.0, see the DotMCP dependency updates skill.
+  dependabot-cooldown:
+    disable: true
