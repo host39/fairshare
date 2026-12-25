@@ -67,6 +67,6 @@ Needs Pillow and fontTools, and reads Inter Bold from `packages/client/assets/fo
 
 `make brand` rebuilds the kit and copies or renders the icons and link preview of the web and Android apps from it. Two places draw the mark by hand from the same geometry, so change them with it: `packages/client/lib/core/widgets/logo.dart` and `res/drawable/logo_mark.xml` with `ic_notification.xml` in `apps/apk`.
 
-## Trademark
+## Branding Permissions
 
-The Fairshare™ name and logo are trademarks of this project. The repository's license does not cover them or the image files in this folder, and nobody may use them for another project. See [TRADEMARKS.md](../../TRADEMARKS.md).
+See [BRANDING.md](../../BRANDING.md) for logo and icon reuse, including in forks.
