@@ -61,6 +61,16 @@ fn a_vault_opens_with_its_secrets_only() {
     assert_eq!(ok("standing", read(&made["keys"], &vault)), "unlocked");
     assert_eq!(ok("standing", read(&none, &vault)), "locked");
     assert_eq!(refused("standing", read(&made["keys"], &none)), "Unproven");
+
+    let end = ok(
+        "disableVault",
+        json!({ "header": vault, "keys": made["keys"] }),
+    );
+    let kid = made["keys"].as_str().expect("keys").split('.').next();
+    let retired = json!([{ "kid": kid, "seal": end["retiredSeal"], "epoch": 1 }]);
+    let mut ended = read(&made["keys"], &none);
+    ended["retired"] = retired;
+    assert_eq!(refused("standing", ended), "Ended");
 }
 
 #[test]
@@ -100,15 +110,17 @@ fn a_group_passes_its_key_on_and_replaces_it() {
             "createVault",
             json!({ "passphrase": PASSPHRASE, "start": 1 }),
         );
-        ok(
+        let mut made = ok(
             "createSharing",
             json!({ "account": account, "keys": vault["keys"] }),
-        )
+        );
+        made["keys"] = vault["keys"].clone();
+        made
     };
     let (ada, ben) = (person(ADA), person(BEN));
     let made = ok(
         "createGroup",
-        json!({ "identity": ada["identity"], "trust": ada["trust"] }),
+        json!({ "identity": ada["identity"], "keys": ada["keys"], "trust": ada["trust"] }),
     );
     let id = made["group"]["header"]["group"].clone();
     let holder = json!({ "group": made["group"] });
@@ -124,7 +136,7 @@ fn a_group_passes_its_key_on_and_replaces_it() {
     let seats = json!([seat(ADA, &ada, true), seat(BEN, &ben, false)]);
     let shared = ok(
         "changeGroup",
-        json!({ "group": made["group"], "identity": ada["identity"], "trust": trust, "seats": seats }),
+        json!({ "group": made["group"], "identity": ada["identity"], "keys": ada["keys"], "trust": trust, "seats": seats }),
     );
     let grants = shared["change"]["grants"].as_array().expect("grants");
     let grant = grants.iter().find(|grant| grant["account"] == BEN);
@@ -146,7 +158,7 @@ fn a_group_passes_its_key_on_and_replaces_it() {
     let alone = json!([seat(ADA, &ada, true)]);
     let renewed = ok(
         "changeGroup",
-        json!({ "group": shared["group"], "identity": ada["identity"], "trust": shared["trust"], "seats": alone }),
+        json!({ "group": shared["group"], "identity": ada["identity"], "keys": ada["keys"], "trust": shared["trust"], "seats": alone }),
     );
     let holder = json!({ "group": renewed["group"] });
     let new = ok("seal", json!({ "holder": holder, "records": records }));

@@ -13,6 +13,7 @@ class Mailbox {
       Mailbox._(await ServerSocket.bind(InternetAddress.loopbackIPv4, port));
 
   final ServerSocket _socket;
+  final _clients = <Socket>[];
   final _mails = StreamController<String>.broadcast();
 
   static final _code = RegExp(r'\b([A-Z0-9]{4}-[A-Z0-9]{4})\b');
@@ -26,9 +27,16 @@ class Mailbox {
       .first
       .timeout(const Duration(seconds: 20));
 
-  Future<void> close() => _socket.close();
+  /// Ends connections too, which the server otherwise uses for its next mail.
+  Future<void> close() async {
+    await _socket.close();
+    for (final client in _clients) {
+      client.destroy();
+    }
+  }
 
   void _serve(Socket client) {
+    _clients.add(client);
     void say(String line) => client.write('$line\r\n');
     StringBuffer? mail;
     say('220 mailbox');

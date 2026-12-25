@@ -16,7 +16,8 @@ Splitting expenses needs identity, not passwords. Everyone has email, and people
 - **Signing in proves an address, joining lets someone in.** RSAuth opens every new account as pending. `POST /join` applies [the sign-up mode](008-joining-and-administration.md). Settings that would make RSAuth open active accounts by itself stop the start.
 - **The first administrator needs the setup token**, which only whoever runs the server knows. Being first is not enough, because scanners find a new HTTPS name within minutes.
 - **Access tokens** have scopes (`read`, `write`) and end after a year at most. They cannot reach administration, push devices or other tokens. Their owner's role gives them nothing extra.
-- The account is read from the database on every request, so a disabled account or a revoked token stops at once.
+- The account is read from the database on every request, and again once the request's body has arrived, so a disabled account or a revoked token stops at once. The size limit of a route is a layer outside this guard.
+- **Sign-ins are made for the server's address.** It comes from `BASE_URL`, so there is one address to configure. Email codes need nothing in the apps for this. A password, passkey or OpenID Connect sign-in does, and the apps would have to bind it to the address they send to.
 
 ## Consequences
 

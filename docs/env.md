@@ -11,7 +11,7 @@ Invalid or missing variables stop the start with a dotted key and every offendin
 | `ENVIRONMENT` | required | `local`, `development`, `staging` or `production` |
 | `HOST` | `127.0.0.1` | Bind address. The image sets `0.0.0.0` |
 | `PORT` | `3000` | HTTP port |
-| `BASE_URL` | required outside `local` | Where people reach the server, such as `https://split.example.com`. Links in emails and invites start with it. Sign-in links need `https`, except on `localhost` |
+| `BASE_URL` | required outside `local` | Where people reach the server, such as `https://split.example.com`. Links in emails and invites start with it, and sign-ins are made for this address only. It has to be `https`, except on `localhost` |
 | `APP_NAME` | `Fairshare` | The name in emails, notifications and the apps |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error`. Logs are JSON outside `local` |
 | `CORS_ALLOWED_ORIGINS` | none | Comma-separated origins of web apps served elsewhere, each exactly as the browser sends it (`https://app.example.com`, `tauri://localhost`). No wildcards, paths or default ports. `http://localhost` on any port is allowed in `local` |
@@ -47,6 +47,7 @@ Invalid or missing variables stop the start with a dotted key and every offendin
 | `AUTH_EMAIL_SECRET` | required | Keys the stored hashes of sign-in codes: `openssl rand -hex 32` |
 | `AUTH_SETUP_TOKEN` | random, logged once | Whoever has it can become the administrator of a new server. At least 16 characters. Useless once there is an administrator |
 | `AUTH_METHODS` | `email` | Comma-separated: `email` (a code by email), `password`, `oidc`, `passkey`. The apps offer email only for now |
+| `AUTH_PUBLIC_URL` | the origin of `BASE_URL` | The address the apps send their requests to, such as `https://split.example.com`. Set it only when that is not `BASE_URL` |
 | `AUTH_TRUSTED_PROXIES` | none | Comma-separated addresses or networks of the reverse proxies in front of the server. See [client addresses](#client-addresses) |
 | `AUTH_SESSION_TTL_DAYS` | `30` | A session ends after this many days without use |
 | `AUTH_SESSION_MAX_DAYS` | `90` | A session ends after this many days in any case |
@@ -58,7 +59,7 @@ Invalid or missing variables stop the start with a dotted key and every offendin
 | `AUTH_EMAIL_IP_PER_HOUR` | `30` | Code requests per client address and hour |
 | `AUTH_RATE_LIMIT_PER_MINUTE` | `60` | Requests per client address and minute to the routes that need no session |
 
-The [RSAuth integration guide](https://github.com/atb00ker/rsauth/blob/main/docs/integration.md) lists the rest, such as `AUTH_OIDC_*` and `AUTH_MFA`. Values that would let new accounts in around `SIGNUP_MODE` (`open` or `active` for `AUTH_EMAIL_NEW_ACCOUNTS`, `AUTH_REGISTRATION` and `AUTH_OIDC_NEW_ACCOUNTS`) stop the start. So do the secrets of `.env.sample` in `staging` and `production`.
+The [RSAuth integration guide](https://github.com/atb00ker/rsauth/blob/main/docs/integration.md) lists the rest, such as `AUTH_OIDC_*` and `AUTH_MFA`. Values that would let new accounts in around `SIGNUP_MODE` (`open` or `active` for `AUTH_EMAIL_NEW_ACCOUNTS`, `AUTH_REGISTRATION` and `AUTH_OIDC_NEW_ACCOUNTS`) stop the start. So do the secrets of `.env.sample` in `staging` and `production`, and any `AUTH_*` setting that nothing uses, such as `AUTH_OIDC_CLIENT_ID` without the method `oidc`, or a name with a typing mistake.
 
 ### Client Addresses
 

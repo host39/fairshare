@@ -104,10 +104,21 @@ pub fn router(gate: Gate, state: &AppState) -> OpenApiRouter<AppState> {
     let auth = gate.auth.router();
     let quick = || from_fn_with_state(REQUEST_TIMEOUT, deadline);
     let join = join::router().layer(from_fn_with_state(gate.clone(), admit));
+    // The guard reads the body, so the size limit and the deadline are layers outside it.
+    let guard = || from_fn_with_state(gate.clone(), authenticate);
+    let records = per_person(sealed::router(), SYNCS_PER_MINUTE, MINUTE)
+        .layer(from_fn(sessions_only))
+        .layer(guard())
+        .layer(DefaultBodyLimit::max(sealed::MAX_BODY));
+    let slow = slow(state.config.ai_rate_limit)
+        .layer(guard())
+        .layer(DefaultBodyLimit::max(transfer::MAX_BODY))
+        .layer(from_fn_with_state(SLOW_TIMEOUT, deadline));
     let signed_in = signed_in()
+        .layer(guard())
+        .merge(records)
         .layer(quick())
-        .merge(slow(state.config.ai_rate_limit))
-        .layer(from_fn_with_state(gate, authenticate));
+        .merge(slow);
     let public = system::router()
         .merge(invites::public(state.address.clone()))
         .merge(join)
@@ -148,7 +159,6 @@ fn signed_in() -> OpenApiRouter<AppState> {
         .layer(from_fn(readable_only));
     let encrypted = encryption::router()
         .merge(per_person(sealed::social(), SOCIAL_PER_MINUTE, MINUTE))
-        .merge(per_person(sealed::router(), SYNCS_PER_MINUTE, MINUTE))
         .layer(from_fn(sessions_only));
     account::router()
         .merge(readable)
@@ -156,7 +166,7 @@ fn signed_in() -> OpenApiRouter<AppState> {
         .merge(devices)
 }
 
-/// Routes that may take longer than others.
+/// Routes that may take longer than others and accept larger bodies.
 fn slow(ai_per_hour: u32) -> OpenApiRouter<AppState> {
     let slots = Arc::new(Semaphore::new(AI_SLOTS));
     let assisted = receipts::assisted().layer(from_fn_with_state(slots, bound));
@@ -169,7 +179,6 @@ fn slow(ai_per_hour: u32) -> OpenApiRouter<AppState> {
         .merge(per_person(transfer::router(), IMPORTS_PER_HOUR, HOUR))
         .layer(from_fn(readable_only))
         .merge(encrypted)
-        .layer(from_fn_with_state(SLOW_TIMEOUT, deadline))
 }
 
 fn per_person(

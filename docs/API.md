@@ -421,6 +421,8 @@ Someone can turn on end-to-end encryption for their whole account ([how it works
 
 A change names the `version` it was made to, 0 for a new record. When the record changed since, it is not saved and comes back in `conflicts`. Data under a key that was replaced is refused with 422 `ENCRYPTION_KEY_REPLACED`: the device reads the vault or the group again and encrypts it with the new key.
 
+A member's device gives a person who asked the group's key, which makes them invited (`accepted: false` in `GET /api/auth/sharing/groups`). They are a member, and `/sealed/{spaceId}` answers them, once their device checked the key and sent `POST /api/auth/sharing/groups/{id}/accept`. Whoever left or refused a group sends `/rejoin` there before a member can invite them again.
+
 A space holds at most 100,000 records and 2 GB, a record 512 KB, a group 100 people, and an account 200 groups (409 `CONFLICT` beyond that). Each account may send 600 requests a minute to `/sealed`, 3000 files an hour and 10 switches an hour.
 
 ### Administration

@@ -107,7 +107,10 @@ pub struct Read {
     retired: Vec<RetiredKey>,
 }
 
-/// What the vault the device just read means for it. Any error means it must send nothing.
+/// What the vault the device just read means for it. Any error means it must send nothing, also
+/// `Ended`: the key signed that encryption is off, but a server can have refused that and kept the
+/// proof, so only the person can say whether it is so. The device that turns encryption off forgets
+/// its key and never asks here.
 pub fn standing(input: Read) -> Result<&'static str, Failure> {
     let keys = input.keys.map(|text| Keys::import(&text)).transpose()?;
     let standing = rsauth::vault::standing(
@@ -115,12 +118,13 @@ pub fn standing(input: Read) -> Result<&'static str, Failure> {
         input.seen,
         input.header.as_ref(),
         &input.retired,
+        false,
     )?;
-    Ok(match standing {
-        Standing::Off => "off",
-        Standing::Locked => "locked",
-        Standing::Unlocked => "unlocked",
-    })
+    match standing {
+        Standing::Off | Standing::Ended => Err(Failure::ended()),
+        Standing::Locked => Ok("locked"),
+        Standing::Unlocked => Ok("unlocked"),
+    }
 }
 
 #[derive(Deserialize)]

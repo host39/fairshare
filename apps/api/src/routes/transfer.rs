@@ -1,7 +1,7 @@
 //! Moves what someone kept on their device to the server.
 
 use axum::Json;
-use axum::extract::{DefaultBodyLimit, State};
+use axum::extract::State;
 use fairshare_contracts::{
     DetailsResponse, ImportCategory, ImportComment, ImportExpense, ImportGroup, ImportInput,
     ImportResponse,
@@ -16,12 +16,11 @@ use utoipa_axum::routes;
 use crate::config::AppState;
 use crate::routes::{categories, expenses, groups, views};
 
+/// The largest body of any route.
 pub const MAX_BODY: usize = 16 << 20;
 
 pub fn router() -> OpenApiRouter<AppState> {
-    OpenApiRouter::new()
-        .routes(routes!(import))
-        .layer(DefaultBodyLimit::max(MAX_BODY))
+    OpenApiRouter::new().routes(routes!(import))
 }
 
 /// Imports people, categories, groups and expenses, all or nothing. Running the same import again

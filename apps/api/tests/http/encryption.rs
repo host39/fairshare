@@ -84,7 +84,7 @@ impl Device {
         let seats = [self.seat(true)];
         let (group, change) = self
             .identity
-            .create_group(&mut OsRandom, &mut self.trust, &id, &seats)
+            .create_group(&mut OsRandom, &self.keys, &mut self.trust, &id, &seats)
             .expect("group");
         let change = serde_json::to_value(change).expect("json");
         let token = &self.person.token;
@@ -98,7 +98,14 @@ impl Device {
 
     async fn change(&mut self, server: &Server, id: &str, group: &Group, seats: &[Seat]) -> Group {
         let (group, change) = group
-            .change(&mut OsRandom, &self.identity, &mut self.trust, seats, false)
+            .change(
+                &mut OsRandom,
+                &self.identity,
+                &self.keys,
+                &mut self.trust,
+                seats,
+                false,
+            )
             .expect("change");
         let change = serde_json::to_value(change).expect("json");
         let path = format!("/api/auth/sharing/groups/{id}");
@@ -308,6 +315,16 @@ async fn a_group_is_read_only_with_its_key(pool: PgPool) -> TestResult {
         .json(200);
     let state: GroupState = serde_json::from_value(state["data"].clone())?;
     let opened = ben.identity.open_group(&mut ben.trust, &space, &state)?;
+
+    // An invitation gives no access before it is accepted.
+    server
+        .refuses(&ben.person.token, not_found, vec![get(&records)])
+        .await;
+    let accept = format!("{path}/accept");
+    let accepted = server
+        .at(Method::POST, &accept, &ben.person.token, Value::Null)
+        .await;
+    assert_eq!(accepted.status, 204, "{}", accepted.text());
     let page = server.get(&records, &ben.person.token).await;
     assert_eq!(open(opened.keys(), &page["data"]["records"][0]), name);
 
@@ -350,11 +367,12 @@ async fn files_stay_with_their_space(pool: PgPool) -> TestResult {
     let ben = Device::new(&server, "Ben").await;
     let id = new_id(&mut OsRandom);
     let kid = ada.keys.kid().to_string();
+    let large = vec![7; 3 << 20];
     let put = |kid: &str| {
         let path = format!("{V1}/sealed/{}/files/{id}?kid={kid}", ada.account);
         Request::put(path)
             .header(AUTHORIZATION, format!("Bearer {}", ada.person.token))
-            .body(Body::from("sealed bytes"))
+            .body(Body::from(large.clone()))
             .expect("request")
     };
     let refused = server.send(put("other")).await.json(422);
@@ -365,7 +383,7 @@ async fn files_stay_with_their_space(pool: PgPool) -> TestResult {
     let file = server
         .call(Method::GET, &path, &ada.person.token, Value::Null)
         .await;
-    assert_eq!(file.bytes, b"sealed bytes");
+    assert_eq!(file.bytes, large);
     let asked = vec![(Method::GET, path.clone(), Value::Null)];
     server
         .refuses(&ben.person.token, (404, "ENTITY_NOT_FOUND"), asked.clone())

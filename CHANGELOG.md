@@ -24,13 +24,18 @@ Notable changes for people who use or run Fairshare. The format follows [Keep a 
 
 - An import can no longer add a comment in the name of another person with an account.
 - Encrypted accounts hold against a server that names another account, sends old copies of records, lets a removed member write, or was restored from a backup ([details](docs/encryption.md#a-server-that-lies)).
+- A device follows the end of encryption only after the person confirms it, also when the server shows a proof. Turning encryption off costs one confirmation on each other device.
+- Nobody is in an encrypted group before their own device accepted its key. Whoever left has to ask again before they can be let in.
+- A request that is held open until after a sign-out changes nothing.
+- Sign-ins are made for the server's own address, so they cannot be passed on to another server.
 
 ### Changed
 
 - See [BRANDING.md](BRANDING.md) for logo and icon permissions, including reuse in forks.
 - There is no iPhone app, and none is planned: releases no longer have an unsigned `.ipa`. Apple makes it too hard to install an app without a paid developer account. The web app still works in a browser on an iPhone.
 - The apps are called Fairshare and have the flat Two Coins icon. The Android app has a new identifier (`dev.fairshare.app`), so it installs beside an earlier build. Backups made by an earlier build cannot be restored.
-- A newer RSAuth changed the sign-in tables, so a database made by an earlier build of the Rust server must be created again.
+- A newer RSAuth changed the sign-in tables, so a database made by an earlier build of the Rust server must be created again. The server and the apps have to be updated together.
+- An `AUTH_*` setting that nothing uses stops the start, such as a setting of a sign-in method that is off.
 - The first administrator needs the setup token (`AUTH_SETUP_TOKEN`) instead of `ADMIN_EMAIL`.
 - Most settings have new names ([docs/env.md](docs/env.md)).
 - An expense can no longer be changed after someone in it left the group.
@@ -45,3 +50,5 @@ Notable changes for people who use or run Fairshare. The format follows [Keep a 
 ### Upgrade Notes
 
 - Start with an empty database. Nothing reads the Go server's data.
+- Remove `AUTH_*` settings that nothing uses. The server names them when it does not start.
+- Set `AUTH_PUBLIC_URL` only when the apps reach the server at another address than `BASE_URL`.

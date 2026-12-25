@@ -50,7 +50,12 @@ class SealedGroupsRepository extends LocalGroupsRepository {
       // The key first: from then on they cannot read anything new.
       if (seated.contains(userId)) {
         await sharing.seat(id, remove: {userId});
-        await _api.delete('/sealed/$id/members/$userId');
+        try {
+          await _api.delete('/sealed/$id/members/$userId');
+        } on ApiError catch (error) {
+          // They left by themselves.
+          if (error.status != 404) rethrow;
+        }
       }
       return super.removeMember(id, userId);
     }
@@ -60,11 +65,41 @@ class SealedGroupsRepository extends LocalGroupsRepository {
         'delete it once everyone is settled up.',
       );
     }
+    final before = (await Stores.groups.record(id).get(db))!;
     // The others learn of it while this device can still write to the group.
     await super.removeMember(id, me);
     await sync.run();
-    await sharing.leave(id);
+    try {
+      await sharing.leave(id);
+    } on ApiError catch (error) {
+      if (error.code != 'LAST_MANAGER') rethrow;
+      await _stay(db, before, me);
+      await sync.run();
+      throw const ApiError.conflict(
+        'Nobody else has opened this group yet. Wait until they did, or '
+        'delete it once everyone is settled up.',
+      );
+    }
     await _api.delete('/sealed/$id/members/$me');
     await sync.drop(id);
   }
+
+  /// Takes back that [me] left [group].
+  Future<void> _stay(Database db, JsonMap group, String me) =>
+      db.transaction((txn) async {
+        await Stores.groups.record(group['id'] as String).put(txn, {
+          ...group,
+          'updatedAt': _ledger.stamp(),
+        });
+        await Stores.activity.delete(
+          txn,
+          finder: Finder(
+            filter: Filter.and([
+              Filter.equals('groupId', group['id']),
+              Filter.equals('kind', 'group.member-removed'),
+              Filter.equals('data.targetId', me),
+            ]),
+          ),
+        );
+      });
 }

@@ -248,10 +248,7 @@ class SealedSyncer extends Notifier<SealedState> {
     if (standing == Standing.unlocked) {
       return true;
     }
-    if (ref.mounted) {
-      final account = ref.read(sealedAccountProvider);
-      await (standing == Standing.locked ? account.lock() : account.end());
-    }
+    if (ref.mounted) await ref.read(sealedAccountProvider).lock();
     return false;
   }
 }
@@ -284,9 +281,6 @@ class SealedAccount {
 
   /// Removes the key and the copy from this device.
   Future<void> lock() => _forget((kept) => kept?.locked);
-
-  /// Encryption was turned off elsewhere, which its key proved.
-  Future<void> end() => _forget((kept) => kept?.ended, isOff: true);
 
   /// The person says that they turned encryption off.
   Future<void> leave() => _forget((_) => null, isOff: true);

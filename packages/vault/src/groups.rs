@@ -128,6 +128,7 @@ pub fn accept(mut input: Accept) -> Result<Trust, Failure> {
 #[derive(Deserialize)]
 pub struct NewGroup {
     identity: Zeroizing<String>,
+    keys: Zeroizing<String>,
     trust: Trust,
 }
 
@@ -142,13 +143,15 @@ pub struct Changed {
 /// A group with only this account in it, as its manager.
 pub fn create(mut input: NewGroup) -> Result<Changed, Failure> {
     let identity = Identity::import(&input.identity)?;
+    let keys = Keys::import(&input.keys)?;
     let me = Seat {
         account: identity.account().to_owned(),
         key: identity.public(),
         manager: true,
     };
     let id = new_id(&mut system);
-    let (group, change) = identity.create_group(&mut system, &mut input.trust, &id, &[me])?;
+    let (group, change) =
+        identity.create_group(&mut system, &keys, &mut input.trust, &id, &[me])?;
     Ok(Changed {
         group: group.export(),
         change,
@@ -186,6 +189,7 @@ pub fn open(mut input: OpenGroup) -> Result<OpenedGroup, Failure> {
 pub struct Regroup {
     group: GroupExport,
     identity: Zeroizing<String>,
+    keys: Zeroizing<String>,
     trust: Trust,
     /// Everyone in it from now on. Leaving someone out makes a new key.
     seats: Vec<Seat>,
@@ -196,6 +200,7 @@ pub fn change(mut input: Regroup) -> Result<Changed, Failure> {
     let (group, change) = Group::import(input.group)?.change(
         &mut system,
         &identity,
+        &Keys::import(&input.keys)?,
         &mut input.trust,
         &input.seats,
         false,

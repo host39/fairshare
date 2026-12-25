@@ -8,7 +8,8 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use axum::extract::{FromRequestParts, Request, State};
+use axum::body::{Body, HttpBody as _};
+use axum::extract::{FromRequest as _, FromRequestParts, Request, State};
 use axum::http::header::AUTHORIZATION;
 use axum::http::request::Parts;
 use axum::http::{HeaderMap, Method};
@@ -24,6 +25,7 @@ use rsauth::{
 use uuid::Uuid;
 
 use crate::error_handler::HttpError;
+use crate::extract::RawBody;
 
 /// The person making a request. Read from the database every time, so a disabled account, an ended
 /// session or a revoked token loses access at once.
@@ -115,13 +117,27 @@ impl Gate {
     }
 }
 
+/// Reads the whole body, up to the `DefaultBodyLimit` outside the guard. A client chooses when its
+/// body arrives, so a guard checks the caller again after this: a session may have ended meanwhile.
+async fn receive(request: Request) -> Result<Request, HttpError> {
+    let (parts, body) = request.into_parts();
+    let mut whole = Request::new(body);
+    *whole.extensions_mut() = parts.extensions.clone();
+    let RawBody(bytes) = RawBody::from_request(whole, &()).await?;
+    Ok(Request::from_parts(parts, Body::from(bytes)))
+}
+
 /// Lets a signed-in person through, with a session or a personal access token.
 pub async fn authenticate(
     State(gate): State<Gate>,
     mut request: Request,
     next: Next,
 ) -> Result<Response, HttpError> {
-    let caller = gate.caller(request.headers(), request.method()).await?;
+    let mut caller = gate.caller(request.headers(), request.method()).await?;
+    if !request.body().is_end_stream() {
+        request = receive(request).await?;
+        caller = gate.caller(request.headers(), request.method()).await?;
+    }
     request.extensions_mut().insert(caller);
     Ok(next.run(request).await)
 }
@@ -165,7 +181,11 @@ pub async fn admit(
     mut request: Request,
     next: Next,
 ) -> Result<Response, HttpError> {
-    let principal = gate.principal(request.headers(), request.method()).await?;
+    let mut principal = gate.principal(request.headers(), request.method()).await?;
+    if !request.body().is_end_stream() {
+        request = receive(request).await?;
+        principal = gate.principal(request.headers(), request.method()).await?;
+    }
     if principal.access.is_some() {
         return Err(AuthError::Unauthorized.into());
     }

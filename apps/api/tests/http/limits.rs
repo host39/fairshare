@@ -1,4 +1,6 @@
-use axum::http::Method;
+use axum::body::Body;
+use axum::http::{Method, StatusCode};
+use futures_util::stream;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -130,13 +132,47 @@ async fn large_bodies_are_refused(pool: PgPool) -> TestResult {
     let body = json!({ "name": "x".repeat(1 << 20) });
     let reply = server.call(Method::POST, "/groups", &ada.token, body).await;
     assert_eq!(reply.json(413)["code"], "PAYLOAD_TOO_LARGE");
-    // An import may be larger than other bodies.
+    // Encrypted records and an import may be larger than other bodies.
+    let records = format!("/sealed/{}/records", Uuid::new_v4());
+    let body = json!({ "records": [], "ignored": "x".repeat(3 << 20) });
+    let reply = server.call(Method::POST, &records, &ada.token, body).await;
+    assert_eq!(reply.json(404)["code"], "ENTITY_NOT_FOUND");
     let id = Uuid::new_v4();
     let bundle = json!({ "meId": id, "people": [{ "id": id, "name": "Me" }],
-        "ignored": "x".repeat(2 << 20) });
+        "ignored": "x".repeat(3 << 20) });
     let reply = server
         .call(Method::POST, "/import", &ada.token, bundle)
         .await;
-    assert_ne!(reply.status, 413, "{}", reply.text());
+    assert_eq!(reply.status, 200, "{}", reply.text());
+    Ok(())
+}
+
+#[sqlx::test(migrations = false)]
+#[ignore = "requires a disposable PostgreSQL service with database creation privileges"]
+async fn a_body_held_back_past_the_sign_out_changes_nothing(pool: PgPool) -> TestResult {
+    let server = Server::new(pool).await;
+    let ada = server.person("Ada").await;
+    for (path, input) in [("/groups", json!({ "name": "Trip" })), ("/join", json!({}))] {
+        let token = server.session("ada@example.com").await;
+        let (asked, reading) = tokio::sync::oneshot::channel();
+        let (release, held) = tokio::sync::oneshot::channel::<String>();
+        let mut request = request(Method::POST, &format!("{V1}{path}"), &token, input.clone());
+        *request.body_mut() = Body::from_stream(stream::once(async move {
+            // Reading the body means that the token was good so far.
+            asked.send(()).expect("a test that waits");
+            held.await
+        }));
+        let sign_out = async {
+            reading.await.expect("a guard that reads the body");
+            let ended = server
+                .at(Method::POST, "/api/auth/logout", &token, Value::Null)
+                .await;
+            assert_eq!(ended.status, StatusCode::NO_CONTENT, "{}", ended.text());
+            release.send(input.to_string()).expect("a guard that waits");
+        };
+        let (reply, ()) = tokio::join!(server.send(request), sign_out);
+        assert_eq!(reply.json(401)["code"], "UNAUTHORIZED", "{path}");
+    }
+    assert_eq!(server.get("/groups", &ada.token).await["total"], 0);
     Ok(())
 }

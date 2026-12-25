@@ -42,13 +42,19 @@ An app that is closed in the middle leaves a vault without a switch. The account
 
 Turning it off goes the other way with `POST /encryption/off`, and the vault is deleted last. It is refused while someone else is in an encrypted group of the account.
 
+Deleting the vault takes a statement that the account's key signs and that cannot be taken back. So the device first asks the server whether it would accept it (`GET /api/auth/vault/disable`), and signs nothing when it would not. The account is readable then with a vault left over, as after an interrupted switch: the Encryption screen offers to encrypt the account again with the same passphrase, or to delete the vault.
+
+Every other device of the account asks the person once whether they turned encryption off. It sends nothing until they say so, and then deletes its key and its copy.
+
 ## Groups
 
 Every member manages the group, as in groups that are not encrypted.
 
 1. A member makes a link. The part after its `#`, which browsers do not send to the server, holds the code of the member's key. The app of whoever opens the link compares it with the key the server gives out, and then asks to join.
 2. The two compare the code of the new person's key, in person or on a call. This is what stops a dishonest server from handing out a key of its own.
-3. The member's device gives the new member the group's key. The member can then read the group's history.
+3. The member's device gives the new member the group's key, as an invitation. The new member's device checks it, accepts, and can then read the group's history. Until then the server gives it nothing.
+
+Whoever leaves a group or refuses an invitation can only be let in again after they ask again with a link. The settings of the group show the others who left without telling them, so they can remove them. The last member who opened a group cannot leave it while the others are only invited.
 
 Removing someone, or their leaving, gives the group a new key. They keep what they already read, and the server refuses to give them anything else.
 
@@ -58,7 +64,8 @@ Each device keeps the last version it had from the server next to its own. It se
 
 ## A Server That Lies
 
-- **It says that the account is not encrypted, or names another account.** The device remembers which accounts are encrypted, by id and email address and also after signing out. The account has to be the one whose email address the person typed. A link from an email does not say that, so a device with an encrypted account asks for the code instead when the link leads to a readable one. Turning encryption off leaves a proof for the other devices. Without it, the app asks the person and sends nothing until they answer.
+- **It says that the account is not encrypted, or names another account.** The device remembers which accounts are encrypted, by id and email address and also after signing out. The account has to be the one whose email address the person typed. A link from an email does not say that, so a device with an encrypted account asks for the code instead when the link leads to a readable one. The app then asks the person and sends nothing until they answer.
+- **It shows a proof that encryption was turned off.** The proof is real, but the server can have kept it from a time when it refused to turn encryption off. So the app asks here too, and the person's own answer is the only thing that ends encryption on a device. If they say no, the account stays encrypted, and changes wait on the device until the server shows the vault again.
 - **It sends an old copy of a record as a new one.** Each change is counted inside the encryption, and a device takes only a higher count than it has.
 - **It sends a record from someone who was removed.** Once a device has read everything up to a group's new key, it refuses records under earlier ones.
 - **It was restored from a backup.** The device sees that the server went back, and sends its own later changes again.

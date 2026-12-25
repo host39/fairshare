@@ -74,14 +74,21 @@ class SealedSync {
         if (id != _account) continue;
         await _known(id);
       } else {
-        final epoch = groups[id];
-        if (epoch == null) {
+        final group = groups[id];
+        if (group == null) {
           joining.add((space: id, manager: null));
           continue;
         }
         final known = await Stores.spaces.record(id).get(db);
         try {
-          if (known?['epoch'] != epoch) await _rekey(id);
+          if (!group.accepted) {
+            // The person asked to join. The key they were given has to check
+            // out before they are in.
+            await _sharing.open(id);
+            await _sharing.enter(id);
+          } else if (known?['epoch'] != group.epoch) {
+            await _rekey(id);
+          }
         } on ApiError catch (error) {
           if (error.field == null || !error.code.startsWith('VAULT_')) rethrow;
           joining.add((space: id, manager: error.field));

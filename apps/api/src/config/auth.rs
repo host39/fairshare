@@ -59,20 +59,34 @@ pub fn check(parser: &mut EnvParser<'_>, environment: Environment) {
 }
 
 /// The environment as RSAuth gets it, with Fairshare's defaults: sign-in by email, new accounts
-/// that wait until `SIGNUP_MODE` lets them in, access tokens for the MCP server, and the key vaults
-/// of encrypted accounts.
+/// that wait until `SIGNUP_MODE` lets them in, access tokens for the MCP server, the key vaults of
+/// encrypted accounts, and the server's address. RSAuth refuses settings of a method that is off,
+/// so those are only filled in while it is on.
 pub fn auth_vars(env: &Env, app_name: &str, base_url: &Url) -> HashMap<String, String> {
     let link = format!("{}/sign-in", base_url.as_str().trim_end_matches('/'));
-    let defaults = [
-        ("AUTH_METHODS", "email"),
-        ("AUTH_EMAIL_NEW_ACCOUNTS", "pending"),
-        ("AUTH_REGISTRATION", "pending"),
-        ("AUTH_OIDC_NEW_ACCOUNTS", "pending"),
+    let origin = base_url.origin().ascii_serialization();
+    let methods = env.get("AUTH_METHODS").unwrap_or("email");
+    let enabled = |method: &str| {
+        let mut names = methods.split(',').map(str::trim);
+        names.any(|name| name.eq_ignore_ascii_case(method))
+    };
+    let mut defaults = vec![
+        ("AUTH_METHODS", methods),
+        ("AUTH_PUBLIC_URL", &*origin),
         ("AUTH_ACCESS_TOKENS", "true"),
         ("AUTH_VAULT", "true"),
-        ("AUTH_PRODUCT_NAME", app_name),
-        ("AUTH_EMAIL_LINK_URL", &link),
     ];
+    if enabled("email") {
+        defaults.push(("AUTH_PRODUCT_NAME", app_name));
+        defaults.push(("AUTH_EMAIL_NEW_ACCOUNTS", "pending"));
+        defaults.push(("AUTH_EMAIL_LINK_URL", &*link));
+    }
+    if enabled("password") {
+        defaults.push(("AUTH_REGISTRATION", "pending"));
+    }
+    if enabled("oidc") {
+        defaults.push(("AUTH_OIDC_NEW_ACCOUNTS", "pending"));
+    }
     let mut vars = env.vars().clone();
     for (name, value) in defaults {
         if env.get(name).is_none() {
@@ -114,15 +128,30 @@ mod tests {
 
     #[test]
     fn keeps_what_the_operator_set() {
-        let env = Env::from([("AUTH_METHODS", "oidc"), ("AUTH_PRODUCT_NAME", " ")]);
-        let base = Url::parse("https://split.example.com/").expect("url");
+        let env = Env::from([
+            ("AUTH_EMAIL_LINK_URL", "https://app.example.com/in"),
+            ("AUTH_PRODUCT_NAME", " "),
+        ]);
+        let base = Url::parse("https://split.example.com/money/").expect("url");
         let vars = auth_vars(&env, "Fairshare", &base);
-        assert_eq!(vars["AUTH_METHODS"], "oidc");
+        assert_eq!(vars["AUTH_EMAIL_LINK_URL"], "https://app.example.com/in");
         assert_eq!(vars["AUTH_PRODUCT_NAME"], "Fairshare");
-        assert_eq!(
-            vars["AUTH_EMAIL_LINK_URL"],
-            "https://split.example.com/sign-in"
-        );
+        assert_eq!(vars["AUTH_PUBLIC_URL"], "https://split.example.com");
+    }
+
+    #[cfg(feature = "oidc")]
+    #[test]
+    fn leaves_out_the_settings_of_methods_that_are_off() {
+        let env = Env::from([
+            ("AUTH_METHODS", "oidc"),
+            ("AUTH_ENCRYPTION_KEY", SAMPLES[0].1),
+            ("AUTH_OIDC_ISSUER", "https://id.example.com"),
+            ("AUTH_OIDC_CLIENT_ID", "fairshare"),
+        ]);
+        let base = Url::parse("https://split.example.com").expect("url");
+        let vars = auth_vars(&env, "Fairshare", &base);
+        assert_eq!(vars["AUTH_OIDC_NEW_ACCOUNTS"], "pending");
+        assert!(AuthConfig::parse(&vars).is_ok());
     }
 
     fn refused(pairs: &[(&str, &str)], environment: Environment) -> Vec<&'static str> {
