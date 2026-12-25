@@ -41,7 +41,7 @@ rsauth = { git = "https://github.com/atb00ker/rsauth", rev = "464cad149e5474587b
 
 # External crates
 # TLS comes from the rustls provider the server installs at start-up.
-anthropic = { version = "0.4.0", default-features = false, features = ["rustls-no-provider"] }
+anthropic = { version = "0.5.0", default-features = false, features = ["rustls-no-provider"] }
 async-trait = "0.1.89"
 # Web Push encryption and signatures, from the library rustls already uses.
 aws-lc-rs = "1.20.0"
