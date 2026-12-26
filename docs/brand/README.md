@@ -1,6 +1,6 @@
-# Split Spends Brand Kit
+# Fairshare Brand Kit
 
-The brand for **Split Spends**, the app for splitting shared costs with friends and family (repo `host39/fairshare`).
+The brand for **Fairshare**, the app for splitting shared costs with friends and family (repo `host39/fairshare`).
 
 The logo is **Two Coins**: two overlapping coins, used on their own with no box. A square version, with the coins on a teal tile, is there for places that only take a square picture.
 
@@ -10,7 +10,7 @@ The logo is **Two Coins**: two overlapping coins, used on their own with no box.
   - `split-spends-icon`: the main logo, the coins alone, for light backgrounds. `-on-dark` is for dark backgrounds.
   - `split-spends-icon-square`: the coins on a teal tile, for places that need a square. `-square-light` is on a light tile.
   - `split-spends-lockup`: the coins plus wordmark. Use this wherever there is room. `-white` is for dark backgrounds.
-  - `split-spends-wordmark`: "Split Spends" alone, in Inter Display Bold converted to outlines (no font needed). `-white` is for dark backgrounds.
+  - `split-spends-wordmark`: "Fairshare" alone, in Inter Display Bold converted to outlines (no font needed). `-white` is for dark backgrounds.
   - `split-spends-monochrome`: one colour on transparent, for themed icons, pinned tabs and print. `-white` is for dark backgrounds.
 - `icons`: the coins alone from 16 to 1024 px (`icon-*`), the square version at the same sizes (`icon-square-*`), and `favicon.ico` (16, 32, 48), `favicon.svg` (follows light and dark) and `favicon-dark.svg`. `apple-touch-icon`, `android-chrome-*`, `maskable*` use the square version, because phones need a filled square. Also `monochrome-432.png` and a `site.webmanifest`.
 - `social`: `github-avatar-500` (square) and `banner-1280x640` (repo social preview, README header), plus a dark banner.
@@ -26,7 +26,7 @@ README header (paths assume the kit sits in `docs/brand/`):
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo/svg/split-spends-lockup-white.svg">
-    <img alt="Split Spends" src="docs/brand/logo/svg/split-spends-lockup.svg" width="280">
+    <img alt="Fairshare" src="docs/brand/logo/svg/split-spends-lockup.svg" width="280">
   </picture>
 </p>
 ```
@@ -69,12 +69,10 @@ Manrope for headings and Inter for body text. The wordmark is Inter Display Bold
 - Clear space around the logo is at least a quarter of its height.
 - Smallest sizes: coins 16 px wide, lockup 120 px wide.
 - The darker or white coin is always on the left, with the mint coin overlapping it.
-- In text, write "Split Spends" with both words capitalised.
+- In text, write "Fairshare" as one word. File names and CSS variables still start with `split-spends`.
 - Use the files as they are: no stretching, rotating, outlines, shadows or gradients.
 
 ## In the Apps
-
-The app is called Fairshare. The kit's file names, wordmarks, lockups, banners and `site.webmanifest` say Split Spends, so the apps and the repository README use only the coins, with the name beside them as text.
 
 `make brand` copies or renders the icons and link preview of the web and Android apps from the kit. Two places draw the mark by hand from the same geometry, so change them with it: `packages/client/lib/core/widgets/logo.dart` and `res/drawable/logo_mark.xml` with `ic_notification.xml` in `apps/apk`.
 

@@ -1,4 +1,4 @@
-/* Split Spends brand kit v1. Colour tokens as light-dark() pairs. */
+/* Fairshare brand kit v1. Colour tokens as light-dark() pairs. */
 :root {
   color-scheme: light dark;
   --split-spends-canvas: light-dark(#f5faf7, #0c1412);
