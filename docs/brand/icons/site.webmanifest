@@ -1,6 +1,6 @@
 {
-  "name": "Fairshare",
-  "short_name": "Fairshare",
+  "name": "Split Spends",
+  "short_name": "Split Spends",
   "icons": [
     {
       "src": "/android-chrome-192.png",
@@ -33,7 +33,7 @@
       "purpose": "monochrome"
     }
   ],
-  "theme_color": "#0E7C66",
+  "theme_color": "#F5FAF7",
   "background_color": "#F5FAF7",
   "display": "standalone"
 }

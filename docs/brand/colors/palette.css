@@ -1,20 +1,23 @@
-/* Fairshare brand kit. Colour tokens as light-dark() pairs. */
+/* Split Spends brand kit v1. Colour tokens as light-dark() pairs. */
 :root {
   color-scheme: light dark;
-  --fairshare-canvas: light-dark(#f5faf7, #0b1210);
-  --fairshare-surface: light-dark(#ffffff, #141d1a);
-  --fairshare-line: light-dark(#d9ded9, #2b322e);
-  --fairshare-fg: light-dark(#141815, #eef2ee); /* 17.0 / 16.8 */
-  --fairshare-muted: light-dark(#525b55, #a9b3ac); /* 6.7 / 8.8 */
-  --fairshare-accent: light-dark(#0e7c66, #9debcf); /* 4.9 / 13.7 */
-  --fairshare-on-accent: light-dark(#ffffff, #0b1210); /* 5.1 / 13.7 */
-  --fairshare-mint: light-dark(#9debcf, #9debcf);
-  --fairshare-font-heading: "Manrope", "Inter", system-ui, sans-serif;
-  --fairshare-font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --split-spends-canvas: light-dark(#F5FAF7, #0C1412);
+  --split-spends-surface: light-dark(#FFFFFF, #14201C);
+  --split-spends-line: light-dark(#D9E7E0, #2A3A35);
+  --split-spends-fg: light-dark(#10302A, #EAF4F0); /* 13.5 / 16.6 */
+  --split-spends-muted: light-dark(#4E6660, #A2B8B1); /* 5.9 / 8.9 */
+  --split-spends-accent: light-dark(#0E7C66, #9DEBCF);
+  --split-spends-accent-strong: light-dark(#0E7C66, #9DEBCF);
+  --split-spends-on-accent: light-dark(#FFFFFF, #0C1412); /* 5.1 / 13.5 */
+  --split-spends-accent-text: light-dark(#0B6B58, #9DEBCF); /* 6.1 / 13.5 */
+  --split-spends-owed: light-dark(#0B6B58, #9DEBCF); /* 6.1 / 13.5 */
+  --split-spends-owe: light-dark(#A8322A, #F0918A); /* 6.3 / 8.1 */
+  --split-spends-font-heading: 'Manrope', 'Inter', system-ui, sans-serif;
+  --split-spends-font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   /* Logo only */
-  --fairshare-logo-tile: #0e7c66;
-  --fairshare-logo-coin: #ffffff;
-  --fairshare-logo-mint: #9debcf;
-  --fairshare-logo-tile-on-dark: #12907a;
+  --split-spends-logo-tile: #0E7C66;
+  --split-spends-logo-coin: #FFFFFF;
+  --split-spends-logo-mint-coin: #9DEBCF;
+  --split-spends-logo-tile-light: #F5FAF7;
 }
