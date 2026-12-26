@@ -1,23 +1,23 @@
 /* Split Spends brand kit v1. Colour tokens as light-dark() pairs. */
 :root {
   color-scheme: light dark;
-  --split-spends-canvas: light-dark(#F5FAF7, #0C1412);
-  --split-spends-surface: light-dark(#FFFFFF, #14201C);
-  --split-spends-line: light-dark(#D9E7E0, #2A3A35);
-  --split-spends-fg: light-dark(#10302A, #EAF4F0); /* 13.5 / 16.6 */
-  --split-spends-muted: light-dark(#4E6660, #A2B8B1); /* 5.9 / 8.9 */
-  --split-spends-accent: light-dark(#0E7C66, #9DEBCF);
-  --split-spends-accent-strong: light-dark(#0E7C66, #9DEBCF);
-  --split-spends-on-accent: light-dark(#FFFFFF, #0C1412); /* 5.1 / 13.5 */
-  --split-spends-accent-text: light-dark(#0B6B58, #9DEBCF); /* 6.1 / 13.5 */
-  --split-spends-owed: light-dark(#0B6B58, #9DEBCF); /* 6.1 / 13.5 */
-  --split-spends-owe: light-dark(#A8322A, #F0918A); /* 6.3 / 8.1 */
-  --split-spends-font-heading: 'Manrope', 'Inter', system-ui, sans-serif;
-  --split-spends-font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --split-spends-canvas: light-dark(#f5faf7, #0c1412);
+  --split-spends-surface: light-dark(#ffffff, #14201c);
+  --split-spends-line: light-dark(#d9e7e0, #2a3a35);
+  --split-spends-fg: light-dark(#10302a, #eaf4f0); /* 13.5 / 16.6 */
+  --split-spends-muted: light-dark(#4e6660, #a2b8b1); /* 5.9 / 8.9 */
+  --split-spends-accent: light-dark(#0e7c66, #9debcf);
+  --split-spends-accent-strong: light-dark(#0e7c66, #9debcf);
+  --split-spends-on-accent: light-dark(#ffffff, #0c1412); /* 5.1 / 13.5 */
+  --split-spends-accent-text: light-dark(#0b6b58, #9debcf); /* 6.1 / 13.5 */
+  --split-spends-owed: light-dark(#0b6b58, #9debcf); /* 6.1 / 13.5 */
+  --split-spends-owe: light-dark(#a8322a, #f0918a); /* 6.3 / 8.1 */
+  --split-spends-font-heading: "Manrope", "Inter", system-ui, sans-serif;
+  --split-spends-font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* Logo only */
-  --split-spends-logo-tile: #0E7C66;
-  --split-spends-logo-coin: #FFFFFF;
-  --split-spends-logo-mint-coin: #9DEBCF;
-  --split-spends-logo-tile-light: #F5FAF7;
+  --split-spends-logo-tile: #0e7c66;
+  --split-spends-logo-coin: #ffffff;
+  --split-spends-logo-mint-coin: #9debcf;
+  --split-spends-logo-tile-light: #f5faf7;
 }
