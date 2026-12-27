@@ -107,7 +107,6 @@ fmt:
 	dart format $(DART_MEMBERS)
 
 brand:
-	python3 docs/brand/scripts/build.py
 	python3 scripts/brand/render.py
 
 build:
